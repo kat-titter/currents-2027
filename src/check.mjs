@@ -170,7 +170,7 @@ try {
     await js(`dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true })), 1`);   // made in the page, as the taps are: a real Escape through the debugger hides a headless tab, and a hidden tab draws no frames
     await settle('Escape during the fall into the corner');
     await cornerTap(); await falling('a tap in the bottom right corner'); await there('a tap in the bottom right corner');
-    // the way back: the about page's own link (pointed at this build, where it names the live one), the dark closing over the page, and the wall opening out of its corner
+    // the way back: the about page's own link (pointed at this build, where it names the live one), its words sinking into its dots, and the wall opening out of its corner
     feedFrom = errors.length;                                    // from here the about page's live frame may ask the real spring
     let home = false; for (let i = 0; i < 40 && !home; i++) { await js('scrollTo(0, document.documentElement.scrollHeight), 1'); await nap(150); home = await js(`!!document.querySelector('a[data-piece="home"]')`); }   // the page furnishes itself on a scroll: its links are there after one
     need(home, 'the about page has no way back to the piece');
