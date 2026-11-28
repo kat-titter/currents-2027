@@ -327,9 +327,9 @@ float caustic(vec2 p, float t){                 // light focused by the moving s
 }
 void main(){
   if (uPt.w > 0.) { float d = length(gl_FragCoord.xy - uPt.xy); if (d > uPt.z + 1.) discard; o = vec4(pearl(0.04*uTime)*uPt.w*smoothstep(uPt.z + 0.5, uPt.z - 0.5, d), 1.); return; }   // the singularity: one point of light
-  vec2 fc = gl_FragCoord.xy; float lpx = 1., cdim = 1., cm = 0.;   // cdim: how much light the corner's mass lets through here; cm: its pull here, Re^2/t^2 (1 on its ring)
+  vec2 fc = gl_FragCoord.xy; float lpx = 1., cdim = 1., cm = 0.; vec3 cadd = vec3(0.);   // cdim: how much light the corner's mass lets through here; cm: its pull here, Re^2/t^2 (1 on its ring)
   if (uLens2.w > 0.) { vec2 t = fc - uLens2.xy; float m = uLens2.z/max(dot(t, t), 1e-3);   // the mass off the bottom right corner (cornerLens): the same point lens, seen through first; near it the wall is bent toward it and goes dark, softly, to black at its ring
-    cm = m; cdim = 1. - smoothstep(0.05, 0.9, m); if (cdim <= 0.001 && uOwn <= 0.) discard;
+    cm = m; cdim = 1. - smoothstep(0.05, 0.9, m); if (m > 1.12 && uOwn <= 0.) discard;   // past its ring, its shadow: nothing comes back
     float a = uTw*m, ca = cos(a), sa = sin(a);     // and it turns what it bends, more the nearer: the wall winds round the corner as water round a drain, as a torus turns through its own hole
     lpx = max(1. + m, abs(1. - m))*(1. + 2.*abs(a)); fc = uLens2.xy + mat2(ca, sa, -sa, ca)*t*(1. - m); }   // lpx: how many of the wall's pixels one pixel on the screen spans, the way space squeezes it most
   if (uLens.w > 0.) { vec2 t = fc - uLens.xy; float m = uLens.z/max(dot(t, t), 1e-3);   // a point lens on the whole wall: what is seen here lies at t(1 - Re^2/t^2) from it
@@ -427,11 +427,13 @@ void main(){
   float sheen = 0.35 + 0.65*max(0., dot(normalize(q/B+1e-4), normalize(vec2(-0.6,0.8))));
   vec3 steel = vec3(0.10,0.105,0.11)*(0.7 + 0.6*sheen) + BONE*0.10*sheen*smoothstep(0.009, 0.0, abs(sd2 - 0.0012)/0.0012*0.009);
   col = mix(col, steel, lip*0.9);                        // dark brushed steel, catching the light on the upper left
-  if (cm > 0.) { vec2 tc = gl_FragCoord.xy - uLens2.xy;   // the corner wears the film the drains and bubbles wear (kiri), so the way to the far side can be found: a faint sheen right at the corner, where the wall is bent most (within a fifth of the short side, as far as a tap reaches), none on the copies further out, none at the ring
-    float band = smoothstep(0.22, 0.55, cm)*(1. - smoothstep(0.55, 0.9, cm)), br = 0.78 + 0.22*sin(0.45*uTime);   // soft on both sides; only its light breathes, slowly: nothing moves or changes size
-    vec3 film = kiri(1.4*cm + 0.35*atan(tc.y, tc.x) + 0.04*uTime);   // thicker toward the ring, turning round it, drifting at the film's own pace
-    col = col*mix(vec3(1.), 1.5*film, 0.6*band) + film*0.03*band*br; }   // a hint: the wall's own dots lean toward the film's colours, with a breath of it between them
-  o = vec4(max(col,0.)*cdim,1.);
+  if (cm > 0.) {   // the corner's ring is the wall's own light (Kat 2026-11-28: a ring that breathed on a sine read as a toy). Toward the ring the lens packs the dots finer than a pixel: they are no longer drawn as dots (cdim),
+    // but their light is not lost. It is gathered as a point mass gathers it, brighter by 1/|1 - m^2| toward the ring, where the one patch of wall behind the mass is drawn out into a circle (an Einstein ring), and gone in the shadow past it.
+    // What is read is the water itself, there, now (q0, where on its basin this pixel looks): the ring is as bright and as coloured as that water, and moves only as it moves. No clock.
+    vec3 g = clamp(textureLod(uDye, C + q0, ${QD > 0 || BH > 0 ? 'uQD.y + 2.' : '3.'}).rgb, 0., 1.)*smoothstep(0.012, -0.03, sdBox(q0)); g = mix(g, vec3(lum(g)), clamp((min(g.r, g.g) - g.b)*6., 0., 1.));   // a few dots' worth of water, its warmth out as on the wall: no gold
+    float lg = lum(g), mag = inversesqrt((1. - cm*cm)*(1. - cm*cm) + 0.02);
+    cadd = mix(BONE*lg, g, 0.4)*mix(vec3(1.), 1.6*kiri(1.6*lg + 1.5*dot(q0, vec2(0.78, 0.52))), 0.42)*0.16*(1. - cdim)*mag*(1. - smoothstep(0.96, 1.12, cm)); }   // bone under the film, the film as thick as the water is bright, as on every dot
+  o = vec4(max(col,0.)*cdim + cadd,1.);
 }`,
 };
 if (K > 0) {                                           // ?k: the k lines join the shaders here, so with no flag every shader is today's, letter for letter
