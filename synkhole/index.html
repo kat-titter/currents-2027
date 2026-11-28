@@ -353,7 +353,8 @@ void main(){
     { float rl = length(ql); ql += ql/max(rl, 1e-4)*0.00085/max(rl, RD*0.9); }    // light bent round the hole
     float rimL = 0., film = 0., men = 0.;                                                   // through a bubble the dream swells and bends: you see a form, barely
     for (int i = 0; i < 16; i++) { vec4 bb = uBub[i]; if (bb.z <= 0.) continue;
-      vec2 dq = ql-bb.xy; float an = atan(dq.y, dq.x), sd_ = uBs[i];
+      vec2 dq = ql-bb.xy; if (dot(dq, dq) > 4.5*bb.z*bb.z) continue;   // well outside this bubble (past 1.67 of its widest wobble, where its meniscus, rim and strands have all reached exactly 0): nothing of it here, so none of its sums
+      float an = atan(dq.y, dq.x), sd_ = uBs[i];
       float wob = 1. + 0.14*sin(2.*an + sd_*6.3 + uTime*0.55) + 0.08*sin(3.*an + sd_*17. - uTime*0.4) + 0.05*sin(5.*an + sd_*29. + uTime*0.9);   // never round: a glob that wobbles
       float t = length(dq)/(bb.z*wob);
       if (bb.w < 0.) {                                                            // popping as goo: the skin sags, oozes out in a few thick strands, and melts back into the water
@@ -715,6 +716,19 @@ void main(){                                         // the lattice, one cell a 
     }
   }
   FS.display = FS.display.split('texture(uDye,').join('kdye(');
+  // the water under the dots, only where a dot shows it. On the wall the water's own colour (15 reads of the dream, its wet light, caustics, hands, the drain's shadow) reaches the screen only through a dot's
+  // heart, its halo, or the blur where the lens packs dots finer than a pixel. It was worked out at every pixel and then multiplied by 0 at most of them: a third of the frame at rest, and more in a fall, where
+  // tiny copies put several owners in each 2 x 2 block of pixels and the GPU shades the block once for each (measured 2026-11-28, 3024 x 1716: 22 ms a frame at the lip of a fall, 45 to 53 where the ring
+  // has passed the screen's edges). So the dot's shape is found first, and the water only where its weight is not 0. The picture is the same: a halo fainter than 0.00004 counts as 0, a 60th of one grey level
+  if (FS.display.includes('dotm *= smoothstep(0., 0.15, gEdge);')) { const s = FS.display, at = (a, end) => { const i = s.indexOf(a); if (i < 0 || s.indexOf(a, i + 1) >= 0) throw new Error(`k: display has not one "${a}"`); return i + (end ? a.length : 0); };
+    const QB = 'if (uQD.w > 0.) {', BMIX = 'b = mix(b, cqc*(0.6 + 0.6*lum(b)/max(lq, 0.02)), 0.65);', B0 = 'vec3 b = vec3(0.0012,0.0013,0.0016)', i0 = at('vec2 p = C+ql;'), i1 = at(QB), i2 = at('dotm *= smoothstep(0., 0.15, gEdge);', true), i3 = at(BMIX), i4 = at(B0);
+    if (!(i0 < i4 && i4 < i1 && i1 < i3 && i3 < i2)) throw new Error('k: display: the water, the dots and the dot\'s shape are not in that order');
+    const water = s.slice(i0, i1).replace(B0, 'b = vec3(0.0012,0.0013,0.0016)'), shape = s.slice(i1 + QB.length, i2).replace(BMIX, '');
+    FS.display = s.slice(0, i0) + shape + `
+    bool kNeed = uQD.w < 1. || dotm > 0. || (uRound < 1. && ((gEdge > 0. && abs(length(gf) - min(rad*1.45 + 0.035, 0.44)) < 0.128) || fw > 0.30));   // is the water seen here: in a dot's heart, in its halo (a gaussian 0.04 wide: past 3.2 widths, under 0.00004), or in the blur of dots under a pixel
+    vec3 b = vec3(0.);
+    if (kNeed) {
+    ` + water + '}\n    ' + QB + '\n      ' + BMIX + s.slice(i2); }
 }
 
 function program(name){
