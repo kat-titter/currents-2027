@@ -189,6 +189,7 @@ const VS = `#version 300 es
 in vec2 aPos; out vec2 vUv;
 void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.,1.); }`;
 
+const FAR_K0 = 0.2;                                   // the far field of a fall (FS.display, the uFar pass) begins where the lens has packed the wall's lattice this many doublings finer; gridDraw cuts the pass to where that can be (FAR_FROM)
 const FS = {
 curl: `
 uniform sampler2D uVel; uniform float uH;
@@ -310,7 +311,7 @@ display: `
 uniform sampler2D uDye;
 uniform vec2 uCenter, uRes, uCursor, uTapQ;
 uniform float uS, uTime, uCursorOn, uHold, uGrip, uWater, uPlug, uDrip, uGlass;
-uniform float uOwn, uTw, uKAll; uniform vec4 uBk, uBk2, uFar, uFar2; uniform vec2 uLatN; uniform vec4 uLens, uLens2, uWrap, uPt, uLat;    // the fall into a hole: the lens (its centre in pixels, its strength Re^2 in pixels^2, minus for the white hole, 1 when on; for the corner's, uLens2, the last is how much of its light and dimming shows, cornerLens's lit, never 0 while it is on); the wall's period in pixels and this copy's cell, half size in basin units, where it is cut; the one point (centre, radius, how bright). All 0: none
+uniform float uOwn, uTw, uKAll, uCLit; uniform vec4 uBk, uBk2, uFar, uFar2; uniform vec2 uLatN; uniform vec4 uLens, uLens2, uWrap, uPt, uLat;    // the fall into a hole: the lens (its centre in pixels, its strength Re^2 in pixels^2, minus for the white hole, 1 when on); uCLit: how much of the corner's light and dimming shows (cornerLens's lit, 0 to 1); the wall's period in pixels and this copy's cell, half size in basin units, where it is cut; the one point (centre, radius, how bright). All 0: none
 uniform vec4 uRQ[4]; uniform float uRN;          // other hands: where (basin units), grip, and 1 if the hand is at the sink
 uniform vec4 uBub[16]; uniform float uBs[16];       // uBs: each bubble's own seed, for its wobble and the way it tears                              // soap bubbles on the water: centre, radius, how present (they swell slowly, then pop)
 const vec3 BONE = vec3(0.95,0.91,0.82);
@@ -332,7 +333,7 @@ void main(){
     // "falling into a sinkhole should not go entirely to black ... less negative space"): where the lens packs the lattice n times finer, each 2 by 2 of its dots is gathered into one, and again, as often as it takes,
     // without end. So through the singularity the screen holds the same lattice of dots, turned inside out about the one point. uFar: the lens's centre, its strength, on. uFar2: k (1: the lens t(1 - m); 0, at the singularity: m alone, the same seen from either side), the lattice's pitch in pixels
     vec2 t = gl_FragCoord.xy - uFar.xy; float tt = max(dot(t, t), 1e-3), m = uFar.z/tt, kr = uFar2.x + m, kt = uFar2.x - m, lp = max(abs(kr), abs(kt)), P = uFar2.y;
-    float k = log2(max(lp, 1e-3)), ain = smoothstep(0.2, 1.3, k); if (ain < 0.003) discard;   // k: how many times the lattice has had to double here
+    float k = log2(max(lp, 1e-3)), ain = smoothstep(${FAR_K0.toFixed(6)}, 1.3, k); if (ain < 0.003) discard;   // k: how many times the lattice has had to double here
     float j = floor(k) + 1., sp = exp2(j - k); vec2 s = t*kt, id = floor(s/(P*exp2(j)) + 0.5), ds = s - id*P*exp2(j), th = t*inversesqrt(tt);   // sp: how far apart this level's dots lie on the screen, in pitches: 1 to 2
     float dr = dot(ds, th); vec2 dp = th*(dr/kr) + (ds - dr*th)/kt;   // from the dot's place behind the lens back to the screen: a round dot, however the lens squeezes
     float w = ain*(mod(id.x, 2.) == 0. && mod(id.y, 2.) == 0. ? 1. : smoothstep(1.0, 1.5, sp));   // every second dot each way stands for the four and stays; the ones between melt away as they close up
@@ -357,7 +358,7 @@ void main(){
     o = vec4(c*w, 1.); return; }
   vec2 fc = gl_FragCoord.xy; float lpx = 1., cdim = 1., cm = 0.; vec3 cadd = vec3(0.);   // cdim: how much light the corner's mass lets through here; cm: its pull here, Re^2/t^2 (1 on its ring)
   if (uLens2.w > 0.) { vec2 t = fc - uLens2.xy; float m = uLens2.z/max(dot(t, t), 1e-3);   // the mass off the bottom right corner (cornerLens): the same point lens, seen through first; near it the wall is bent toward it and dims, softly, never to black
-    cm = m; cdim = 1. - 0.55*uLens2.w*smoothstep(0.5, 0.98, m); if (m > 1.12 && uOwn <= 0.) discard;   // the wall dims toward the ring and never goes dark; past the ring it is not the wall that is seen but its back (uBk, one pass of its own)
+    cm = m; cdim = 1. - 0.55*uCLit*smoothstep(0.5, 0.98, m); if (m > 1.12 && uOwn <= 0.) discard;   // the wall dims toward the ring and never goes dark; past the ring it is not the wall that is seen but its back (uBk, one pass of its own)
     float a = uTw*m, ca = cos(a), sa = sin(a);     // and it turns what it bends, more the nearer: the wall winds round the corner as water round a drain, as a torus turns through its own hole
     lpx = max(1. + m, abs(1. - m))*(1. + 2.*abs(a)); fc = uLens2.xy + mat2(ca, sa, -sa, ca)*t*(1. - m); }   // lpx: how many of the wall's pixels one pixel on the screen spans, the way space squeezes it most
   if (uLens.w > 0.) { vec2 t = fc - uLens.xy; float m = uLens.z/max(dot(t, t), 1e-3);   // a point lens on the whole wall: what is seen here lies at t(1 - Re^2/t^2) from it
@@ -461,7 +462,7 @@ void main(){
     // What is read is the water itself, there, now (q0, where on its basin this pixel looks): the ring is as bright and as coloured as that water, and moves only as it moves. No clock.
     vec3 g = clamp(textureLod(uDye, C + q0, ${QD > 0 || BH > 0 ? 'uQD.y + 2.' : '3.'}).rgb, 0., 1.)*smoothstep(0.012, -0.03, sdBox(q0)); g = mix(g, vec3(lum(g)), clamp((min(g.r, g.g) - g.b)*6., 0., 1.));   // a few dots' worth of water, its warmth out as on the wall: no gold
     float lg = lum(g), mag = inversesqrt((1. - cm*cm)*(1. - cm*cm) + 0.02);
-    cadd = mix(BONE*lg, g, 0.4)*mix(vec3(1.), 1.6*kiri(1.6*lg + 1.5*dot(q0, vec2(0.78, 0.52))), 0.42)*0.16*uLens2.w*smoothstep(0.05, 0.9, cm)*mag*(1. - smoothstep(0.96, 1.12, cm)); }   // bone under the film, the film as thick as the water is bright, as on every dot
+    cadd = mix(BONE*lg, g, 0.4)*mix(vec3(1.), 1.6*kiri(1.6*lg + 1.5*dot(q0, vec2(0.78, 0.52))), 0.42)*0.16*uCLit*smoothstep(0.05, 0.9, cm)*mag*(1. - smoothstep(0.96, 1.12, cm)); }   // bone under the film, the film as thick as the water is bright, as on every dot
   o = vec4(max(col,0.)*cdim + cadd,1.);
 }`,
 };
@@ -1206,34 +1207,43 @@ function gridLayout(){                                // as many columns as make
 // that point, folded along a ring that closes in on the drain you fell into, and you are where you began, one more pearl ring round the drain. The way out is through, and through again:
 // (Kat, the same night: "if you fall into one hole, it then takes like the whole sink basin ... almost you have to struggle to find your way out. You could keep falling back through the hole")
 // to leave, pull from the drain out to the rim against its pull; let go short and you slide back in. Esc, two fingers, or half a minute alone float you back up to the wall
-const FALL = 5.2, F1 = 0.46, F2 = 0.54, SLIDE0 = 0.3, SLIDE1 = 0.6, FAR0 = 0.36, FAR1 = 0.64;               // seconds, the whole loop (3.6 until Kat, 2026-11-22: "a little bit too fast"); the singularity lies between F1 and F2 of it
-const FAR_FROM = 0.14;                                // the far field's dots begin where the lens's pull m passes this (FS.display: ain, from 0.2 doublings: 2^0.2 - 1)
+const FALL = 5.2, F1 = 0.46, F2 = 0.54;               // seconds, the whole loop (3.6 until Kat, 2026-11-22: "a little bit too fast"); the singularity lies between F1 and F2 of it
+const SLIDE0 = 0.3, SLIDE1 = 0.6;                     // of the fall: between these its point drifts from the drain it began in to the far side's. Chosen to span the time no copy's dots can be told apart (measured on main: dark from 0.32 to 0.57), so the drift is never seen against a copy
+const FAR0 = 0.36, FAR1 = 0.64;                       // of the fall: between these the far field's mass leaves the copies' (which goes through infinity from F1 to F2) and bridges it. They must lie outside F1 and F2 and either side of 0.5, where the copies' mass is finite on both
+const FAR_FROM = 0.98*(2**FAR_K0 - 1);                // the lens's pull m where the far field's dots begin: FAR_K0 doublings is a squeeze of 2^FAR_K0 = 1 + m; a hair under, so the cut never clips a dot
 const FAR_PITCH = 3.6;                                // device pixels: the far field's dots lie 1 to 2 of these apart, about as close as the wall's own (gridDraw, pit 5.5)
 const drainPx = (S) => HOLE*(BH || 1)*S;            // the drain's radius on the screen for a copy drawn at scale S (the lens bends space, so it leaves out the plug, which only closes the drawn hole)
-function fallBegin(x, y, to){                          // a fall into the drain at x, y (to: where it lets you out, 1 in the copy, 0 on the wall; none: back into this basin). It keeps both its ends: where it began and how large a copy was there (ax, ay, za), and the same on the far side (bx, by, zb), asked of the layout itself
-  const F = { x, y, s:0, v:1, ax:x, ay:y, za:grid.Z, bx:x, by:y, zb:grid.Z }; if (to == null) return F;
-  const z = grid.z, zc = grid.zc; grid.z = to; grid.zc = 0; gridLayout(); F.bx = grid.home.cx; F.by = grid.home.cy; F.zb = grid.Z; grid.z = z; grid.zc = zc; gridLayout();   // the layout as it will be on the far side, read once, and put back
+function fallBegin(x, y, to){                          // a fall into the drain at x, y (to: where it lets you out, 1 in the copy, 0 on the wall; none: back into this basin). It keeps its two ends: where it began and how large a copy was there (ax, ay, za), and the same on the far side (bx, by, zb)
+  const F = { s:0, v:1, ax:x, ay:y, za:grid.Z, bx:x, by:y, zb:grid.Z }; if (to == null) return F;
+  const z = grid.z, zc = grid.zc; grid.z = to; grid.zc = 0; gridLayout(); fallFar(F); grid.z = z; grid.zc = zc; gridLayout();   // the layout as it will be on the far side, read once, and put back
   F.to = to; return F;
 }
-function fallSwap(F){                                 // at the singularity no copy is on the screen, only the far field's dots, the same from either side: there the far side becomes where you are
+const fallFar = (F) => { F.bx = grid.home.cx; F.by = grid.home.cy; F.zb = grid.Z; };   // the far end, read from the layout as it stands: the layout owns where a copy's drain is, on the wall or inside (and under ?nav=lost)
+function fallSeek(F, s){                                // the fall moved to s seconds (gridTick; and the checks' hold). Crossing the middle on the way to a far side that is another place, that place becomes where you are:
+  F.s = s; if (F.to == null || F.swapped || s < 0.5*FALL) return;   // at the singularity no copy is on the screen, only the far field's dots, the same from either side
   F.swapped = true; grid.z = grid.zt = F.to; grid.zc = 0; grid.climb = null; grid.drag = null; if (!F.to) { grid.depth = 0; grid.slow = 0; }
-  gridLayout(); F.x = grid.home.cx; F.y = grid.home.cy;   // the layout owns where a copy's drain is, on the wall or inside (and under ?nav=lost)
+  gridLayout(); fallFar(F);                          // as predicted when the fall began, or wherever the layout has it now (a window resized on the way)
 }
-function fallLens(F){                                 // where the fall has got to: the lens's strength (Re^2 in page pixels^2; minus, the white hole; Infinity, the singularity), how round the dots are held, how bright the one point
+const hermite = (q, y0, d0, y1, d1) => (2*q*q*q - 3*q*q + 1)*y0 + (q*q*q - 2*q*q + q)*d0 + (-2*q*q*q + 3*q*q)*y1 + (q*q*q - q*q)*d1;   // the cubic through y0 at q = 0 and y1 at q = 1 with slopes d0 and d1 there
+function fallLens(F){                                 // where the fall has got to: the lens's strength (Re^2 in page pixels^2; minus, the white hole; Infinity, the singularity), how round the dots are held, how bright the one point; and the far field's own lens (fm, fk)
   const g = grid.g, f = Math.max(0, Math.min(1, F.s/FALL)), w = view.w, H = view.h;
-  const at = (f) => { const sl = ease5((f - SLIDE0)/(SLIDE1 - SLIDE0)); return [F.ax + ((F.swapped ? F.x : F.bx) - F.ax)*sl, F.ay + ((F.swapped ? F.y : F.by) - F.ay)*sl]; };   // the point drifts from the one drain to the other while the copies are too small to tell: it used to jump, unseen, in the dark
-  const mass = (f, Z) => { const [x, y] = at(f), h = drainPx(g.S*Z), far = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, H - y), Math.hypot(w - x, H - y));
-    const a = Math.max(g.cw, g.ch)*Z, top = Math.log(far*Math.sqrt(a/40)/h), lo = -3;   // ln(Re/h): from a speck in the drain to where the copies left on the screen are too small to hold a dot (measured: by then the screen is dark)
+  const at = (p) => { const sl = ease5((p - SLIDE0)/(SLIDE1 - SLIDE0)); return [F.ax + (F.bx - F.ax)*sl, F.ay + (F.by - F.ay)*sl]; };   // the point, p of the way through: it drifts from the one drain to the other while the copies are too small to tell (it used to jump, unseen, in the dark)
+  const mass = (p, Z) => {                             // the copies' lens p of the way through, where a copy is Z times its size on the wall
+    const [x, y] = at(p), h = drainPx(g.S*Z), far = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, H - y), Math.hypot(w - x, H - y));
+    const a = Math.max(g.cw, g.ch)*Z, top = Math.log(far*Math.sqrt(a/40)/h), lo = -3;   // ln(Re/h): from a speck in the drain to where the copies left on the screen are too small to hold a dot (from there on the far field's dots are all there is to see)
     let L = top, m = Infinity;
-    if (f < F1) { const u = f/F1; L = lo + (top - lo)*kss(0, 1, u); m = (h*Math.exp(L))**2*kss(0, 0.3, u); }   // in: slow at the lip, faster, and slow again into the point. Nothing in the fall starts or stops at once (Kat 2026-11-22: "very jumpy ... I want this to be smooth, slippery"): the lens took hold in a twentieth of the way and the far copies cut in over a fifth of a second
-    else if (f > F2) { const v = (f - F2)/(1 - F2); L = top - (top - lo)*kss(0, 1, v); m = -((h*Math.exp(L))**2)*kss(1, 0.7, v); }   // out: the same, turned round
+    if (p < F1) { const u = p/F1; L = lo + (top - lo)*kss(0, 1, u); m = (h*Math.exp(L))**2*kss(0, 0.3, u); }   // in: slow at the lip, faster, and slow again into the point. Nothing in the fall starts or stops at once (Kat 2026-11-22: "very jumpy ... I want this to be smooth, slippery"): the lens took hold in a twentieth of the way and the far copies cut in over a fifth of a second
+    else if (p > F2) { const v = (p - F2)/(1 - F2); L = top - (top - lo)*kss(0, 1, v); m = -((h*Math.exp(L))**2)*kss(1, 0.7, v); }   // out: the same, turned round
     return { m, L, top, gone:a*far*far/Math.abs(m) < 1.5 }; };   // gone: every copy on the screen under a pixel or two
-  const [x, y] = at(f), c = mass(f, grid.Z);
-  // the far field's lens (the uFar pass). The copies' mass goes through infinity and for a while there is none to draw; the far field's does not: from FAR0 to FAR1 its logarithm runs on smoothly, from the way the mass was growing on the near side
+  const sizeAt = (p) => p < 0.5 ? F.za : F.zb;         // how large a copy is on the side of the fall that p lies on: the fall's own two ends, never the layout's now
+  const [x, y] = at(f), c = mass(f, sizeAt(f));
+  // The far field's lens (the uFar pass). The copies' mass goes through infinity and for a while there is none to draw; the far field's does not: from FAR0 to FAR1 its logarithm runs on smoothly, from the way the mass was growing on the near side
   // to the way it shrinks on the far side (a cubic that meets both in height and in slope), and the 1 in t(1 - m) eases to 0 and back, so that at the middle, where the mass changes sign, the two sides are one picture
   let fm = c.m, fk = 1;
-  if (f > FAR0 && f < FAR1) { const ln = (f) => Math.log(Math.abs(mass(f, f < 0.5 ? F.za : F.swapped ? grid.Z : F.zb).m)), e = 0.004, D = FAR1 - FAR0, y0 = ln(FAR0), y1 = ln(FAR1), d0 = (y0 - ln(FAR0 - e))/e*D, d1 = (ln(FAR1 + e) - y1)/e*D, q = (f - FAR0)/D;
-    fm = (f < 0.5 ? 1 : -1)*Math.exp((2*q*q*q - 3*q*q + 1)*y0 + (q*q*q - 2*q*q + q)*d0 + (-2*q*q*q + 3*q*q)*y1 + (q*q*q - q*q)*d1); fk = Math.cos(Math.PI*kss(F1, F2, f))**2; }
+  if (f > FAR0 && f < FAR1) {
+    const lnMass = (p) => Math.log(Math.abs(mass(p, sizeAt(p)).m)), step = 0.004, span = FAR1 - FAR0;
+    const y0 = lnMass(FAR0), y1 = lnMass(FAR1), d0 = (y0 - lnMass(FAR0 - step))/step*span, d1 = (lnMass(FAR1 + step) - y1)/step*span;   // heights and slopes where the bridge leaves and rejoins the copies' mass
+    fm = (f < 0.5 ? 1 : -1)*Math.exp(hermite((f - FAR0)/span, y0, d0, y1, d1)); fk = Math.cos(Math.PI*kss(F1, F2, f))**2; }
   return { x, y, f, m:c.m, fm, fk, round:kss(0, 0.2, f)*kss(1, 0.8, f), pt:kss(c.top - 1.2, c.top - 0.1, c.L), gone:c.gone };
 }
 function gridLens(){                                  // the lens this frame, if any: the fall's; or, going in or pulling out, the drain bending the space round it
@@ -1405,7 +1415,7 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
   const probeNow = grid.probe && (grid.probe.mid ? kin > 0.2 && kin < 0.8 : kin === 0 && !fl && cornerAtRest), probe = probeNow ? grid.probe : null;   // on the wall the corner's lens is in the probe frame, at rest   // src/check.mjs asks: is every dot drawn exactly once? One frame in half grey, the copies added
   if (probe) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); } gl.uniform1f(u.uOwn, probe ? 1 : 0);   // kin: how far in you are: 1, the copy you are in is the whole screen; a fall bends the others back into view
   if (fl) { gl.uniform4f(u.uLens, fl.x*d, (view.h - fl.y)*d, fl.m*d*d, 1); gl.uniform1f(u.uRound, fl.round); }
-  if (cl) { gl.uniform4f(u.uLens2, cl.x*d, (view.h - cl.y)*d, cl.m*d*d, cl.lit); gl.uniform1f(u.uTw, cl.tw); }   // the corner's mass: seen through first   // bent: each copy drawn once over the whole screen, wherever the lens shows it
+  if (cl) { gl.uniform4f(u.uLens2, cl.x*d, (view.h - cl.y)*d, cl.m*d*d, 1); gl.uniform1f(u.uTw, cl.tw); gl.uniform1f(u.uCLit, cl.lit); }   // the corner's mass: seen through first   // bent: each copy drawn once over the whole screen, wherever the lens shows it
   let lat = null; const wrapIt = fl || (cl && cl.busy), tiles = wrapIt ? grid.tiles.filter((t) => t.own) : grid.tiles;   // a fall's lens (a drain's, or the corner's as it winds the wall in from every side) finds a copy's torus repeats itself (uWrap); the corner at rest leaves them as tiles of their own
   if (!(cl && cl.past) && (!fl || (Number.isFinite(fl.m) && !fl.gone))) for (const t of tiles) {   // at the singularity, no copy at all
     const sel = t.own && t.hi === grid.sel, whole = sel && kin > 0, M = t.m;
@@ -1478,8 +1488,7 @@ function latStep(){
 function gridTick(dt){                                // the camera's state, once a frame: the fall, in and out, the pull, the time alone
   const F = grid.fall; cornerTick(dt);
   if (F && !grid.fallHold) {
-    F.s += dt*F.v;
-    if (F.to != null && !F.swapped && F.s >= 0.5*FALL) fallSwap(F);
+    fallSeek(F, F.s + dt*F.v);
     const through = F.s >= FALL, backed = F.s <= 0;   // came out the far side (forward, or sped on by Esc), or went back up the way it came
     if (through || backed) { grid.fall = null; if (through && F.to == null) grid.depth++; if (F.out) gridOut(); gridCursor(); }   // through: one more ring round the drain
   }
@@ -1689,10 +1698,11 @@ window.__basin = { get t(){ return simTime; }, get thirst(){ return grid ? { day
   get drain(){ return drainAmt; }, get k(){ return K; }, get kq(){ return kq; },
   get res(){ return RES ? { on:res.on, runs:res.runs ? res.runs.length : 0, order:res.order.join(' '), run:res.order[res.i], frame:res.j } : null; } };
 if (RCON) Object.defineProperty(window.__basin, 'hearts', { get: () => ({ grid, sync, lat }) });
-if (grid) Object.defineProperties(window.__basin, { tap:{ value:(x, y) => gridTap(x, y) }, fallHold:{ value:(f) => { grid.fallHold = f !== undefined; if (grid.fall && f !== undefined) { const F = grid.fall; F.s = f*FALL; if (F.to != null && !F.swapped && F.s >= 0.5*FALL) fallSwap(F); } } },   // held past the middle, the far side is where you are, as in a fall left to run
+if (grid) Object.defineProperties(window.__basin, { tap:{ value:(x, y) => gridTap(x, y) }, fallHold:{ value:(f) => { grid.fallHold = f !== undefined; if (grid.fall && f !== undefined) fallSeek(grid.fall, f*FALL); } },   // held past the middle, the far side is where you are, as in a fall left to run
+  fallSpan:{ value:[F1, F2] },   // for the checks: the part of a fall, 0 to 1, in which the copies' mass is infinite and only the far field is drawn
   idle:{ value:(sec) => { grid.idle = sec; } },   // for the checks: as if left alone this long
  wave:{ get: () => { if (!wave.a) return null; const px = new Float32Array(wave.w*wave.h*4); gl.bindFramebuffer(gl.FRAMEBUFFER, wave.a.fbo); gl.readPixels(0, 0, wave.w, wave.h, gl.RGBA, gl.FLOAT, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); let lo = 0, hi = 0, e = 0, m = 0; for (let i = 0; i < px.length; i += 4) { lo = Math.min(lo, px[i]); hi = Math.max(hi, px[i]); e += px[i]*px[i]; m += px[i]; } return { w:wave.w, h:wave.h, lo:+lo.toFixed(3), hi:+hi.toFixed(3), mean:+(4*m/px.length).toFixed(4), rms:+Math.sqrt(4*e/px.length).toFixed(4) }; } },   // for the checks: the wall's sheet of water, its lowest and highest point now, its level, how rough it is
- corner:{ get: () => { const c = grid.cn, l = cornerLens(); return { p:c.fall ? +c.fall.p.toFixed(3) : null, v:c.fall ? c.fall.v : 0, near:+c.b.toFixed(3), on:+c.pb.toFixed(3), re:l ? Math.round(Math.sqrt(l.m)) : 0, hole:l ? l.hole : null }; } },   // for the checks: the corner's fall, the hand's pull, its ring's radius in pixels, and the about page's hole as the corner's back draws it
+ corner:{ get: () => { const c = grid.cn, l = cornerLens(); return { p:c.fall ? +c.fall.p.toFixed(3) : null, v:c.fall ? c.fall.v : 0, near:+c.b.toFixed(3), on:+c.pb.toFixed(3), lit:l ? +l.lit.toFixed(3) : 0, quiet:CORNER_QUIET, re:l ? Math.round(Math.sqrt(l.m)) : 0, hole:l ? l.hole : null }; } },   // for the checks: the corner's fall, the hand's pull, lit (how much of its light shows now) and quiet (the share it rests at), its ring's radius in pixels, and the about page's hole as the corner's back draws it
   sync:{ get: () => gridSync() }, own:{ value:(mid) => new Promise((done) => { grid.probe = { mid:!!mid, done }; }) },   // own, for the checks: the darkest and brightest pixel of one probe frame (128 and 128 when every dot is drawn once); mid: on the way into a copy
   same:{ value:() => new Promise((done) => { grid.same = { done }; }) },   // for the checks: is the water left out only where no dot shows it? (sameWater)
   beats:{ value:(secs, dt = 1/60) => { const out = []; for (let s = 0, k = 0; s < secs; s += dt, k++) { simTime += dt; gridHearts(dt); if (k % 30 === 0) out.push(+gridSync().toFixed(2)); } return out; } },   // for the checks: the hearts alone, run ahead; how in step they were, twice a second. It moves the page's clock on with them, so a check calls it last
