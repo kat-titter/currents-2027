@@ -120,7 +120,7 @@ try {
       need(wv.r1 < 0.3*wv.r0, `with no heart pushing the wall's water did not die down in 4 s: ${wv.r0} to ${wv.r1}`); }
     // the water after the dots (index.html, the kNeed reorder of FS.display): one frame drawn as it is and again with the water worked out at every pixel (__basin.same). The two must be one picture
     const SAME_MAX = 1, SAME_LIT = 0.02, FALL_AT = 0.3;                 // grey levels of 255 the two frames may part by; the share of the frame that must show something, so two black frames do not pass; how far into the fall (0 to 1; the singularity begins at 0.46) the second frame is held
-    const FALL_LIT = 0.05, FALL_HOLDS = [0.4, 0.47, 0.5, 0.53, 0.6];   // the never-dark check below: the share of a held frame that must show something, and where the fall is held: before, just inside, at the middle of, just inside and after the singularity (index.html F1 = 0.46 to F2 = 0.54; move these with them)
+    const FALL_LIT = 0.05, [F1, F2] = await js('__basin.fallSpan'), FALL_HOLDS = [F1 - 0.06, F1 + 0.01, 0.5, F2 - 0.01, F2 + 0.06];   // the never-dark check below: the share of a held frame that must show something, and where the fall is held: before, just inside, at the middle of, just inside and after the singularity (the page's own F1 and F2)
     const shot = () => js('Promise.race([__basin.same(), new Promise((r) => setTimeout(() => r(null), 8000))])');   // one frame read back: how far its two drawings part, how much of it is lit, whether a fall is under way
     const same = async (what) => { const r = await shot(); console.log('same    ', what, JSON.stringify(r));
       need(r && r.worst <= SAME_MAX && r.lit > SAME_LIT, `${what}: with the water worked out only under the dots the picture is not the same as with it everywhere (${JSON.stringify(r)}; at most ${SAME_MAX} of 255 apart, more than ${SAME_LIT} of the frame lit)`); return r; };
@@ -193,7 +193,7 @@ try {
     // the corner is quiet at rest and wakes under a hand (Kat 2026-11-29: "make the corner more subtle"; index.html CORNER_QUIET, cornerLens's wake): its light is at the rest share, then all there with its ring larger, then quiet again
     { const move = (t, x, y) => js(`document.querySelector('canvas').dispatchEvent(new PointerEvent('${t}', { clientX:${x}, clientY:${y}, pointerId:1, pointerType:'mouse', isPrimary:true, bubbles:true, buttons:0 })), 1`);
       const cw = await js('innerWidth'), ch = await js('innerHeight'), rest = c, poll = async (test) => { let k = null; for (let i = 0; i < 80 && !(k && test(k)); i++) { await nap(100); k = await js('__basin.corner'); } return k; };
-      need(rest && rest.quiet > 0 && rest.quiet < 1 && rest.lit === rest.quiet, `at rest the corner's light is not at its quiet share (${JSON.stringify(rest)})`);
+      need(rest && rest.quiet > 0 && rest.quiet < 1 && Math.abs(rest.lit - rest.quiet) < 0.002, `at rest the corner's light is not at its quiet share (${JSON.stringify(rest)})`);
       await move('pointermove', cw - 30, ch - 30); const woke = await poll((k) => k.lit > 0.9);   // 30 px in from the corner the hand is 0.9 of the way near (cornerTick)
       need(woke.lit > 0.9 && woke.re > rest.re, `a hand by the corner did not wake it: its light all there and its ring larger (${JSON.stringify(woke)}, at rest ${JSON.stringify(rest)})`);
       await move('pointerleave', cw - 30, ch - 30); const slept = await poll((k) => k.lit < rest.quiet + 0.02);
