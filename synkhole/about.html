@@ -769,7 +769,7 @@ function field(t){
   const small = W < 760, RH = small ? 22 : 32, E = small ? 56 : 80, top = TITLE.getBoundingClientRect().top + scrollY;
   const hx = small ? W*0.5 : W*0.72, hy = Math.max(E*1.7 + 40, Math.min(H*(small ? 0.31 : 0.40), top - E*2.1)) - sy;   // the hole sits above the title, never behind it
   const on = hy > -E*4 && hy < H + E*4;
-  window.__field = { x:hx, y:hy, r:RH, E, P };   // for the checks: the hole and the pitch this frame. The piece draws this same field as the back of its corner (index.html cornerLens), and check.mjs holds the two together
+  window.__field = { x:hx, y:hy, r:RH, E, P, sized:W + 'x' + H };   // for the checks: the hole and the pitch this frame, and the window it was laid out for. The piece draws this same field as the back of its corner (index.html aboutHole), and check.mjs holds the two together at several window sizes
   const tw = 0.9 + 0.35*Math.sin(t*0.043), calm = 1 - 0.55*Math.min(1, sy/(H*0.8));
   for (let i = 0; i < NB*NA; i++) paths[i] = new Path2D();
   const rs = [];                                                                // the words on screen: the dots part round them, as the water parts round a hand

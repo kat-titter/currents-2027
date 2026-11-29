@@ -5,6 +5,7 @@
 //   spring answers, the drag grips, the hand's time is told on the way out, and the page logged no error.
 //   On the grid (?r=grid, the bare address) it checks the fall instead: a tap goes in, a drain tap falls through to depth 1, a short pull
 //   slides back, a pull to the rim climbs out, a hold grips and the rim tells its time, past 30 s alone (set by __basin.idle(s)) it floats up, two fingers go out;
+//   the water is worked out only where a dot shows it, and the picture is the same as with it worked out everywhere (one wall frame and one frame held part of the way down a fall, each drawn both ways: within 1 grey level of 255);
 //   then the hearts, run 30 minutes ahead: all 48 still beating, neighbours both in step (over 0.55 of pairs) and out of it (under 0.3) at some time;
 //   then the way to the about page: the corner's mass is there at rest, Enter on the unseen about link falls through it to about.html, and so does a tap in the bottom right corner. In the stone (?sink) there is no corner: no mass, a tap there leaves the page where it is. Escape part of the way down turns the fall round and stays on the page; the about page's own link home opens the wall out of the corner, which then lets go.
 //   On the one basin (?r=off) the link is plain: Enter on it opens about.html.
@@ -116,8 +117,14 @@ try {
     if (!wv.bad) { need(wv.hi > WAVE_LO && wv.top < WAVE_HI, `the wall's water does not rise under the hearts, or runs away: its highest ${wv.hi}, its furthest from rest ${wv.top} (wanted above ${WAVE_LO}, under ${WAVE_HI})`);
       need(wv.level < WAVE_LEVEL, `the wall's level drifts: ${wv.level} from rest (under ${WAVE_LEVEL} wanted: a heart moves water, it makes none)`);
       need(wv.r1 < 0.3*wv.r0, `with no heart pushing the wall's water did not die down in 4 s: ${wv.r0} to ${wv.r1}`); }
+    // the water after the dots (index.html, the kNeed reorder of FS.display): one frame drawn as it is and again with the water worked out at every pixel (__basin.same). The two must be one picture
+    const SAME_MAX = 1, SAME_LIT = 0.02, FALL_AT = 0.3;                 // grey levels of 255 the two frames may part by; the share of the frame that must show something, so two black frames do not pass; how far into the fall (0 to 1; the singularity begins at 0.46) the second frame is held
+    const same = async (what) => { const r = await js('Promise.race([__basin.same(), new Promise((r) => setTimeout(() => r(null), 8000))])'); console.log('same    ', what, JSON.stringify(r));
+      need(r && r.worst <= SAME_MAX && r.lit > SAME_LIT, `${what}: with the water worked out only under the dots the picture is not the same as with it everywhere (${JSON.stringify(r)}; at most ${SAME_MAX} of 255 apart, more than ${SAME_LIT} of the frame lit)`); return r; };
+    await same('the wall');
     let f = await goIn();
     await tap(cx, cy); await expect((f) => f.f !== null, 2000, 'a tap on the drain did not start a fall');
+    await js(`__basin.fallHold(${FALL_AT}), 1`); await nap(300); need((await same('a fall, held')).fall, 'the held frame was not drawn in a fall'); await js('__basin.fallHold(), 1');
     await expect((f) => f.f === null && f.depth === 1 && f.in !== null, 20000, 'the fall did not come back to the same basin, one ring deeper');
     await drag(cx, cy, cx, cy + 0.2*H); await expect((f) => f.climb > 0.1, 3000, 'a pull from the drain did not grip');
     await P('pointerup', cx, cy + 0.2*H); await expect((f) => f.in !== null && f.climb === 0, 5000, 'a short pull did not slide back in');
@@ -181,10 +188,16 @@ try {
     await cornerTap(); await falling('a tap in the bottom right corner'); await nap(500);   // Escape part of the way down: back out, and still on this page
     await js(`dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true })), 1`);   // made in the page, as the taps are: a real Escape through the debugger hides a headless tab, and a hidden tab draws no frames
     await settle('Escape during the fall into the corner');
-    const hole = (await js('__basin.corner')).hole;              // the back of the corner is the about page's field, drawn a second time by the piece (cornerLens, the uBk pass): the two must put the hole and the dots in one place
+    // the back of the corner is the about page's field, drawn a second time by the piece (index.html aboutHole, the uBk pass): the two must put the hole and the dots in one place, at every window size.
+    // The piece sums the about page's title from its .hero rules; each size here stands on another branch of that sum
+    const SIZES = [[W, H], [390, 844], [700, 800], [1280, 800], [560, 500], [320, 480]];   // this window; a phone (the lede in 3 lines); the middle layout; the wide one; narrow and short (the lede in 2 lines, once summed as 3); small enough that the hole rests on its floor
+    const atSize = async ([w, h], read) => { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:false }); let v = null; for (let i = 0; i < 30 && !v; i++) { await nap(150); v = await js(`innerWidth === ${w} && innerHeight === ${h} ? (${read}) : null`).catch(() => null); } return v; };
+    const holes = []; for (const s of SIZES) holes.push(await atSize(s, 'window.__basin && __basin.corner.hole'));
+    await send('Emulation.clearDeviceMetricsOverride'); await nap(900); await settle('back at the first window size');
     await cornerTap(); await falling('a tap in the bottom right corner'); await there('a tap in the bottom right corner');
-    const fld = await js('window.__field || null'); console.log('field   ', JSON.stringify({ piece:hole, about:fld }));
-    need(hole && fld && ['x', 'y', 'r', 'E', 'P'].every((k) => Math.abs(hole[k] - fld[k]) <= (k === 'x' || k === 'y' ? 2 : 0)), `the corner's back and the about page's field do not agree: the piece draws ${JSON.stringify(hole)}, the about page ${JSON.stringify(fld)} (index.html cornerLens against about.html field())`);
+    for (const [i, s] of SIZES.entries()) { const hole = holes[i], fld = await atSize(s, 'scrollY === 0 && window.__field && __field.sized === innerWidth + "x" + innerHeight ? __field : null'); console.log('field   ', s.join('x'), JSON.stringify({ piece:hole, about:fld }));
+      need(hole && fld && ['x', 'y', 'r', 'E', 'P'].every((k) => Math.abs(hole[k] - fld[k]) <= (k === 'x' || k === 'y' ? 1 : 0)), `at ${s.join(' x ')} the corner's back and the about page's field do not agree: the piece draws ${JSON.stringify(hole)}, the about page ${JSON.stringify(fld)} (index.html aboutHole against about.html field())`); }
+    await send('Emulation.clearDeviceMetricsOverride'); await nap(600);
     // the way back: the about page's own link (pointed at this build, where it names the live one), its words sinking into its dots, and the wall opening out of its corner
     feedFrom = errors.length;                                    // from here the about page's live frame may ask the real spring
     let home = false; for (let i = 0; i < 40 && !home; i++) { await js('scrollTo(0, document.documentElement.scrollHeight), 1'); await nap(150); home = await js(`!!document.querySelector('a[data-piece="home"]')`); }   // the page furnishes itself on a scroll: its links are there after one
