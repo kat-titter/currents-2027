@@ -119,17 +119,21 @@ try {
       need(wv.level < WAVE_LEVEL, `the wall's level drifts: ${wv.level} from rest (under ${WAVE_LEVEL} wanted: a heart moves water, it makes none)`);
       need(wv.r1 < 0.3*wv.r0, `with no heart pushing the wall's water did not die down in 4 s: ${wv.r0} to ${wv.r1}`); }
     // the water after the dots (index.html, the kNeed reorder of FS.display): one frame drawn as it is and again with the water worked out at every pixel (__basin.same). The two must be one picture
-    const SAME_MAX = 1, SAME_LIT = 0.02, FALL_AT = 0.3, FALL_LIT = 0.05;                 // grey levels of 255 the two frames may part by; the share of the frame that must show something, so two black frames do not pass; how far into the fall (0 to 1; the singularity begins at 0.46) the second frame is held
-    const same = async (what) => { const r = await js('Promise.race([__basin.same(), new Promise((r) => setTimeout(() => r(null), 8000))])'); console.log('same    ', what, JSON.stringify(r));
+    const SAME_MAX = 1, SAME_LIT = 0.02, FALL_AT = 0.3, FALL_LIT = 0.05, FALL_HOLDS = [0.4, 0.47, 0.5, 0.53, 0.6];                 // grey levels of 255 the two frames may part by; the share of the frame that must show something, so two black frames do not pass; how far into the fall (0 to 1; the singularity begins at 0.46) the second frame is held
+    const shot = () => js('Promise.race([__basin.same(), new Promise((r) => setTimeout(() => r(null), 8000))])');   // one frame read back: how far its two drawings part, how much of it is lit, whether a fall is under way
+    const same = async (what) => { const r = await shot(); console.log('same    ', what, JSON.stringify(r));
       need(r && r.worst <= SAME_MAX && r.lit > SAME_LIT, `${what}: with the water worked out only under the dots the picture is not the same as with it everywhere (${JSON.stringify(r)}; at most ${SAME_MAX} of 255 apart, more than ${SAME_LIT} of the frame lit)`); return r; };
     await same('the wall');
-    let f = await goIn();
+    // the fall never goes dark (Kat 2026-11-29: "should not go entirely to black"): held either side of the singularity and in it (index.html F1 0.46 to F2 0.54), where no copy is large enough to draw, the far field's dots (the uFar pass) still light the frame.
+    // Both kinds of fall: in from the wall, whose point drifts to the far side's drain and whose layout changes at the middle (a hold past 0.5 makes that change, as the fall would), and through the drain inside a copy
+    const dark = async (what) => { for (const at of FALL_HOLDS) { await js(`__basin.fallHold(${at}), 1`); await nap(200); const r = await shot(); if (at === 0.5) console.log('dark    ', what + ', at the singularity', JSON.stringify(r));
+      need(r && r.fall && r.lit > FALL_LIT, `${what}, held at ${at}, is dark: ${JSON.stringify(r)} (more than ${FALL_LIT} of the frame must show something)`); } await js('__basin.fallHold(), 1'); };
+    await expect((f) => f.z === 0 && f.in === null && f.f === null, 8000, 'never back on the wall'); await tap(0.3*W, 0.3*H); await expect((f) => f.f !== null, 2000, 'a tap on the wall did not start a fall into the copy (going in must be a fall, never a zoom)');
+    await dark('the fall in from the wall');
+    let f = await expect((f) => f.in !== null && f.z === 1 && f.f === null, 8000, 'a tap on the wall did not fall into the copy and arrive');
     await tap(cx, cy); await expect((f) => f.f !== null, 2000, 'a tap on the drain did not start a fall');
     await js(`__basin.fallHold(${FALL_AT}), 1`); await nap(300); need((await same('a fall, held')).fall, 'the held frame was not drawn in a fall');
-    // the fall never goes dark (Kat 2026-11-29: "should not go entirely to black"): held at the singularity and either side of it, where no copy is large enough to draw, the far field's dots (index.html, the uFar pass) still light the frame
-    for (const at of [0.4, 0.47, 0.5, 0.53, 0.6]) { await js(`__basin.fallHold(${at}), 1`); await nap(200); const r = await js('Promise.race([__basin.same(), new Promise((r) => setTimeout(() => r(null), 8000))])');
-      need(r && r.fall && r.lit > FALL_LIT, `a fall held at ${at} is dark: ${JSON.stringify(r)} (more than ${FALL_LIT} of the frame must show something)`); if (at === 0.5) console.log('dark    ', 'a fall, at the singularity', JSON.stringify(r)); }
-    await js('__basin.fallHold(), 1');
+    await dark('a fall through the drain');
     await expect((f) => f.f === null && f.depth === 1 && f.in !== null, 20000, 'the fall did not come back to the same basin, one ring deeper');
     await drag(cx, cy, cx, cy + 0.2*H); await expect((f) => f.climb > 0.1, 3000, 'a pull from the drain did not grip');
     await P('pointerup', cx, cy + 0.2*H); await expect((f) => f.in !== null && f.climb === 0, 5000, 'a short pull did not slide back in');

@@ -310,7 +310,7 @@ display: `
 uniform sampler2D uDye;
 uniform vec2 uCenter, uRes, uCursor, uTapQ;
 uniform float uS, uTime, uCursorOn, uHold, uGrip, uWater, uPlug, uDrip, uGlass;
-uniform float uOwn, uTw, uKAll; uniform vec4 uBk, uBk2, uFar, uFar2; uniform vec2 uLatN; uniform vec4 uLens, uLens2, uWrap, uPt, uLat;    // the fall into a hole: the lens (its centre in pixels, its strength Re^2 in pixels^2, minus for the white hole, 1 when on); the wall's period in pixels and this copy's cell, half size in basin units, where it is cut; the one point (centre, radius, how bright). All 0: none
+uniform float uOwn, uTw, uKAll; uniform vec4 uBk, uBk2, uFar, uFar2; uniform vec2 uLatN; uniform vec4 uLens, uLens2, uWrap, uPt, uLat;    // the fall into a hole: the lens (its centre in pixels, its strength Re^2 in pixels^2, minus for the white hole, 1 when on; for the corner's, uLens2, the last is how much of its light and dimming shows, cornerLens's lit, never 0 while it is on); the wall's period in pixels and this copy's cell, half size in basin units, where it is cut; the one point (centre, radius, how bright). All 0: none
 uniform vec4 uRQ[4]; uniform float uRN;          // other hands: where (basin units), grip, and 1 if the hand is at the sink
 uniform vec4 uBub[16]; uniform float uBs[16];       // uBs: each bubble's own seed, for its wobble and the way it tears                              // soap bubbles on the water: centre, radius, how present (they swell slowly, then pop)
 const vec3 BONE = vec3(0.95,0.91,0.82);
@@ -1210,10 +1210,17 @@ const FALL = 5.2, F1 = 0.46, F2 = 0.54, SLIDE0 = 0.3, SLIDE1 = 0.6, FAR0 = 0.36,
 const FAR_FROM = 0.14;                                // the far field's dots begin where the lens's pull m passes this (FS.display: ain, from 0.2 doublings: 2^0.2 - 1)
 const FAR_PITCH = 3.6;                                // device pixels: the far field's dots lie 1 to 2 of these apart, about as close as the wall's own (gridDraw, pit 5.5)
 const drainPx = (S) => HOLE*(BH || 1)*S;            // the drain's radius on the screen for a copy drawn at scale S (the lens bends space, so it leaves out the plug, which only closes the drawn hole)
+function fallBegin(x, y, to){                          // a fall into the drain at x, y (to: where it lets you out, 1 in the copy, 0 on the wall; none: back into this basin). It keeps both its ends: where it began and how large a copy was there (ax, ay, za), and the same on the far side (bx, by, zb), asked of the layout itself
+  const F = { x, y, s:0, v:1, ax:x, ay:y, za:grid.Z, bx:x, by:y, zb:grid.Z }; if (to == null) return F;
+  const z = grid.z, zc = grid.zc; grid.z = to; grid.zc = 0; gridLayout(); F.bx = grid.home.cx; F.by = grid.home.cy; F.zb = grid.Z; grid.z = z; grid.zc = zc; gridLayout();   // the layout as it will be on the far side, read once, and put back
+  F.to = to; return F;
+}
+function fallSwap(F){                                 // at the singularity no copy is on the screen, only the far field's dots, the same from either side: there the far side becomes where you are
+  F.swapped = true; grid.z = grid.zt = F.to; grid.zc = 0; grid.climb = null; grid.drag = null; if (!F.to) { grid.depth = 0; grid.slow = 0; }
+  gridLayout(); F.x = grid.home.cx; F.y = grid.home.cy;   // the layout owns where a copy's drain is, on the wall or inside (and under ?nav=lost)
+}
 function fallLens(F){                                 // where the fall has got to: the lens's strength (Re^2 in page pixels^2; minus, the white hole; Infinity, the singularity), how round the dots are held, how bright the one point
   const g = grid.g, f = Math.max(0, Math.min(1, F.s/FALL)), w = view.w, H = view.h;
-  if (F.ax === undefined) { const t = grid.home; F.ax = F.x; F.ay = F.y; F.za = grid.Z; F.zb = F.to === 1 ? g.full/g.S : F.to === 0 ? 1 : grid.Z;   // where the fall began and how large a copy was there; and the same on its far side (gridLayout: inside, a copy fills the screen, its drain in the middle; on the wall, the copy's own place)
-    [F.bx, F.by] = F.to === 1 ? [w/2, H/2] : F.to === 0 ? [(t.u + 0.5)*g.cw, (t.v + 0.5)*g.ch] : [F.x, F.y]; }
   const at = (f) => { const sl = ease5((f - SLIDE0)/(SLIDE1 - SLIDE0)); return [F.ax + ((F.swapped ? F.x : F.bx) - F.ax)*sl, F.ay + ((F.swapped ? F.y : F.by) - F.ay)*sl]; };   // the point drifts from the one drain to the other while the copies are too small to tell: it used to jump, unseen, in the dark
   const mass = (f, Z) => { const [x, y] = at(f), h = drainPx(g.S*Z), far = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, H - y), Math.hypot(w - x, H - y));
     const a = Math.max(g.cw, g.ch)*Z, top = Math.log(far*Math.sqrt(a/40)/h), lo = -3;   // ln(Re/h): from a speck in the drain to where the copies left on the screen are too small to hold a dot (measured: by then the screen is dark)
@@ -1319,15 +1326,15 @@ function gridTap(x, y){                               // on the wall a tap goes 
   if (grid.fall || grid.cn.fall) return;
   if (cornerZone(x, y)) { cornerFall(); return; }
   grid.idle = 0;
-  if (!grid.zt) { const t = grid.tiles[gridAt(x, y)]; grid.sel = t.hi; grid.depth = 0; grid.slow = 0; grid.fall = { x:t.cx, y:t.cy, s:0, v:1, to:1 }; }   // you fall into that copy's drain, there on the wall, and come out inside it (to: where the fall lets you out, 1 in the copy, 0 on the wall)
-  else if (gridDrain(x, y)) grid.fall = { x:grid.home.cx, y:grid.home.cy, s:0, v:1 };
+  if (!grid.zt) { const t = grid.tiles[gridAt(x, y)]; grid.sel = t.hi; grid.depth = 0; grid.slow = 0; grid.fall = fallBegin(t.cx, t.cy, 1); }   // you fall into that copy's drain, there on the wall, and come out inside it (to: where the fall lets you out, 1 in the copy, 0 on the wall)
+  else if (gridDrain(x, y)) grid.fall = fallBegin(grid.home.cx, grid.home.cy);
   gridCursor(x, y);
 }
 function gridOut(slow){                               // back up to the wall; a fall under way turns round first
   if (grid.cn.fall) { if (!grid.cn.fall.gone) grid.cn.fall.v = -1.5; return; }   // falling into the corner: back out, unless already through
   if (grid.fall) { if (grid.fall.to === 0) return; grid.fall.v = grid.fall.s < 0.5*FALL ? -3 : 3; grid.fall.out = 1; return; }   // already on the way out; else back up the way it came, or on out, whichever is nearer
   if (!grid.zt) return;
-  if (grid.climb == null && grid.zc < 0.05) { grid.fall = { x:grid.home.cx, y:grid.home.cy, s:0, v:1, to:0 }; gridCursor(); return; }   // out the way you came in: through the drain, and the far side is the wall. Only a pull to the rim still rises (the hand's own climb)
+  if (grid.climb == null && grid.zc < 0.05) { grid.fall = fallBegin(grid.home.cx, grid.home.cy, 0); gridCursor(); return; }   // out the way you came in: through the drain, and the far side is the wall. Only a pull to the rim still rises (the hand's own climb)
   grid.climb = null; grid.drag = null;               // a pull under way ends; its stretch eases off by itself as you rise, so the camera and the lens both stay continuous
   grid.zt = 0; grid.depth = 0; grid.slow = slow ? 1 : 0; gridCursor();
 }
@@ -1472,9 +1479,7 @@ function gridTick(dt){                                // the camera's state, onc
   const F = grid.fall; cornerTick(dt);
   if (F && !grid.fallHold) {
     F.s += dt*F.v;
-    if (F.to != null && !F.swapped && F.s >= 0.5*FALL) {   // at the singularity no copy is on the screen, only the far field's dots, the same from either side: there the far side becomes where you are
-      F.swapped = true; grid.z = grid.zt = F.to; grid.zc = 0; grid.climb = null; grid.drag = null; if (!F.to) { grid.depth = 0; grid.slow = 0; }
-      gridLayout(); F.x = grid.home.cx; F.y = grid.home.cy; }   // the layout owns where a copy's drain is, on the wall or inside (and under ?nav=lost)
+    if (F.to != null && !F.swapped && F.s >= 0.5*FALL) fallSwap(F);
     const through = F.s >= FALL, backed = F.s <= 0;   // came out the far side (forward, or sped on by Esc), or went back up the way it came
     if (through || backed) { grid.fall = null; if (through && F.to == null) grid.depth++; if (F.out) gridOut(); gridCursor(); }   // through: one more ring round the drain
   }
@@ -1684,7 +1689,7 @@ window.__basin = { get t(){ return simTime; }, get thirst(){ return grid ? { day
   get drain(){ return drainAmt; }, get k(){ return K; }, get kq(){ return kq; },
   get res(){ return RES ? { on:res.on, runs:res.runs ? res.runs.length : 0, order:res.order.join(' '), run:res.order[res.i], frame:res.j } : null; } };
 if (RCON) Object.defineProperty(window.__basin, 'hearts', { get: () => ({ grid, sync, lat }) });
-if (grid) Object.defineProperties(window.__basin, { tap:{ value:(x, y) => gridTap(x, y) }, fallHold:{ value:(f) => { grid.fallHold = f !== undefined; if (grid.fall && f !== undefined) grid.fall.s = f*FALL; } },
+if (grid) Object.defineProperties(window.__basin, { tap:{ value:(x, y) => gridTap(x, y) }, fallHold:{ value:(f) => { grid.fallHold = f !== undefined; if (grid.fall && f !== undefined) { const F = grid.fall; F.s = f*FALL; if (F.to != null && !F.swapped && F.s >= 0.5*FALL) fallSwap(F); } } },   // held past the middle, the far side is where you are, as in a fall left to run
   idle:{ value:(sec) => { grid.idle = sec; } },   // for the checks: as if left alone this long
  wave:{ get: () => { if (!wave.a) return null; const px = new Float32Array(wave.w*wave.h*4); gl.bindFramebuffer(gl.FRAMEBUFFER, wave.a.fbo); gl.readPixels(0, 0, wave.w, wave.h, gl.RGBA, gl.FLOAT, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); let lo = 0, hi = 0, e = 0, m = 0; for (let i = 0; i < px.length; i += 4) { lo = Math.min(lo, px[i]); hi = Math.max(hi, px[i]); e += px[i]*px[i]; m += px[i]; } return { w:wave.w, h:wave.h, lo:+lo.toFixed(3), hi:+hi.toFixed(3), mean:+(4*m/px.length).toFixed(4), rms:+Math.sqrt(4*e/px.length).toFixed(4) }; } },   // for the checks: the wall's sheet of water, its lowest and highest point now, its level, how rough it is
  corner:{ get: () => { const c = grid.cn, l = cornerLens(); return { p:c.fall ? +c.fall.p.toFixed(3) : null, v:c.fall ? c.fall.v : 0, near:+c.b.toFixed(3), on:+c.pb.toFixed(3), re:l ? Math.round(Math.sqrt(l.m)) : 0, hole:l ? l.hole : null }; } },   // for the checks: the corner's fall, the hand's pull, its ring's radius in pixels, and the about page's hole as the corner's back draws it
