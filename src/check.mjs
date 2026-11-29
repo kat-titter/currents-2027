@@ -65,7 +65,19 @@ if (ABOUT) {                                                        // node src/
   need(top.bare && top.bar === 0 && top.clock === 0, `the first screen is not bare: bar ${top.bar}, clock ${top.clock}`);
   need(!down.bare && down.bar === 1 && down.clock === 1, `a screen down, the bar or the clock has not come back: bar ${down.bar}, clock ${down.clock}`);
   need(top.cue === 0 && top.wide <= 0, `the first screen carries a line of text under the title (${top.cue} characters; it shows, it does not tell), or the page is ${top.wide} px wider than the window`);
-  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the about page opens bare and furnishes itself on scroll'); ws.close(); process.exit(fails.length ? 1 : 0);
+  // no heading runs past two lines, on a desk or a phone (Kat 2026-11-29: "headings should be 2 lines at most"). A heading: the title, a section's kick, a step's h3, a .say line.
+  // Lines are counted from the boxes the text is set in: a box that starts below the bottom of the line before it begins a new line (a raised note mark does not).
+  const LINES = `JSON.stringify([...document.querySelectorAll('h1, h2, h3, p.say')].map((e) => { const r = document.createRange(); r.selectNodeContents(e);
+    const b = [...r.getClientRects()].filter((q) => q.width > 1 && q.height > 1).sort((x, y) => x.top - y.top); let n = 0, foot = -1e9;
+    for (const q of b) { if (q.top > foot - 0.35*q.height) n++; foot = Math.max(foot, q.bottom); }
+    return [n, e.tagName.toLowerCase() + (e.className ? '.' + e.className.split(' ')[0] : ''), e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60)]; }))`;
+  const long = {};
+  for (const [w, h] of [[1280, 800], [375, 812]]) { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:w < 600 }); await nap(1200);
+    const all = JSON.parse(await js(LINES)); long[w] = all.filter((x) => x[0] > 2); if (process.env.HEADINGS) console.log(w, JSON.stringify(all));
+    need(all.length >= 20, `only ${all.length} headings found at ${w} px: the heading check is reading the wrong page`);
+    for (const [n, tag, text] of long[w]) need(false, `at ${w} px a heading runs to ${n} lines: ${tag} "${text}"`); }
+  await send('Emulation.clearDeviceMetricsOverride');
+  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the about page opens bare and furnishes itself on scroll, and no heading runs past two lines at 1280 or 375 px'); ws.close(); process.exit(fails.length ? 1 : 0);
 }
 const STATE = `(() => { const b = window.__basin, q = b.kq, code = document.getElementById('code'), rim = document.querySelector('svg text'), about = document.getElementById('about');
   return { water:+b.water.toFixed(3), k:b.k, grip:+b.grip.toFixed(3), soft:+q.soft.toFixed(2), clear:+q.clear.toFixed(2), lost:q.lost, clock:+q.w.toFixed(2), seq:b.seq, prompt:b.prompt.slice(0, 40),
