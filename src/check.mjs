@@ -107,11 +107,11 @@ try {
     const goIn = async () => { await expect((f) => f.z === 0 && f.in === null && f.f === null, 8000, 'never back on the wall'); await tap(0.3*W, 0.3*H); await expect((f) => f.f !== null, 2000, 'a tap on the wall did not start a fall into the copy (going in must be a fall, never a zoom)'); return expect((f) => f.in !== null && f.z === 1 && f.f === null, 8000, 'a tap on the wall did not fall into the copy and arrive'); };   // going in and out are falls through the drain: wait for each to end
     const drag = async (x0, y0, x1, y1) => { await P('pointerdown', x0, y0); for (let i = 1; i <= 15; i++) { await P('pointermove', x0 + (x1 - x0)*i/15, y0 + (y1 - y0)*i/15); await nap(40); } };
     // the wall's water (index.html FS.wave, waveStep): one sheet the hearts push on. Over 3 s of beats it must rise, stay finite and bounded, and keep its level (a push that made water once
-    // lifted the whole wall, second by second); then, with the hearts' pushes held off for 4 s, it must die down by its own drag
+    // lifted the whole wall, second by second); then, with the hearts' pushes held off for 4 s, its waves must die down by their own drag: how rough the sheet is about its own level (the level itself sinks a little when the hearts stop and comes back over 8 s: measured with it, main passed at 0.28 of a 0.30 limit and a lower crest failed)
     const wv = await js(`(async () => { const nap = (ms) => new Promise((r) => setTimeout(r, ms)), ok = (w) => w && [w.lo, w.hi, w.mean, w.rms].every(Number.isFinite); let hi = 0, top = 0, level = 0;
       for (let i = 0; i < 12; i++) { await nap(250); const w = __basin.wave; if (!ok(w)) return { bad:w }; hi = Math.max(hi, w.hi); top = Math.max(top, w.hi, -w.lo); level = Math.max(level, Math.abs(w.mean)); }
-      const r0 = __basin.wave.rms, id = setInterval(() => __basin.hearts.grid.hearts.forEach((h) => { h.wv.length = 0; }), 4); await nap(4000); const w1 = __basin.wave; clearInterval(id);
-      return ok(w1) ? { hi, top, level, r0, r1:w1.rms } : { bad:w1 }; })()`);
+      const rough = (w) => Math.sqrt(Math.max(0, w.rms*w.rms - w.mean*w.mean)), r0 = rough(__basin.wave), id = setInterval(() => __basin.hearts.grid.hearts.forEach((h) => { h.wv.length = 0; }), 4); await nap(4000); const w1 = __basin.wave; clearInterval(id);
+      return ok(w1) ? { hi, top, level, r0:+r0.toFixed(4), r1:+rough(w1).toFixed(4) } : { bad:w1 }; })()`);
     console.log('wave    ', JSON.stringify(wv));
     need(!wv.bad, `the wall's sheet of water is not there or not finite (${JSON.stringify(wv.bad)})`);
     if (!wv.bad) { need(wv.hi > WAVE_LO && wv.top < WAVE_HI, `the wall's water does not rise under the hearts, or runs away: its highest ${wv.hi}, its furthest from rest ${wv.top} (wanted above ${WAVE_LO}, under ${WAVE_HI})`);
