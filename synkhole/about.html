@@ -760,7 +760,8 @@ const TITLE = document.querySelector('.hero h1'), NB = 12, NA = 4, paths = [], T
 // by the time the thesis is read; from then on dots appear only in the figures, where each one stands for something. Scroll back up and it returns.
 let fieldOff = false; const TURNED = document.documentElement.classList.contains('turned'), T_IN = performance.now();
 function field(t){
-  const lv = LEAVE.on ? kss(0, 0.9, (performance.now() - LEAVE.t0)/1000) : 0, sy = scrollY*(1 - lv), open = Math.max(lv, TURNED ? 1 - kss(0, 1.2, (performance.now() - T_IN)/1000) : 0);   // open: the dots lie where the words are, as the words sink (leaving) or before they have risen (just come through the corner)   // leaving for the piece: the field comes back, and settles to where it lies on the opening screen
+  const lv = LEAVE.on ? kss(0, 0.9, (performance.now() - LEAVE.t0)/1000) : 0, sy = scrollY*(1 - lv), open = Math.max(lv, TURNED ? 1 - kss(0, 1.2, (performance.now() - T_IN)/1000) : 0);   // lv, sy: leaving for the piece, the field comes back and settles to where it lies on the opening screen
+  // open: the dots lie where the words are, as the words sink (leaving) or before they have risen (just come through the corner)
   const fq = Math.max(lv, 1 - kss(H*0.18, H*0.85, scrollY)); cv.style.opacity = fq.toFixed(3);
   if (fq <= 0.003) { if (!fieldOff) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); fieldOff = true; } return; }
   fieldOff = false;
@@ -768,6 +769,7 @@ function field(t){
   const small = W < 760, RH = small ? 22 : 32, E = small ? 56 : 80, top = TITLE.getBoundingClientRect().top + scrollY;
   const hx = small ? W*0.5 : W*0.72, hy = Math.max(E*1.7 + 40, Math.min(H*(small ? 0.31 : 0.40), top - E*2.1)) - sy;   // the hole sits above the title, never behind it
   const on = hy > -E*4 && hy < H + E*4;
+  window.__field = { x:hx, y:hy, r:RH, E, P };   // for the checks: the hole and the pitch this frame. The piece draws this same field as the back of its corner (index.html cornerLens), and check.mjs holds the two together
   const tw = 0.9 + 0.35*Math.sin(t*0.043), calm = 1 - 0.55*Math.min(1, sy/(H*0.8));
   for (let i = 0; i < NB*NA; i++) paths[i] = new Path2D();
   const rs = [];                                                                // the words on screen: the dots part round them, as the water parts round a hand

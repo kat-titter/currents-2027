@@ -96,6 +96,7 @@ try {
     need(/^lost = \d\d:\d\d$/.test(out.lost) && out.rim === out.lost, `the rim does not tell the hand's time ("${out.rim}")`); need(out.clear > 0.5, `no clear breath (${out.clear})`);
     need(out.rimOpacity > 0.4, `the rim's line is not showing in the clear breath (${out.rimOpacity})`); };
   const isGrid = await js('!!(window.__basin.hearts && window.__basin.hearts.grid)');
+  const WAVE_LO = 0.05, WAVE_HI = 3, WAVE_LEVEL = 0.1;                  // the wall's water: a crest at least this high, never this far from rest, the level this close to rest
   if (isGrid) {   // ?r=grid, the default: the fall's flows, by real pointer events on the canvas
     const P = (t, x, y, id) => js(`document.querySelector('canvas').dispatchEvent(new PointerEvent('${t}', { clientX:${x}, clientY:${y}, pointerId:${id || 1}, pointerType:'mouse', isPrimary:true, bubbles:true, buttons:${t === 'pointerup' ? 0 : 1} })), 1`);
     const F = () => js('JSON.stringify(window.__basin.fall)').then(JSON.parse), W = await js('innerWidth'), H = await js('innerHeight'), cx = W/2, cy = H/2;
@@ -104,6 +105,17 @@ try {
     const tap = async (x, y) => { await P('pointerdown', x, y); await P('pointerup', x, y); };
     const goIn = async () => { await expect((f) => f.z === 0 && f.in === null && f.f === null, 8000, 'never back on the wall'); await tap(0.3*W, 0.3*H); await expect((f) => f.f !== null, 2000, 'a tap on the wall did not start a fall into the copy (going in must be a fall, never a zoom)'); return expect((f) => f.in !== null && f.z === 1 && f.f === null, 8000, 'a tap on the wall did not fall into the copy and arrive'); };   // going in and out are falls through the drain: wait for each to end
     const drag = async (x0, y0, x1, y1) => { await P('pointerdown', x0, y0); for (let i = 1; i <= 15; i++) { await P('pointermove', x0 + (x1 - x0)*i/15, y0 + (y1 - y0)*i/15); await nap(40); } };
+    // the wall's water (index.html FS.wave, waveStep): one sheet the hearts push on. Over 3 s of beats it must rise, stay finite and bounded, and keep its level (a push that made water once
+    // lifted the whole wall, second by second); then, with the hearts' pushes held off for 4 s, it must die down by its own drag
+    const wv = await js(`(async () => { const nap = (ms) => new Promise((r) => setTimeout(r, ms)), ok = (w) => w && [w.lo, w.hi, w.mean, w.rms].every(Number.isFinite); let hi = 0, top = 0, level = 0;
+      for (let i = 0; i < 12; i++) { await nap(250); const w = __basin.wave; if (!ok(w)) return { bad:w }; hi = Math.max(hi, w.hi); top = Math.max(top, w.hi, -w.lo); level = Math.max(level, Math.abs(w.mean)); }
+      const r0 = __basin.wave.rms, id = setInterval(() => __basin.hearts.grid.hearts.forEach((h) => { h.wv.length = 0; }), 4); await nap(4000); const w1 = __basin.wave; clearInterval(id);
+      return ok(w1) ? { hi, top, level, r0, r1:w1.rms } : { bad:w1 }; })()`);
+    console.log('wave    ', JSON.stringify(wv));
+    need(!wv.bad, `the wall's sheet of water is not there or not finite (${JSON.stringify(wv.bad)})`);
+    if (!wv.bad) { need(wv.hi > WAVE_LO && wv.top < WAVE_HI, `the wall's water does not rise under the hearts, or runs away: its highest ${wv.hi}, its furthest from rest ${wv.top} (wanted above ${WAVE_LO}, under ${WAVE_HI})`);
+      need(wv.level < WAVE_LEVEL, `the wall's level drifts: ${wv.level} from rest (under ${WAVE_LEVEL} wanted: a heart moves water, it makes none)`);
+      need(wv.r1 < 0.3*wv.r0, `with no heart pushing the wall's water did not die down in 4 s: ${wv.r0} to ${wv.r1}`); }
     let f = await goIn();
     await tap(cx, cy); await expect((f) => f.f !== null, 2000, 'a tap on the drain did not start a fall');
     await expect((f) => f.f === null && f.depth === 1 && f.in !== null, 20000, 'the fall did not come back to the same basin, one ring deeper');
@@ -169,7 +181,10 @@ try {
     await cornerTap(); await falling('a tap in the bottom right corner'); await nap(500);   // Escape part of the way down: back out, and still on this page
     await js(`dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true })), 1`);   // made in the page, as the taps are: a real Escape through the debugger hides a headless tab, and a hidden tab draws no frames
     await settle('Escape during the fall into the corner');
+    const hole = (await js('__basin.corner')).hole;              // the back of the corner is the about page's field, drawn a second time by the piece (cornerLens, the uBk pass): the two must put the hole and the dots in one place
     await cornerTap(); await falling('a tap in the bottom right corner'); await there('a tap in the bottom right corner');
+    const fld = await js('window.__field || null'); console.log('field   ', JSON.stringify({ piece:hole, about:fld }));
+    need(hole && fld && ['x', 'y', 'r', 'E', 'P'].every((k) => Math.abs(hole[k] - fld[k]) <= (k === 'x' || k === 'y' ? 2 : 0)), `the corner's back and the about page's field do not agree: the piece draws ${JSON.stringify(hole)}, the about page ${JSON.stringify(fld)} (index.html cornerLens against about.html field())`);
     // the way back: the about page's own link (pointed at this build, where it names the live one), its words sinking into its dots, and the wall opening out of its corner
     feedFrom = errors.length;                                    // from here the about page's live frame may ask the real spring
     let home = false; for (let i = 0; i < 40 && !home; i++) { await js('scrollTo(0, document.documentElement.scrollHeight), 1'); await nap(150); home = await js(`!!document.querySelector('a[data-piece="home"]')`); }   // the page furnishes itself on a scroll: its links are there after one
