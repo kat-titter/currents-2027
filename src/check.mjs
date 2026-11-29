@@ -8,7 +8,7 @@
 //   a fall held at the singularity and either side of it is never dark (over 0.05 of the frame lit);
 //   the water is worked out only where a dot shows it, and the picture is the same as with it worked out everywhere (one wall frame and one frame held part of the way down a fall, each drawn both ways: within 1 grey level of 255);
 //   then the hearts, run 30 minutes ahead: all 48 still beating, neighbours both in step (over 0.55 of pairs) and out of it (under 0.3) at some time;
-//   then the way to the about page: the corner's mass is there at rest, Enter on the unseen about link falls through it to about.html, and so does a tap in the bottom right corner. In the stone (?sink) there is no corner: no mass, a tap there leaves the page where it is. Escape part of the way down turns the fall round and stays on the page; the about page's own link home opens the wall out of the corner, which then lets go.
+//   then the way to the about page: the corner's mass is there at rest, quiet (its light at the rest share), all there with a larger ring under a hand, and quiet again when the hand has gone; Enter on the unseen about link falls through it to about.html, and so does a tap in the bottom right corner. In the stone (?sink) there is no corner: no mass, a tap there leaves the page where it is. Escape part of the way down turns the fall round and stays on the page; the about page's own link home opens the wall out of the corner, which then lets go.
 //   On the one basin (?r=off) the link is plain: Enter on it opens about.html.
 //   1. a headless Chrome:  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9396 \
 //        --user-data-dir=<a temp folder> --window-size=960,720 --hide-scrollbars --enable-gpu --use-angle=metal --ignore-gpu-blocklist about:blank
@@ -65,7 +65,19 @@ if (ABOUT) {                                                        // node src/
   need(top.bare && top.bar === 0 && top.clock === 0, `the first screen is not bare: bar ${top.bar}, clock ${top.clock}`);
   need(!down.bare && down.bar === 1 && down.clock === 1, `a screen down, the bar or the clock has not come back: bar ${down.bar}, clock ${down.clock}`);
   need(top.cue === 0 && top.wide <= 0, `the first screen carries a line of text under the title (${top.cue} characters; it shows, it does not tell), or the page is ${top.wide} px wider than the window`);
-  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the about page opens bare and furnishes itself on scroll'); ws.close(); process.exit(fails.length ? 1 : 0);
+  // no heading runs past two lines, on a desk or a phone (Kat 2026-11-29: "headings should be 2 lines at most"). A heading: the title, a section's kick, a step's h3, a .say line.
+  // Lines are counted from the boxes the text is set in: a box that starts below the bottom of the line before it begins a new line (a raised note mark does not).
+  const LINES = `JSON.stringify([...document.querySelectorAll('h1, h2, h3, p.say')].map((e) => { const r = document.createRange(); r.selectNodeContents(e);
+    const b = [...r.getClientRects()].filter((q) => q.width > 1 && q.height > 1).sort((x, y) => x.top - y.top); let n = 0, foot = -1e9;
+    for (const q of b) { if (q.top > foot - 0.35*q.height) n++; foot = Math.max(foot, q.bottom); }
+    return [n, e.tagName.toLowerCase() + (e.className ? '.' + e.className.split(' ')[0] : ''), e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60)]; }))`;
+  const long = {};
+  for (const [w, h] of [[1280, 800], [375, 812]]) { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:w < 600 }); await nap(1200);
+    const all = JSON.parse(await js(LINES)); long[w] = all.filter((x) => x[0] > 2); if (process.env.HEADINGS) console.log(w, JSON.stringify(all));
+    need(all.length >= 20, `only ${all.length} headings found at ${w} px: the heading check is reading the wrong page`);
+    for (const [n, tag, text] of long[w]) need(false, `at ${w} px a heading runs to ${n} lines: ${tag} "${text}"`); }
+  await send('Emulation.clearDeviceMetricsOverride');
+  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the about page opens bare and furnishes itself on scroll, and no heading runs past two lines at 1280 or 375 px'); ws.close(); process.exit(fails.length ? 1 : 0);
 }
 const STATE = `(() => { const b = window.__basin, q = b.kq, code = document.getElementById('code'), rim = document.querySelector('svg text'), about = document.getElementById('about');
   return { water:+b.water.toFixed(3), k:b.k, grip:+b.grip.toFixed(3), soft:+q.soft.toFixed(2), clear:+q.clear.toFixed(2), lost:q.lost, clock:+q.w.toFixed(2), seq:b.seq, prompt:b.prompt.slice(0, 40),
@@ -119,7 +131,8 @@ try {
       need(wv.level < WAVE_LEVEL, `the wall's level drifts: ${wv.level} from rest (under ${WAVE_LEVEL} wanted: a heart moves water, it makes none)`);
       need(wv.r1 < 0.3*wv.r0, `with no heart pushing the wall's water did not die down in 4 s: ${wv.r0} to ${wv.r1}`); }
     // the water after the dots (index.html, the kNeed reorder of FS.display): one frame drawn as it is and again with the water worked out at every pixel (__basin.same). The two must be one picture
-    const SAME_MAX = 1, SAME_LIT = 0.02, FALL_AT = 0.3, FALL_LIT = 0.05, FALL_HOLDS = [0.4, 0.47, 0.5, 0.53, 0.6];                 // grey levels of 255 the two frames may part by; the share of the frame that must show something, so two black frames do not pass; how far into the fall (0 to 1; the singularity begins at 0.46) the second frame is held
+    const SAME_MAX = 1, SAME_LIT = 0.02, FALL_AT = 0.3;                 // grey levels of 255 the two frames may part by; the share of the frame that must show something, so two black frames do not pass; how far into the fall (0 to 1; the singularity begins at 0.46) the second frame is held
+    const FALL_LIT = 0.05, [F1, F2] = await js('__basin.fallSpan'), FALL_HOLDS = [F1 - 0.06, F1 + 0.01, 0.5, F2 - 0.01, F2 + 0.06];   // the never-dark check below: the share of a held frame that must show something, and where the fall is held: before, just inside, at the middle of, just inside and after the singularity (the page's own F1 and F2)
     const shot = () => js('Promise.race([__basin.same(), new Promise((r) => setTimeout(() => r(null), 8000))])');   // one frame read back: how far its two drawings part, how much of it is lit, whether a fall is under way
     const same = async (what) => { const r = await shot(); console.log('same    ', what, JSON.stringify(r));
       need(r && r.worst <= SAME_MAX && r.lit > SAME_LIT, `${what}: with the water worked out only under the dots the picture is not the same as with it everywhere (${JSON.stringify(r)}; at most ${SAME_MAX} of 255 apart, more than ${SAME_LIT} of the frame lit)`); return r; };
@@ -189,6 +202,14 @@ try {
       await nap(700); s = await js('__basin.corner'); need(s.p === null && !/about\.html$/.test(await js('location.pathname')), `in the stone a tap in the corner started a fall to the about page (${JSON.stringify(s)})`); }
     let c = await wall(); console.log('corner  ', JSON.stringify(c));
     need(c && c.re > 0 && c.on === 1, `on the wall the corner's mass is not there at rest (${JSON.stringify(c)})`);
+    // the corner is quiet at rest and wakes under a hand (Kat 2026-11-29: "make the corner more subtle"; index.html CORNER_QUIET, cornerLens's wake): its light is at the rest share, then all there with its ring larger, then quiet again
+    { const move = (t, x, y) => js(`document.querySelector('canvas').dispatchEvent(new PointerEvent('${t}', { clientX:${x}, clientY:${y}, pointerId:1, pointerType:'mouse', isPrimary:true, bubbles:true, buttons:0 })), 1`);
+      const cw = await js('innerWidth'), ch = await js('innerHeight'), rest = c, poll = async (test) => { let k = null; for (let i = 0; i < 80 && !(k && test(k)); i++) { await nap(100); k = await js('__basin.corner'); } return k; };
+      need(rest && rest.quiet > 0 && rest.quiet < 1 && Math.abs(rest.lit - rest.quiet) < 0.002, `at rest the corner's light is not at its quiet share (${JSON.stringify(rest)})`);
+      await move('pointermove', cw - 30, ch - 30); const woke = await poll((k) => k.lit > 0.9);   // 30 px in from the corner the hand is 0.9 of the way near (cornerTick)
+      need(woke.lit > 0.9 && woke.re > rest.re, `a hand by the corner did not wake it: its light all there and its ring larger (${JSON.stringify(woke)}, at rest ${JSON.stringify(rest)})`);
+      await move('pointerleave', cw - 30, ch - 30); const slept = await poll((k) => k.lit < rest.quiet + 0.02);
+      need(slept.lit < rest.quiet + 0.02, `the hand gone, the corner did not go quiet again (${JSON.stringify(slept)})`); console.log('corner  ', 'rest, woken, quiet again', rest.lit, woke.lit, slept.lit); }
     await enter(); await falling('Enter on the about link'); await there('Enter on the about link');
     await wall(); const W = await js('innerWidth'), H = await js('innerHeight');
     const cornerTap = async () => { for (const t of ['pointerdown', 'pointerup']) await js(`document.querySelector('canvas').dispatchEvent(new PointerEvent('${t}', { clientX:${W - 14}, clientY:${H - 14}, pointerId:1, pointerType:'mouse', isPrimary:true, bubbles:true, buttons:${t === 'pointerup' ? 0 : 1} })), 1`); };
