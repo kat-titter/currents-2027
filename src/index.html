@@ -93,6 +93,7 @@ const KW = K > 0 ? kNum('kw', 0) : 0;   // warmth out: how much of a dream's gol
 // ?qd=<0 to 1> quanta: the picture as dots of light on the grid it was dreamed in; each dot keeps its own clock, so you can see where time runs slow. ?qn=<cells across>, 128 unless set
 // ?bh=<0 to 1> the hole as a black hole: it bends the grid of dots round it (a ring where the light behind it is focused, and inside the ring the basin again, upside down),
 //   drags it into a slow twist, and slows the dots' clocks to a stop at its edge, where their light goes to rose. A thin ring of light at the edge of the dark
+const GRID_N = 48, WAVE_RIM = 0.8;   // the copies on the wall; how far out a drain's rim lies, as a share of a cell's half size (the heart pushes the water there, and the rim's light is drawn there)
 const QD = K > 0 ? kNum('qd', 0) : 0, QN = Math.max(24, Math.min(256, parseInt(params.get('qn')) || 128)), BH = K > 0 ? kNum('bh', 0) : 0;
 // ?r=<2.5 to 4>: the heart's own r, the logistic map that spaces its beats, held there (3.71 with ?r=off: past the edge of chaos). Concepts for many hearts (Kat 2026-11-20, "grid of heartbeats with different parameters"), each a way of choosing r:
 //   ?r=grid   (in LOOK, so the bare address; not in the stone or a document unless asked) forty-eight basins, one water: along the long side r steps from order (2.9, a steady beat) into chaos (4), along the short side the pace a hair; the dots show the beats' values, so each copy's period is drawn. Tap one to go in; inside, tap the drain to fall through it, through one point, back into the same basin; pull from the drain to the rim to climb out (Esc, two fingers, or 30 s alone)
@@ -298,7 +299,7 @@ display: `
 uniform sampler2D uDye;
 uniform vec2 uCenter, uRes, uCursor, uTapQ;
 uniform float uS, uTime, uCursorOn, uHold, uGrip, uWater, uPlug, uDrip, uGlass;
-uniform float uOwn, uTw; uniform vec2 uLatN; uniform vec4 uLens, uLens2, uWrap, uPt, uLat;    // the fall into a hole: the lens (its centre in pixels, its strength Re^2 in pixels^2, minus for the white hole, 1 when on); the wall's period in pixels and this copy's cell, half size in basin units, where it is cut; the one point (centre, radius, how bright). All 0: none
+uniform float uOwn, uTw, uKAll; uniform vec4 uBk, uBk2; uniform vec2 uLatN; uniform vec4 uLens, uLens2, uWrap, uPt, uLat;    // the fall into a hole: the lens (its centre in pixels, its strength Re^2 in pixels^2, minus for the white hole, 1 when on); the wall's period in pixels and this copy's cell, half size in basin units, where it is cut; the one point (centre, radius, how bright). All 0: none
 uniform vec4 uRQ[4]; uniform float uRN;          // other hands: where (basin units), grip, and 1 if the hand is at the sink
 uniform vec4 uBub[16]; uniform float uBs[16];       // uBs: each bubble's own seed, for its wobble and the way it tears                              // soap bubbles on the water: centre, radius, how present (they swell slowly, then pop)
 const vec3 BONE = vec3(0.95,0.91,0.82);
@@ -316,9 +317,24 @@ float caustic(vec2 p, float t){                 // light focused by the moving s
 }
 void main(){
   if (uPt.w > 0.) { float d = length(gl_FragCoord.xy - uPt.xy); if (d > uPt.z + 1.) discard; o = vec4(pearl(0.04*uTime)*uPt.w*smoothstep(uPt.z + 0.5, uPt.z - 0.5, d), 1.); return; }   // the singularity: one point of light
-  vec2 fc = gl_FragCoord.xy; float lpx = 1., cdim = 1., cm = 0.;   // cdim: how much light the corner's mass lets through here; cm: its pull here, Re^2/t^2 (1 on its ring)
-  if (uLens2.w > 0.) { vec2 t = fc - uLens2.xy; float m = uLens2.z/max(dot(t, t), 1e-3);   // the mass off the bottom right corner (cornerLens): the same point lens, seen through first; near it the wall is bent toward it and goes dark, softly, to black at its ring
-    cm = m; cdim = 1. - smoothstep(0.05, 0.9, m); if (cdim <= 0.001 && uOwn <= 0.) discard;
+  if (uBk.x > 0.) {   // the back of the fabric, drawn once over the inside of the corner's ring (gridDraw): the plain lattice of dots the about page opens on (about.html field(), at its first frame: the same pitch,
+    // the same swells of light, the same hole bending the dots behind it), turned about the corner's mass by uTw/m, which at the ring is the wall's own turn uTw*m. uBk: how present, the pitch, pixels to a point, the hole's Einstein radius; uBk2: the hole (from the top left), its dark radius
+    vec2 t = gl_FragCoord.xy - uLens2.xy; float m = uLens2.z/max(dot(t, t), 1e-3), w = smoothstep(1.0, 1.4, m)*uBk.x; if (w < 0.003) discard;
+    float a = uTw/m, ca = cos(a), sa = sin(a); vec2 g = uLens2.xy + mat2(ca, sa, -sa, ca)*t; g.y = uRes.y - g.y;
+    float P = uBk.y, E = uBk.w, RH = uBk2.z; vec2 p = g - uBk2.xy; float th = max(length(p), 1e-3); vec3 c = vec3(0.); const vec3 BB = vec3(0.894, 0.875, 0.824);
+    if (th >= RH*1.04) { float an = 0.9*RH*RH/(th*th), b = th - E*E/th; ca = cos(an); sa = sin(an);   // which dot's light comes here: the point lens read backwards, to the lattice, and that dot's image forwards again, so it lands as a round disc where the about page draws it
+      vec2 s = uBk2.xy + mat2(ca, -sa, sa, ca)*p/th*b, cp = vec2((floor(s.x/P) + 0.5)*P, floor(s.y/P + 0.5)*P), bv = cp - uBk2.xy; float bl = length(bv);
+      if (bl > 0.5) { float tc = 0.5*(b >= 0. ? bl + sqrt(bl*bl + 4.*E*E) : bl - sqrt(bl*bl + 4.*E*E)), at = abs(tc), mag = min(2.4, sqrt(at/bl));
+        if (at >= RH*1.04 && !(tc < 0. && mag < 0.3)) { an = 0.9*RH*RH/max(at*at, RH*RH); ca = cos(an); sa = sin(an); vec2 ip = mat2(ca, sa, -sa, ca)*(bv/bl*tc), x = cp/uBk.z;
+          float v = pow(max(0., 0.5 + 0.5*(sin(x.x*0.0062)*sin(x.y*0.0081) + 0.6*sin((x.x + x.y)*0.0037))/1.6), 2.4), z = 1. - sqrt(max(0., 1. - RH/at));
+          float r = P*(0.085 + 0.19*v)*mag*0.85; v = min(1., v + 0.25*(mag - 1.)); float al = floor((0.12 + 1.6*v)*4.*(1. - 0.7*z*z*z));   // a dot the hole magnifies is brighter too
+          c = mix(BB, kiri(z > 0.55 ? 8./12. : floor(fract(x.x*0.0011 + x.y*0.0006 + 0.5*v)*12.)/12.), 0.5)*(al < 0.5 ? 0.22 : al < 1.5 ? 0.34 : al < 2.5 ? 0.5 : 0.72)*smoothstep(r + 0.6, r - 0.6, length(p - ip)); } } }
+    float pa = atan(p.y, p.x), d1 = abs(th - RH*1.1)/uBk.z;   // and the thin ring of light at the hole's edge, brighter on the side that turns toward you
+    c += kiri(pa/6.28318 + 1.)*0.8*smoothstep(1.0, 0.0, d1) + BB*0.5*smoothstep(1.3, 0.3, d1)*step(2.0, pa < 0. ? pa + 6.28318 : pa)*step(pa < 0. ? pa + 6.28318 : pa, 3.4) + kiri(pa/6.28318 + 1.)*0.35*smoothstep(0.8, 0.0, abs(th - RH*1.2)/uBk.z);
+    o = vec4(c*w, 1.); return; }
+  vec2 fc = gl_FragCoord.xy; float lpx = 1., cdim = 1., cm = 0.; vec3 cadd = vec3(0.);   // cdim: how much light the corner's mass lets through here; cm: its pull here, Re^2/t^2 (1 on its ring)
+  if (uLens2.w > 0.) { vec2 t = fc - uLens2.xy; float m = uLens2.z/max(dot(t, t), 1e-3);   // the mass off the bottom right corner (cornerLens): the same point lens, seen through first; near it the wall is bent toward it and dims, softly, never to black
+    cm = m; cdim = 1. - 0.55*smoothstep(0.5, 0.98, m); if (m > 1.12 && uOwn <= 0.) discard;   // the wall dims toward the ring and never goes dark; past the ring it is not the wall that is seen but its back (uBk, one pass of its own)
     float a = uTw*m, ca = cos(a), sa = sin(a);     // and it turns what it bends, more the nearer: the wall winds round the corner as water round a drain, as a torus turns through its own hole
     lpx = max(1. + m, abs(1. - m))*(1. + 2.*abs(a)); fc = uLens2.xy + mat2(ca, sa, -sa, ca)*t*(1. - m); }   // lpx: how many of the wall's pixels one pixel on the screen spans, the way space squeezes it most
   if (uLens.w > 0.) { vec2 t = fc - uLens.xy; float m = uLens.z/max(dot(t, t), 1e-3);   // a point lens on the whole wall: what is seen here lies at t(1 - Re^2/t^2) from it
@@ -342,7 +358,8 @@ void main(){
     { float rl = length(ql); ql += ql/max(rl, 1e-4)*0.00085/max(rl, RD*0.9); }    // light bent round the hole
     float rimL = 0., film = 0., men = 0.;                                                   // through a bubble the dream swells and bends: you see a form, barely
     for (int i = 0; i < 16; i++) { vec4 bb = uBub[i]; if (bb.z <= 0.) continue;
-      vec2 dq = ql-bb.xy; float an = atan(dq.y, dq.x), sd_ = uBs[i];
+      vec2 dq = ql-bb.xy; if (dot(dq, dq) > 4.5*bb.z*bb.z) continue;   // well outside this bubble (past 1.67 of its widest wobble, where its meniscus, rim and strands have all reached exactly 0): nothing of it here, so none of its sums
+      float an = atan(dq.y, dq.x), sd_ = uBs[i];
       float wob = 1. + 0.14*sin(2.*an + sd_*6.3 + uTime*0.55) + 0.08*sin(3.*an + sd_*17. - uTime*0.4) + 0.05*sin(5.*an + sd_*29. + uTime*0.9);   // never round: a glob that wobbles
       float t = length(dq)/(bb.z*wob);
       if (bb.w < 0.) {                                                            // popping as goo: the skin sags, oozes out in a few thick strands, and melts back into the water
@@ -416,11 +433,13 @@ void main(){
   float sheen = 0.35 + 0.65*max(0., dot(normalize(q/B+1e-4), normalize(vec2(-0.6,0.8))));
   vec3 steel = vec3(0.10,0.105,0.11)*(0.7 + 0.6*sheen) + BONE*0.10*sheen*smoothstep(0.009, 0.0, abs(sd2 - 0.0012)/0.0012*0.009);
   col = mix(col, steel, lip*0.9);                        // dark brushed steel, catching the light on the upper left
-  if (cm > 0.) { vec2 tc = gl_FragCoord.xy - uLens2.xy;   // the corner wears the film the drains and bubbles wear (kiri), so the way to the far side can be found: a faint sheen right at the corner, where the wall is bent most (within a fifth of the short side, as far as a tap reaches), none on the copies further out, none at the ring
-    float band = smoothstep(0.22, 0.55, cm)*(1. - smoothstep(0.55, 0.9, cm)), br = 0.78 + 0.22*sin(0.45*uTime);   // soft on both sides; only its light breathes, slowly: nothing moves or changes size
-    vec3 film = kiri(1.4*cm + 0.35*atan(tc.y, tc.x) + 0.04*uTime);   // thicker toward the ring, turning round it, drifting at the film's own pace
-    col = col*mix(vec3(1.), 1.5*film, 0.6*band) + film*0.03*band*br; }   // a hint: the wall's own dots lean toward the film's colours, with a breath of it between them
-  o = vec4(max(col,0.)*cdim,1.);
+  if (cm > 0.) {   // the corner's ring is the wall's own light (Kat 2026-11-28: a ring that breathed on a sine read as a toy). Toward the ring the lens packs the dots finer than a pixel: they are no longer drawn as dots (cdim),
+    // but their light is not lost. It is gathered as a point mass gathers it, brighter by 1/|1 - m^2| toward the ring, where the one patch of wall behind the mass is drawn out into a circle (an Einstein ring), and gone in the shadow past it.
+    // What is read is the water itself, there, now (q0, where on its basin this pixel looks): the ring is as bright and as coloured as that water, and moves only as it moves. No clock.
+    vec3 g = clamp(textureLod(uDye, C + q0, ${QD > 0 || BH > 0 ? 'uQD.y + 2.' : '3.'}).rgb, 0., 1.)*smoothstep(0.012, -0.03, sdBox(q0)); g = mix(g, vec3(lum(g)), clamp((min(g.r, g.g) - g.b)*6., 0., 1.));   // a few dots' worth of water, its warmth out as on the wall: no gold
+    float lg = lum(g), mag = inversesqrt((1. - cm*cm)*(1. - cm*cm) + 0.02);
+    cadd = mix(BONE*lg, g, 0.4)*mix(vec3(1.), 1.6*kiri(1.6*lg + 1.5*dot(q0, vec2(0.78, 0.52))), 0.42)*0.16*smoothstep(0.05, 0.9, cm)*mag*(1. - smoothstep(0.96, 1.12, cm)); }   // bone under the film, the film as thick as the water is bright, as on every dot
+  o = vec4(max(col,0.)*cdim + cadd,1.);
 }`,
 };
 if (K > 0) {                                           // ?k: the k lines join the shaders here, so with no flag every shader is today's, letter for letter
@@ -601,16 +620,33 @@ float korb(float back){ for (int i = 0; i < 15; i++) { vec4 s = uOrb[i/2]; vec2 
       // one wall, no borders (Kat 2026-11-22: "no black borders, they should all kind of be into each other and almost share dots in the matrix at the edges"; inside a copy "I can actually see the border").
       // The dots sit on one lattice laid on the wall (uGS), and every copy is drawn past its cell's edge. Out there its dots thin out among its neighbour's, which thin out the other way: each dot
       // belongs to exactly one copy (uCW), so nothing is drawn twice, no seam is dark or bright, and no line says where one copy ends. Inside a copy every dot on the screen is its own: no edge at all.
-      put('display', 'uniform vec4 uKH;', `uniform vec2 uGW; uniform vec4 uCW, uGS, uWv[36];   // the cell in basin units: half width, half height, how far past its edge a copy fades, how far in you are (this copy +, the others -); the wall's dot lattice: dots across the basin, its offset; the beats of this heart and its eight neighbours, four each: how old, how strong, how long after it the second sound (none below 0)
-vec3 kwave(vec2 p){ float w = 0., kr = 0., ks = 0., Rs = 0.8*min(uCW.x, uCW.y), pw = 2.6*B.x/uGS.x;   // pw: the rim is about a dot and a half wide, whatever the scale
-    // the heartbeat as a speaker gives it (Kat 2026-11-22: "it used to feel more like a speaker with the borders and the ring being emitted"): round each drain a cone, its rim a thin ring of
-  for (int j = 0; j < 9; j++) { float d = length(p - vec2(float(j % 3 - 1)*2.*uCW.x, -float(j/3 - 1)*2.*uCW.y)); if (d > 0.64) continue;   // light (Rs, the surround: a border drawn in light, not in black, so the copies stay one field). On a beat the rim's light swells and a crest leaves the rim; inside the rim nothing moves, and no dot of the rim changes size (Kat 2026-11-22: "this pulsing thing where it feels like you're zooming in and out ... avoid that": a whole disc of dots swelling at once read as a zoom):
-    float gone = max(0., d - Rs), far = clamp(gone/0.3, 0., 1.), sl = 0.15 + 0.03*far, sd = 0.12 + 0.03*far, s = 0., sr = 0.;   // slow in, slow out (Kat 2026-11-22: "pearl ring is way too fast": it flashed in under a tenth of a second): the rim swells over about a third of a second and eases back                         // crisp where it is thrown, softer the further it rolls, on through the neighbours; a smaller crest just behind (lub, dub)
-    for (int i = 0; i < 4; i++) { vec4 e = uWv[4*j + i]; float tau = e.x - 0.32 - gone/0.18, ag = e.x - 0.6; if (e.y > 0. && ag < 1.1) sr += e.y*exp(-ag*ag/0.1156);   // the rim itself breathes: one slow swell a beat, over a second from dark to dark, never a flash (Kat 2026-11-22: "they read like flashing lights. need to be much slower and maybe less bright")
-      if (e.y <= 0. || tau < -0.45 || tau > 0.85) continue;
-      s += e.y*(exp(-tau*tau/(sl*sl)) + (e.z > 0. ? 0.5*exp(-(tau - e.z)*(tau - e.z)/(sd*sd)) : 0.)); }
-    w += inversesqrt(1. + d/0.25)*(1. - smoothstep(0.4, 0.64, d))*smoothstep(Rs - 0.03, Rs, d)*s; { float rim = exp(-(d - Rs)*(d - Rs)/(pw*pw)); ks += rim; kr += rim*(0.42 + 0.5*sr); } }
-  return vec3(w, kr, ks); }   // x: the travelling crests; y: the rim's light, which breathes; z: the rim's shape, which never changes: sizes read the shape, brightness reads the light
+      // the pulse is a wave (Kat 2026-11-28: "the pulse is to obvious giving toy, screensaver ... hard science/physics"). Until then each beat drew its own crest by a formula: a gaussian at a set speed, every one alike, passing
+      // through the others as if alone. Now the wall holds one sheet of water (FS.wave, waveStep): its height and how fast it is rising, a few points to a dot, round the torus. A heart's beat pushes the sheet up along its rim, lub and dub,
+      // and the wave equation does the rest: crests travel, spread, slow and bend near a drain, fall into it, meet and add, and die by the water's own drag. A dot is as large, and a rim as bright, as the water there is high.
+      FS.wave = `
+uniform highp sampler2D uW; uniform vec2 uWN, uWC, uWH; uniform vec4 uWK; uniform float uWInit, uWD[${GRID_N}];   // the sheet (height, rise); its points across and down; the copies across and down; a cell's half size in basin units; the step, the speed, the drag, the rim's radius; each heart's push now
+void main(){
+  if (uWInit > 0.5) { o = vec4(0., 0., 0., 1.); return; }
+  ivec2 c = ivec2(gl_FragCoord.xy), n = ivec2(uWN); vec2 s = texelFetch(uW, c, 0).xy;
+  float l = texelFetch(uW, ivec2((c.x + n.x - 1) % n.x, c.y), 0).x, r = texelFetch(uW, ivec2((c.x + 1) % n.x, c.y), 0).x, d = texelFetch(uW, ivec2(c.x, (c.y + n.y - 1) % n.y), 0).x, u = texelFetch(uW, ivec2(c.x, (c.y + 1) % n.y), 0).x;
+  vec2 cell = gl_FragCoord.xy/uWN*uWC, p = (fract(cell) - 0.5)*2.*uWH, dx = 2.*uWH*uWC/uWN; ivec2 ci = ivec2(floor(cell)); float dr = length(p);
+  const float HR = ${(HOLE*(BH || 1)).toFixed(4)};
+  float slow = mix(0.2, 1., smoothstep(0.8*HR, 3.5*HR, dr)), sink = 1. - smoothstep(0.6*HR, 1.4*HR, dr);   // near a drain a wave runs slower, so its crest bends toward the hole; at the hole it does not come back
+  ivec2 xm = ivec2((c.x + n.x - 1) % n.x, (c.x + 1) % n.x), ym = ivec2((c.y + n.y - 1) % n.y, (c.y + 1) % n.y);
+  float dg = texelFetch(uW, ivec2(xm.x, ym.x), 0).x + texelFetch(uW, ivec2(xm.y, ym.x), 0).x + texelFetch(uW, ivec2(xm.x, ym.y), 0).x + texelFetch(uW, ivec2(xm.y, ym.y), 0).x;
+  float lap = (4.*(l + r + d + u) + dg - 20.*s.x)/(6.*dx.x*dx.y);   // the nine nearest points: a crest runs as fast along the lattice's diagonals as along its rows, so a ring stays round
+  float dt = uWK.x, v = s.y + dt*(uWK.y*uWK.y*slow*lap - (uWK.z + 16.*sink)*s.y);
+  v -= dt*1.2*s.x;                                    // and the water's own weight draws it back to level
+  float sg = 0.035, e = (dr - uWK.w)/sg, D = dt*uWD[ci.y*int(uWC.x) + ci.x], push = D*(exp(-e*e) - 0.4*exp(-0.16*e*e));   // the heart lifts the water along its rim, drawing it from beside the rim: no water is made, the wall's level stays where it was
+  o = vec4(s.x + dt*v + push, v + D*exp(-e*e)*uWK.y*2.*e/sg, 0., 1.);   // and it sends the crest outward (the rise that goes with a crest leaving: -c dh/dr)
+}`;
+      put('display', 'uniform vec4 uKH;', `uniform vec2 uGW; uniform vec4 uCW, uGS; uniform highp sampler2D uWf; uniform vec2 uWN, uWC;   // the cell in basin units: half width, half height, how far past its edge a copy fades, how far in you are (this copy +, the others -); the wall's dot lattice: dots across the basin, its offset; the wall's sheet of water (FS.wave), its points, the copies across and down
+float kfield(vec2 p){ vec2 t = (uCellE.zw + 0.5 + vec2(p.x, -p.y)/(2.*uCellE.xy))/uWC*uWN - 0.5, f = fract(t); ivec2 n = ivec2(uWN), a = ((ivec2(floor(t)) % n) + n) % n, b = (a + 1) % n;   // the water's height at a point of this copy, read between the sheet's four nearest points, round the torus
+  return mix(mix(texelFetch(uWf, a, 0).x, texelFetch(uWf, ivec2(b.x, a.y), 0).x, f.x), mix(texelFetch(uWf, ivec2(a.x, b.y), 0).x, texelFetch(uWf, b, 0).x, f.x), f.y); }
+vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.x, uCW.y), pw = 2.6*B.x/uGS.x, w = clamp(kfield(p), 0., 1.6);   // pw: the rim is about a dot and a half wide, whatever the scale
+  for (int j = 0; j < 9; j++) { float d = length(p - vec2(float(j % 3 - 1)*2.*uCW.x, -float(j/3 - 1)*2.*uCW.y)); if (d > 0.64) continue;   // round each drain a rim of light (Rs): a border drawn in light, not in black, so the copies stay one field
+    float rim = exp(-(d - Rs)*(d - Rs)/(pw*pw)); ks += rim; kr += rim*(0.42 + 0.5*w); }   // the rim is lit by the water on it: brighter while the crest it threw is still there
+  return vec3(w, kr, ks); }   // x: the water's height here, above rest; y: the rim's light; z: the rim's shape, which never changes: sizes read the shape, brightness reads the light
 `, 'before');
       put('display', 'void main(){', 'float ign(vec2 c){ return fract(52.9829189*fract(dot(c, vec2(0.06711056, 0.00583715)))); }   // an even scatter of thresholds over the lattice, the same for every copy\n', 'before');
       put('display', 'float r = length(q), aa = 1.5/uS;', `float coreF = 1.;
@@ -685,6 +721,20 @@ void main(){                                         // the lattice, one cell a 
     }
   }
   FS.display = FS.display.split('texture(uDye,').join('kdye(');
+  // the water under the dots, only where a dot shows it. On the wall the water's own colour (15 reads of the dream, its wet light, caustics, hands, the drain's shadow) reaches the screen only through a dot's
+  // heart, its halo, or the blur where the lens packs dots finer than a pixel. It was worked out at every pixel and then multiplied by 0 at most of them: a third of the frame at rest, and more in a fall, where
+  // tiny copies put several owners in each 2 x 2 block of pixels and the GPU shades the block once for each (measured 2026-11-28, 3024 x 1716: 22 ms a frame at the lip of a fall, 45 to 53 where the ring
+  // has passed the screen's edges). So the dot's shape is found first, and the water only where its weight is not 0. The picture is the same: a halo fainter than 0.00004 counts as 0, a 60th of one grey level
+  if (RCON === 'grid' && !FS.display.includes('dotm *= smoothstep(0., 0.15, gEdge);')) throw new Error('k: display has no dot shape to work the water out after');   // on the wall this reorder is the fall's frame time: never skipped in silence
+  if (FS.display.includes('dotm *= smoothstep(0., 0.15, gEdge);')) { const s = FS.display, at = (a, end) => { const i = s.indexOf(a); if (i < 0 || s.indexOf(a, i + 1) >= 0) throw new Error(`k: display has not one "${a}"`); return i + (end ? a.length : 0); };
+    const QB = 'if (uQD.w > 0.) {', BMIX = 'b = mix(b, cqc*(0.6 + 0.6*lum(b)/max(lq, 0.02)), 0.65);', B0 = 'vec3 b = vec3(0.0012,0.0013,0.0016)', i0 = at('vec2 p = C+ql;'), i1 = at(QB), i2 = at('dotm *= smoothstep(0., 0.15, gEdge);', true), i3 = at(BMIX), i4 = at(B0);
+    if (!(i0 < i4 && i4 < i1 && i1 < i3 && i3 < i2)) throw new Error('k: display: the water, the dots and the dot\'s shape are not in that order');
+    const water = s.slice(i0, i1).replace(B0, 'b = vec3(0.0012,0.0013,0.0016)'), shape = s.slice(i1 + QB.length, i2).replace(BMIX, '');
+    FS.display = s.slice(0, i0) + shape + `
+    bool kNeed = uKAll > 0. || uQD.w < 1. || dotm > 0. || (uRound < 1. && ((gEdge > 0. && abs(length(gf) - min(rad*1.45 + 0.035, 0.44)) < 0.128) || fw > 0.30));   // is the water seen here: in a dot's heart, in its halo (a gaussian 0.04 wide: past 3.2 widths, under 0.00004), or in the blur of dots under a pixel. uKAll: the water everywhere, as it was before this reorder; __basin.same draws one frame both ways and src/check.mjs fails if they part
+    vec3 b = vec3(0.);
+    if (kNeed) {
+    ` + water + '}\n    ' + QB + '\n      ' + BMIX + s.slice(i2); }
 }
 
 function program(name){
@@ -1044,7 +1094,7 @@ function hBeat(h, dt, rip, x0, y0, dub){              // one heart that is not t
 // one heart, repeated 48 times over one water and one dream, as a lineage. Along the long side each copy is a step further along r, through 1, 2, 4 and 8 beats, today's 3.71, the window of 3, into chaos;
 // along the short side each beats a hair faster than the one before (6% end to end), so a line of identical rhythms drifts out of step, as in phase music. Every copy's r also wanders a hair on its own,
 // so the copies at an edge of order flicker across it. Every neighbour is almost the same, never quite. No words on the page, not even under a pointer (Kat 2026-11-21: "show dont tell. no hover to reveal paramaters"): the about page names the axes
-const GRID_N = 48, GRID_RS = [2.9, 3.2, 3.45, 3.56, 3.71, 3.83, 3.92, 4.0];
+const GRID_RS = [2.9, 3.2, 3.45, 3.56, 3.71, 3.83, 3.92, 4.0];
 const GRID_MARGIN = 0.3;                              // how far a copy reaches past its cell, as a share of the cell's smaller half: there its dots and its neighbour's interleave. Wider, and each copy is cropped more
 const GRID_EPS = 0.5;                                 // the most a neighbour's beat can pull a heart's next beat nearer (times f squared, f how far through its own beat it is)
 const gridR = (f) => { const x = f*(GRID_RS.length - 1), i = Math.min(GRID_RS.length - 2, Math.floor(x)); return GRID_RS[i] + (GRID_RS[i + 1] - GRID_RS[i])*(x - i); };
@@ -1151,34 +1201,52 @@ function gridLens(){                                  // the lens this frame, if
 }
 // the heavy corner (Kat 2026-11-22: "at the bottom right corner, imagine like a peeling of the corner of the screen ... like maybe it feels like gravity's a little bit stronger there. It's dark ...
 // and then you could slip down it, and oh, all of a sudden you flip on the backside, and it's documentation"). A second, small mass lies just off the wall's bottom right corner, the same
-// point lens as a drain's: at rest the lattice near the corner is bent toward it and goes dark. A hand near it and it pulls harder. A tap there, or a drag into it, and the mass grows as a
-// drain's does in a fall, the wall bent round the corner until the screen is dark: there the page about the piece opens, the far side. No word and no mark on the wall says so.
-const CORNER_T = 2.8;                                 // seconds, from the tap to the dark
+// point lens as a drain's: at rest the lattice near the corner is bent toward it and dims. A hand near it and it pulls harder. A tap there, or a drag into it, and the mass grows as a
+// drain's does in a fall, its ring sweeping out over the wall. Inside the ring is the back of the same fabric, the field of dots the page about the piece opens on, so when the ring has left the screen that page is already there: the far side, with no dark between. No word and no mark on the wall says so.
+const CROSS = '<style id="cross">@view-transition { navigation:auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration:1.5s; animation-timing-function:cubic-bezier(.45,0,.25,1); }</style>';
+const crossing = (on) => { const s = document.getElementById('cross'); if (on && !s) document.head.insertAdjacentHTML('beforeend', CROSS); if (!on && s) s.remove(); };   // the page change at the end of the fall is a crossing: the two pages' frames melt into each other (a cross-document view transition, where the browser has them; elsewhere a plain change between two frames that already agree). The rule goes in as the fall begins: put in at the moment of leaving, Chrome 158 waited 4 s and then cut. A fall backed out of takes it away again. Only this way: from the about page the same rule stalled every page change by 4 s (Chrome 156 and 158, cause not found), so the way back is a plain change between two frames made to agree (about.html LEAVE, cornerBack)
+const CORNER_T = 2.8;                                 // seconds, from the tap to the far side
 const ease5 = (x) => { x = Math.max(0, Math.min(1, x)); return x*x*x*(x*(6*x - 15) + 10); };   // slow in, slow out
 const cornerReach = () => Math.max(72, 0.2*Math.min(view.w, view.h));   // how far from the corner a tap still falls into it: about as far as its film shows
 const cornerZone = (x, y) => WAY_OUT && !grid.zt && !grid.fall && Math.hypot(view.w - x, view.h - y) < cornerReach();   // on the wall: is this in the heavy corner?
+const CORNER_OFF = 0.07, CORNER_REST = 0.14, CORNER_HAND = 0.06;   // of the screen's short side: how far past the corner the mass lies (each way), its ring's radius at rest, and how much further a hand brings it on
+const BACK_PAST_REST = 1.00005;                       // the fabric's back is drawn inside the ring once the ring is this much larger than at rest. At rest it is not: the little of the ring's inside that is on screen stays dark but for the ring's own light. The hair over 1 keeps it so while a hand's pull dies away (cornerTick eases it toward 0 and never sets it there)
+function aboutHole(W, H){                             // the about page's field (about.html field(), size()): its pitch and its hole, for a window W by H. That page measures its title; here the title's top is summed from its .hero rules, each a named value below.
+  // Change a rule there and src/check.mjs says so: it reads the hole from both pages at six window sizes and fails when they part
+  const small = W < 760, E = small ? 56 : 80;
+  const titleSize = Math.max(42, Math.min(190, 0.104*W));                    // .hero h1: clamp(42px, 10.4vw, 190px), one line, 0.86 of it high
+  const heroFoot = (W <= 600 ? 0.17 : W <= 960 ? 0.15 : 0.13)*H;             // .hero --hb: the room under the lede
+  const heroSide = W <= 600 ? 20 : W <= 960 ? 28 : 48, ledeSize = W <= 600 ? 19 : 21;   // .hero's padding left and right; .hero .lede's type
+  const LEDE_LINE = 18.775, LEDE_INDENT = 0.1;                               // in the lede's own type size: how wide its first sentence sets in Cormorant Garamond (356.7 px at 19 px, measured 2026-11-29), and its left margin
+  const ledeLines = W - 2*heroSide - LEDE_INDENT*ledeSize < LEDE_LINE*ledeSize ? 3 : 2;   // two sentences, two lines; under about 399 px wide the first one wraps
+  const ledeHigh = ledeLines*1.62*ledeSize;                                  // body line-height 1.62
+  const titleTop = H - heroFoot - ledeHigh - (0.3 + 0.86)*titleSize;         // from the foot up: the room under the lede, the lede, its margin (0.3 of the title's size), the title's one line
+  const holeY = Math.max(E*1.7 + 40, Math.min(H*(small ? 0.31 : 0.40), titleTop - E*2.1));   // above the title, never behind it
+  return { x:small ? W*0.5 : W*0.72, y:holeY, r:small ? 22 : 32, E, P:W < 600 ? 9 : 10 };
+}
 function cornerLens(){                                // the corner's lens this frame, if any: where its mass is (page pixels, off the screen) and its strength Re^2
   if (!WAY_OUT) return null;                         // no way out of this page: no mass, so nothing bends (cornerZone, cornerFall and cornerBack each ask WAY_OUT too)
-  const c = grid.cn, u = Math.min(view.w, view.h), x = view.w + 0.07*u, y = view.h + 0.07*u, far = Math.hypot(x, y);
-  let R = u*(0.14 + 0.06*c.b)*c.pb;                    // at rest its ring shows a little in the corner, so there is something to find; under a hand it comes further on
-  if (c.fall) R = Math.exp(Math.log(Math.max(1, R)) + (Math.log(1.06*far) - Math.log(Math.max(1, R)))*ease5(c.fall.p));   // falling, it grows in equal ratios, to past the far corner
-  const tw = (0.5 + 0.35*c.b)*c.pb + (c.fall ? 2.6*ease5(c.fall.p) : 0);   // the twist, radians at the ring: a slight wind at rest, more under a hand; falling, the wall winds up as it goes (Kat 2026-11-23: "a toroidal-like flow, so almost like a twisty flippy")
-  return R > 0.5 ? { x, y, m:R*R, tw, gone:R > 1.05*far, busy:!!c.fall || c.pb < 0.999 } : null;
+  const c = grid.cn, u = Math.min(view.w, view.h), x = view.w + CORNER_OFF*u, y = view.h + CORNER_OFF*u, far = Math.hypot(x, y), rest = CORNER_REST*u;
+  let R = u*(CORNER_REST + CORNER_HAND*c.b)*c.pb;      // at rest its ring shows a little in the corner, so there is something to find; under a hand it comes further on
+  const fp = c.fall ? ease5(c.fall.p) : 0;
+  if (c.fall) R = Math.exp(Math.log(Math.max(1, R)) + (Math.log(1.9*far) - Math.log(Math.max(1, R)))*fp);   // falling, it grows in equal ratios, to well past the far corner: the ring sweeps the whole wall and leaves its back behind it
+  const tw = 0.25*c.pb*(1 - fp) + 0.55*Math.sin(Math.PI*fp);   // the turn, radians at the ring: slight at rest; falling, the fabric turns over as the ring passes and has come to rest by the time the ring is gone, so the back lies as the about page lays it. No winding (Kat 2026-11-28: the whirlpool "is not working ... more like flipping, folding, inverting")
+  return R > 0.5 ? { x, y, m:R*R, R, tw, fp, hole:aboutHole(view.w, view.h), showsBack:R > BACK_PAST_REST*rest, past:R > 1.07*far, busy:!!c.fall || c.pb < 0.999 } : null;   // showsBack: gridDraw draws the fabric's back inside the ring (the uBk pass). past: the ring has left the screen, and every pixel shows the back (it took the place of the lens's old 'gone'; f.gone on the fall is another thing: the page change has begun)
 }
-function cornerFall(){                                // into the corner: the wall bends round it and goes dark, and the about page is the far side
+function cornerFall(){                                // into the corner: its ring sweeps out over the wall, the fabric turns over at the ring, and its back is the about page's field of dots: no dark between (Kat 2026-11-28: "avoid having it go entirely to black and have something connecting, like more dots")
   const c = grid.cn; if (!WAY_OUT || c.fall || grid.zt || grid.fall) return false;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { location.href = document.getElementById('about').href; return true; }   // asked for less motion: no fall, straight there, whether by a tap, a drag or a key
-  const f = c.fall = { p:0, v:1 }; gridCursor(); setTimeout(() => { if (grid.cn.fall === f) cornerThrough(); }, 1000*CORNER_T + 1500); return true;   // the timer: a tab that stops drawing still arrives. It ends only the fall that set it: a fall backed out of and begun again is not cut short by the first one's timer
+  const f = c.fall = { p:0, v:1 }; crossing(true); gridCursor(); setTimeout(() => { if (grid.cn.fall === f) cornerThrough(); }, 1000*CORNER_T + 1500); return true;   // the timer: a tab that stops drawing still arrives. It ends only the fall that set it: a fall backed out of and begun again is not cut short by the first one's timer
 }
-function cornerThrough(){ const f = grid.cn.fall; if (!f || f.v < 0 || f.gone) return; f.gone = true; f.p = 1; location.href = document.getElementById('about').href; }
+function cornerThrough(){ const f = grid.cn.fall; if (!f || f.v < 0 || f.gone) return; f.gone = true; f.p = 1; try { sessionStorage.setItem('synkhole.turn', '1'); } catch (e) {} /* the word that tells the about page to join the crossing */ location.href = document.getElementById('about').href; }
 function cornerTick(dt){                              // once a frame: the hand's pull eased in and out, the mass there only on the wall, the fall
   const c = grid.cn, k = 1 - Math.exp(-dt/0.45), on = !grid.zt && !grid.fall ? 1 : 0;
   const near = hand.on && on ? kss(1, 0, Math.hypot(view.w - hand.x, view.h - hand.y)/(0.34*Math.min(view.w, view.h))) : 0;
   c.a += (near - c.a)*k; c.b += (c.a - c.b)*k;         // eased twice: no start and no stop to see
   c.pa += (on - c.pa)*k; c.pb += (c.pa - c.pb)*k; if (on && c.pb > 0.9995) c.pb = 1;
-  const f = c.fall; if (f) { f.p = Math.max(0, Math.min(1, f.p + dt*f.v/CORNER_T)); if (f.p >= 1 && f.v > 0) cornerThrough(); if (f.p <= 0 && f.v < 0) { c.fall = null; gridCursor(); } }
+  const f = c.fall; if (f) { if (f.hold > 0) f.hold -= dt; else f.p = Math.max(0, Math.min(1, f.p + dt*f.v/CORNER_T)); if (f.p >= 1 && f.v > 0) cornerThrough(); if (f.p <= 0 && f.v < 0) { c.fall = null; crossing(false); gridCursor(); } }
 }
-function cornerBox(l, t){                             // where on the screen the corner's lens shows tile t (outside the ring; inside it is black): its edge, each point pushed straight out from the mass
+function cornerBox(l, t){                             // where on the screen the corner's lens shows tile t (outside the ring; inside it is the fabric's back): its edge, each point pushed straight out from the mass
   const hw = (t.x1 - t.x0)/2 + t.m, hh = (t.y1 - t.y0)/2 + t.m, cx = t.cx, cy = t.cy;
   const R = Math.sqrt(l.m), b = Math.abs(l.x - cx) < hw && Math.abs(l.y - cy) < hh ? [Math.min(cx - hw, l.x - R), Math.min(cy - hh, l.y - R), Math.max(cx + hw, l.x + R), Math.max(cy + hh, l.y + R)] : [1e9, 1e9, -1e9, -1e9];   // the mass lies in this tile: its picture runs from the ring out
   for (let k = 0; k < 64; k++) { const e = k >> 4, q = (k & 15)/15*2 - 1, x = cx + (e === 0 ? -hw : e === 1 ? hw : q*hw), y = cy + (e === 2 ? -hh : e === 3 ? hh : q*hh), dx = x - l.x, dy = y - l.y, B = Math.hypot(dx, dy) || 1e-3;
@@ -1247,9 +1315,9 @@ if (grid) {                                           // on the wall a tap goes 
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { grid.idle = 0; gridOut(); } });
   document.body.classList.add('wall');                // the about link: unseen, for a key or a screen reader; on the wall Enter falls through the corner as a tap does
   document.getElementById('about').addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; if (cornerFall() || (grid.cn.fall && !grid.cn.fall.gone)) e.preventDefault(); });
-  const cornerBack = () => { const c = grid.cn; if (!WAY_OUT) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { c.fall = null; gridCursor(); return; }   /* less motion asked for: the wall as it is at rest, no unwinding */ c.pa = c.pb = 1; c.fall = { p:1, v:-1 }; };   // back from the far side: out of the corner, the way you went in
+  const cornerBack = () => { const c = grid.cn; if (!WAY_OUT) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { c.fall = null; gridCursor(); return; }   /* less motion asked for: the wall as it is at rest, no unwinding */ c.pa = c.pb = 1; c.fall = { p:1, v:-1, hold:0.5 }; };   /* hold: a breath on the back of the fabric, the about page's last frame, before the ring comes home */   // back from the far side: out of the corner, the way you went in
   try { if (WAY_OUT && sessionStorage.getItem('synkhole.back')) { sessionStorage.removeItem('synkhole.back'); cornerBack(); } } catch (err) {}   /* WAY_OUT: the about page's own live frame is this page too, and must leave the word for the page it was meant for */   // by the about page's own way back: read before the first frame, so the wall is never seen unbent first
-  addEventListener('pageshow', (e) => { if (e.persisted) cornerBack(); });   // by the browser's back button, the page kept as it was left: dark
+  addEventListener('pageshow', (e) => { if (e.persisted) cornerBack(); });   // by the browser's back button, the page kept as it was left: past the ring, showing its back
 }
 const INKN = new Float32Array(9);
 function inkUp(u, t){                                 // a copy's cell and how dry it and its eight neighbours are (the wall is a torus, so the edge copies' neighbours are on the far side)
@@ -1258,13 +1326,34 @@ function inkUp(u, t){                                 // a copy's cell and how d
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) INKN[(dy + 1)*3 + dx + 1] = grid.hearts[w(y + dy, rows)*c + w(x + dx, c)].ink || 0;
   gl.uniform1fv(u['uInkN[0]'], INKN); gl.uniform1f(u.uInkSeed, grid.inkSeed || 0); gl.uniform4f(u.uCellE, t.hw/t.S, t.hh/t.S, x, y);
 }
-const WV = new Float32Array(144), NORIP = [];
+const NORIP = [];
 const LATTICE_OFF_PX = 0.2371;                        // how far the lattice sits off the cells' edges, in device pixels: not 0, 0.25 or 0.5, which a cell edge at a whole, quarter or half pixel would meet again
-function wvUp(u, t){                                  // the last four beats of a copy's heart and of its eight neighbours' (the wall is a torus), row by row down the screen
-  const c = grid.cr, rows = GRID_N/c, x = t.hi % c, y = Math.floor(t.hi/c), w = (v, n) => ((v % n) + n) % n; let k = 0;
-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const wv = grid.hearts[w(y + dy, rows)*c + w(x + dx, c)].wv;
-    for (let i = 0; i < 4; i++, k += 4) { const e = wv[i]; WV[k] = e ? simTime - e[0] : -1; WV[k + 1] = e ? e[1] : 0; WV[k + 2] = e ? e[2] : -1; WV[k + 3] = 0; } }
-  gl.uniform4fv(u['uWv[0]'], WV);
+// the wall's sheet of water (FS.wave): one field for all 48 copies, round the torus, about 0.008 of a basin to a point. Each frame it is stepped by the wave equation, in steps short enough to stay stable,
+// and each heart pushes on it along its own rim for a quarter second round its beat (lub, and the smaller dub): the push is the heart's, everything after it is the water's.
+const wave = { a:null, b:null, w:0, h:0, D:new Float32Array(GRID_N), t:0, init:1 };
+const WAVE_C = 0.18, WAVE_DRAG = 1.5, WAVE_PUSH = 5.5;   // basin units a second (the old crests' speed); how fast a wave dies; how hard a heart pushes
+const WAVE_PITCH = 0.008, WAVE_COURANT = 0.27;        // basin units between the sheet's points; the most of a pitch a wave may cross in one step (this step breaks down past 0.707; 0.27 is the 0.012 s step the look was made at)
+function floatSheet(w, h){ const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null);
+  const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); return { tex, fbo, w, h }; }   // a sheet of float numbers to step a field on: the wall's water here, the hearts' lattice below
+function waveStep(){
+  const g = grid.g; if (!g || !P.wave) return; const hw = g.cw/(2*g.S), hh = g.ch/(2*g.S), nx = Math.max(16, Math.min(128, Math.round(2*hw/WAVE_PITCH))), ny = Math.max(16, Math.min(128, Math.round(2*hh/WAVE_PITCH))), w = nx*g.c, h = ny*g.r;
+  if (w !== wave.w || h !== wave.h) { const mk = () => floatSheet(w, h);
+    for (const o of [wave.a, wave.b]) if (o) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); }
+    wave.a = mk(); wave.b = mk(); wave.w = w; wave.h = h; wave.init = 1; wave.t = simTime; }
+  const span = simTime - wave.t; wave.t = simTime; if (!(span > 0) && !wave.init) return; if (span > 0.25) wave.init = 1;   // the clock jumped (a check running the hearts ahead, a tab asleep): still water, and begin again
+  const pitch = Math.min(2*hw/nx, 2*hh/ny), n = wave.init ? 1 : Math.max(1, Math.ceil(span*WAVE_C/(WAVE_COURANT*pitch))), dt = span/n;   // as many steps as keep each inside the limit, whatever the speed or the pitch
+  grid.hearts.forEach((ht, i) => { let s = 0; for (const e of ht.wv || []) { const a = simTime - e[0]; if (a > 1.6) continue; const l = (a - 0.3)/0.11; s += e[1]*Math.exp(-l*l); if (e[2] > 0) { const d = (a - 0.3 - e[2])/0.09; s += 0.5*e[1]*Math.exp(-d*d); } } wave.D[i] = WAVE_PUSH*s; });
+  gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); const u = use(P.wave);
+  gl.uniform2f(u.uWN, w, h); gl.uniform2f(u.uWC, g.c, g.r); gl.uniform2f(u.uWH, hw, hh); gl.uniform4f(u.uWK, dt, WAVE_C, WAVE_DRAG, WAVE_RIM*Math.min(hw, hh)); gl.uniform1fv(u['uWD[0]'], wave.D);
+  for (let k = 0; k < n; k++) { unit = 0; bind(u.uW, wave.a.tex); gl.uniform1f(u.uWInit, wave.init); draw(wave.b); [wave.a, wave.b] = [wave.b, wave.a]; wave.init = 0; }
+}
+function sameWater(u, wall){                          // for the checks (__basin.same): this frame as drawn, then once more with the water worked out at every pixel (uKAll), and how far the two pictures part
+  const shot = () => { const px = new Uint8Array(4*canvas.width*canvas.height); gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
+  const a = shot(); gl.uniform1f(u.uKAll, 1); wall(); gl.uniform1f(u.uKAll, 0); const b = shot(); let worst = 0, lit = 0;
+  for (let i = 0; i < a.length; i += 4) { worst = Math.max(worst, Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (b[i] + b[i + 1] + b[i + 2] > 24) lit++; }
+  const done = grid.same.done; grid.same = null; done({ worst, lit:+(4*lit/a.length).toFixed(3), fall:!!grid.fall });   // worst: the largest difference in any channel, in grey levels of 255; lit: the share of the frame that shows something
 }
 function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once per copy, each over its cell and a margin beyond it, with its own heart; in the margin a copy keeps only the dots that are its own, on one lattice of dots about 5.5 screen pixels apart
   const d = view.dpr; gridLayout(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
@@ -1275,7 +1364,7 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
   if (fl) { gl.uniform4f(u.uLens, fl.x*d, (view.h - fl.y)*d, fl.m*d*d, 1); gl.uniform1f(u.uRound, fl.round); }
   if (cl) { gl.uniform4f(u.uLens2, cl.x*d, (view.h - cl.y)*d, cl.m*d*d, 1); gl.uniform1f(u.uTw, cl.tw); }   // the corner's mass: seen through first   // bent: each copy drawn once over the whole screen, wherever the lens shows it
   let lat = null; const wrapIt = fl || (cl && cl.busy), tiles = wrapIt ? grid.tiles.filter((t) => t.own) : grid.tiles;   // a fall's lens (a drain's, or the corner's as it winds the wall in from every side) finds a copy's torus repeats itself (uWrap); the corner at rest leaves them as tiles of their own
-  if (!(cl && cl.gone) && (!fl || (Number.isFinite(fl.m) && !fl.gone))) for (const t of tiles) {   // at the singularity, no copy at all
+  if (!(cl && cl.past) && (!fl || (Number.isFinite(fl.m) && !fl.gone))) for (const t of tiles) {   // at the singularity, no copy at all
     const sel = t.own && t.hi === grid.sel, whole = sel && kin > 0, M = t.m;
     if (!sel && kin >= 1) continue;
     if (!bent && !whole && (t.x1 + M < 0 || t.x0 - M > view.w || t.y1 + M < 0 || t.y0 - M > view.h)) continue;
@@ -1294,11 +1383,13 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
       if (!lat) lat = [ax, ay, bx, by];              // each copy working it out from its own centre could round a pixel on a dot's edge two ways, and through the corner's lens a pixel was then drawn by two copies
       gl.uniform4f(u.uLat, lat[0], lat[1], lat[2], lat[3]); gl.uniform2f(u.uLatN, Math.round(bx - lat[2]), Math.round(by - lat[3])); }
     gl.uniform4f(u.uKH, kh0, kh1, mips ? Math.log2(dye.read.w/(t.S*d)) : -99, kh3);
-    gl.uniform4f(u.uKB, h.ph, kq.amp, simTime, K*kq.clear); gl.uniform3f(u.uKP, h.dub, 0, 0); ripUp(u, NORIP); wvUp(u, t); inkUp(u, t);   // the wall's beats are kwave's crests: the one basin's ripple rings are not drawn here
+    gl.uniform4f(u.uKB, h.ph, kq.amp, simTime, K*kq.clear); gl.uniform3f(u.uKP, h.dub, 0, 0); ripUp(u, NORIP); inkUp(u, t);   // the wall's beats are kwave's crests: the one basin's ripple rings are not drawn here
     if (QD > 0 || BH > 0) { gl.uniform4f(u.uQD, gsx, Math.max(0, Math.log2(dye.read.w*2*BX/gsx)), h.steps, QD); gl.uniform1f(u.uKStep, simTime - h.stepAt); gl.uniform1f(u.uDepth, grid.zt && t.hi === grid.sel ? grid.depth : 0);
       gl.uniform4f(u.uBH, HOLE*BH*(1 - plugAmt), 0.082*BH*(1 - plugAmt), BH*(0.9 + (0.15 + 0.3*kh(Math.floor(h.nb/32) + 0.5))*Math.sin(6.28318*((h.nb % 32) + h.bt/h.bl)/32)), 0.11*QD);
       if (QD > 0) gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/gsx*t.S*d))), 0.9*drainAmt, Math.floor(h.nb/32) % 991); }   // on the wall the rows of letters re-read once a phrase: every second beat was a jump
     draw(null); }
+  if (cl && !probe && cl.showsBack) { const o = cl.hole, x0 = Math.max(0, Math.floor((cl.x - cl.R)*d)), y1 = Math.min(canvas.height, Math.ceil((view.h - cl.y + cl.R)*d));   // the back of the fabric, once, over the inside of the ring (added: the copies leave it black but for the ring's last light)
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.scissor(x0, 0, canvas.width - x0, y1); gl.uniform4f(u.uBk, 0.6 + 0.4*cl.fp, o.P*d, d, o.E*d); gl.uniform4f(u.uBk2, o.x*d, o.y*d, o.r*d, 0); draw(null); gl.uniform4f(u.uBk, 0, 0, 0, 0); gl.disable(gl.BLEND); }
   if (fl && fl.pt > 0.001) { const r = 1.6*d, px = fl.x*d, py = (view.h - fl.y)*d;   // the one point: where every copy has gone
     gl.scissor(Math.floor(px - r - 2), Math.floor(py - r - 2), Math.ceil(2*r + 4), Math.ceil(2*r + 4)); gl.uniform4f(u.uPt, px, py, r, fl.pt); draw(null); gl.uniform4f(u.uPt, 0, 0, 0, 0); }
   gl.uniform4f(u.uLens, 0, 0, 0, 0); gl.uniform4f(u.uLens2, 0, 0, 0, 0); gl.uniform4f(u.uWrap, 0, 0, 0, 0); gl.uniform1f(u.uRound, 0);
@@ -1329,10 +1420,7 @@ function syncUp(u){ CEL.fill(0); sync.cells.forEach((c, i) => CEL.set([c.x, c.y,
 // ?r=field: every dot a heart. A lattice of the grid's cells, each a logistic map, each step sharing a part (the coupling) with its four neighbours: a coupled map lattice (Kaneko, 1984).
 // It steps on the heart, lub and dub. The hand is a point on the plane of r (left to right, 2.9 to 4) and coupling (bottom to top, 0.02 to 0.5); with no hand, the field goes home to 3.71 and k = 0.25
 const lat = RCON === 'field' ? (() => { const w = QN, h = Math.floor(QN*0.75 + 0.5);
-  const mk = () => { const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null);
-    const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); return { tex, fbo, w, h }; };
+  const mk = () => floatSheet(w, h);
   let a = mk(), b = mk(); return { w, h, init:1, steps:-1, t:performance.now(), get read(){ return a; }, get write(){ return b; }, swap(){ [a, b] = [b, a]; } }; })() : null;
 function latStep(){
   const nowL = performance.now(), dtL = Math.min(0.1, (nowL - lat.t)/1000), u = use(P.lattice); lat.t = nowL;
@@ -1492,6 +1580,7 @@ function blow(){
 function render(){
   const pw = Math.round(view.w*view.dpr), ph = Math.round(view.h*view.dpr);
   if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+  if (grid) waveStep();                                // ?r=grid: the wall's sheet of water steps first
   if (lat) latStep();                                  // ?r=field: the lattice steps first, then the water is drawn over it
   blow(); const d = view.dpr, u = use(P.display); bind(u.uDye, dye.read.tex); gl.uniform4fv(u['uBub[0]'], BUB); gl.uniform1fv(u['uBs[0]'], BS);
   gl.uniform2f(u.uCenter, view.cx*d, (view.h-view.cy)*d); gl.uniform2f(u.uRes, pw, ph); gl.uniform1f(u.uS, view.S*d);
@@ -1518,7 +1607,10 @@ function render(){
       if (QD > 0) { if (!gx.tex) gx.tex = gxAtlas(); gxLine(); bind(u.uGA, gx.tex); gl.uniform4fv(u['uGC[0]'], gx.codes);   // the glyphs: the atlas read at the size of one cell on screen; the rows re-rolled every other beat, on the heart
         gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/QN*view.S*view.dpr))), 0.9*drainAmt, Math.floor(kq.nb/2) % 991); } } }   // 8: up for a few seconds in every 22
   if (lat) bind(u.uL, lat.read.tex);
-  if (grid) gridDraw(u, mips, kOn('2') ? (0.03 + 0.11*kq.e)*(1 - plugAmt) : 0, kq.e*(0.55 + 0.25*Math.sin(simTime*0.11)), 2.2*kq.e*kq.soft); else draw(null);   // ?r=grid: once per copy
+  if (grid && wave.a) { bind(u.uWf, wave.a.tex); gl.uniform2f(u.uWN, wave.w, wave.h); gl.uniform2f(u.uWC, grid.g.c, grid.g.r); }
+  const wall = () => gridDraw(u, mips, kOn('2') ? (0.03 + 0.11*kq.e)*(1 - plugAmt) : 0, kq.e*(0.55 + 0.25*Math.sin(simTime*0.11)), 2.2*kq.e*kq.soft);
+  if (grid) wall(); else draw(null);                 // ?r=grid: once per copy
+  if (grid && grid.same && !grid.probe) sameWater(u, wall);
   if (mips) gl.bindSampler(0, null);
 }
 
@@ -1554,8 +1646,11 @@ window.__basin = { get t(){ return simTime; }, get thirst(){ return grid ? { day
   get res(){ return RES ? { on:res.on, runs:res.runs ? res.runs.length : 0, order:res.order.join(' '), run:res.order[res.i], frame:res.j } : null; } };
 if (RCON) Object.defineProperty(window.__basin, 'hearts', { get: () => ({ grid, sync, lat }) });
 if (grid) Object.defineProperties(window.__basin, { tap:{ value:(x, y) => gridTap(x, y) }, fallHold:{ value:(f) => { grid.fallHold = f !== undefined; if (grid.fall && f !== undefined) grid.fall.s = f*FALL; } },
-  idle:{ value:(sec) => { grid.idle = sec; } }, corner:{ get: () => { const c = grid.cn, l = cornerLens(); return { p:c.fall ? +c.fall.p.toFixed(3) : null, v:c.fall ? c.fall.v : 0, near:+c.b.toFixed(3), on:+c.pb.toFixed(3), re:l ? Math.round(Math.sqrt(l.m)) : 0 }; } },   // for the checks: the corner's fall, the hand's pull, its ring's radius in pixels   // for the checks: as if left alone this long
-  sync:{ get: () => gridSync() }, own:{ value:(mid) => new Promise((done) => { grid.probe = { mid:!!mid, done }; }) },   // for the checks: the darkest and brightest pixel of one probe frame (128 and 128 when every dot is drawn once); mid: on the way into a copy
+  idle:{ value:(sec) => { grid.idle = sec; } },   // for the checks: as if left alone this long
+ wave:{ get: () => { if (!wave.a) return null; const px = new Float32Array(wave.w*wave.h*4); gl.bindFramebuffer(gl.FRAMEBUFFER, wave.a.fbo); gl.readPixels(0, 0, wave.w, wave.h, gl.RGBA, gl.FLOAT, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); let lo = 0, hi = 0, e = 0, m = 0; for (let i = 0; i < px.length; i += 4) { lo = Math.min(lo, px[i]); hi = Math.max(hi, px[i]); e += px[i]*px[i]; m += px[i]; } return { w:wave.w, h:wave.h, lo:+lo.toFixed(3), hi:+hi.toFixed(3), mean:+(4*m/px.length).toFixed(4), rms:+Math.sqrt(4*e/px.length).toFixed(4) }; } },   // for the checks: the wall's sheet of water, its lowest and highest point now, its level, how rough it is
+ corner:{ get: () => { const c = grid.cn, l = cornerLens(); return { p:c.fall ? +c.fall.p.toFixed(3) : null, v:c.fall ? c.fall.v : 0, near:+c.b.toFixed(3), on:+c.pb.toFixed(3), re:l ? Math.round(Math.sqrt(l.m)) : 0, hole:l ? l.hole : null }; } },   // for the checks: the corner's fall, the hand's pull, its ring's radius in pixels, and the about page's hole as the corner's back draws it
+  sync:{ get: () => gridSync() }, own:{ value:(mid) => new Promise((done) => { grid.probe = { mid:!!mid, done }; }) },   // own, for the checks: the darkest and brightest pixel of one probe frame (128 and 128 when every dot is drawn once); mid: on the way into a copy
+  same:{ value:() => new Promise((done) => { grid.same = { done }; }) },   // for the checks: is the water left out only where no dot shows it? (sameWater)
   beats:{ value:(secs, dt = 1/60) => { const out = []; for (let s = 0, k = 0; s < secs; s += dt, k++) { simTime += dt; gridHearts(dt); if (k % 30 === 0) out.push(+gridSync().toFixed(2)); } return out; } },   // for the checks: the hearts alone, run ahead; how in step they were, twice a second. It moves the page's clock on with them, so a check calls it last
 
   climbHold:{ value:(p) => { grid.climbHold = p !== undefined; if (p !== undefined) grid.zc = Math.pow(p, 1.5); } },
