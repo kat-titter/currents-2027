@@ -5,6 +5,7 @@
 //   spring answers, the drag grips, the hand's time is told on the way out, and the page logged no error.
 //   On the grid (?r=grid, the bare address) it checks the fall instead: a tap goes in, a drain tap falls through to depth 1, a short pull
 //   slides back, a pull to the rim climbs out, a hold grips and the rim tells its time, past 30 s alone (set by __basin.idle(s)) it floats up, two fingers go out;
+//   a fall held at the singularity and either side of it is never dark (over 0.05 of the frame lit);
 //   the water is worked out only where a dot shows it, and the picture is the same as with it worked out everywhere (one wall frame and one frame held part of the way down a fall, each drawn both ways: within 1 grey level of 255);
 //   then the hearts, run 30 minutes ahead: all 48 still beating, neighbours both in step (over 0.55 of pairs) and out of it (under 0.3) at some time;
 //   then the way to the about page: the corner's mass is there at rest, Enter on the unseen about link falls through it to about.html, and so does a tap in the bottom right corner. In the stone (?sink) there is no corner: no mass, a tap there leaves the page where it is. Escape part of the way down turns the fall round and stays on the page; the about page's own link home opens the wall out of the corner, which then lets go.
@@ -118,13 +119,17 @@ try {
       need(wv.level < WAVE_LEVEL, `the wall's level drifts: ${wv.level} from rest (under ${WAVE_LEVEL} wanted: a heart moves water, it makes none)`);
       need(wv.r1 < 0.3*wv.r0, `with no heart pushing the wall's water did not die down in 4 s: ${wv.r0} to ${wv.r1}`); }
     // the water after the dots (index.html, the kNeed reorder of FS.display): one frame drawn as it is and again with the water worked out at every pixel (__basin.same). The two must be one picture
-    const SAME_MAX = 1, SAME_LIT = 0.02, FALL_AT = 0.3;                 // grey levels of 255 the two frames may part by; the share of the frame that must show something, so two black frames do not pass; how far into the fall (0 to 1; the singularity begins at 0.46) the second frame is held
+    const SAME_MAX = 1, SAME_LIT = 0.02, FALL_AT = 0.3, FALL_LIT = 0.05;                 // grey levels of 255 the two frames may part by; the share of the frame that must show something, so two black frames do not pass; how far into the fall (0 to 1; the singularity begins at 0.46) the second frame is held
     const same = async (what) => { const r = await js('Promise.race([__basin.same(), new Promise((r) => setTimeout(() => r(null), 8000))])'); console.log('same    ', what, JSON.stringify(r));
       need(r && r.worst <= SAME_MAX && r.lit > SAME_LIT, `${what}: with the water worked out only under the dots the picture is not the same as with it everywhere (${JSON.stringify(r)}; at most ${SAME_MAX} of 255 apart, more than ${SAME_LIT} of the frame lit)`); return r; };
     await same('the wall');
     let f = await goIn();
     await tap(cx, cy); await expect((f) => f.f !== null, 2000, 'a tap on the drain did not start a fall');
-    await js(`__basin.fallHold(${FALL_AT}), 1`); await nap(300); need((await same('a fall, held')).fall, 'the held frame was not drawn in a fall'); await js('__basin.fallHold(), 1');
+    await js(`__basin.fallHold(${FALL_AT}), 1`); await nap(300); need((await same('a fall, held')).fall, 'the held frame was not drawn in a fall');
+    // the fall never goes dark (Kat 2026-11-29: "should not go entirely to black"): held at the singularity and either side of it, where no copy is large enough to draw, the far field's dots (index.html, the uFar pass) still light the frame
+    for (const at of [0.4, 0.47, 0.5, 0.53, 0.6]) { await js(`__basin.fallHold(${at}), 1`); await nap(200); const r = await js('Promise.race([__basin.same(), new Promise((r) => setTimeout(() => r(null), 8000))])');
+      need(r && r.fall && r.lit > FALL_LIT, `a fall held at ${at} is dark: ${JSON.stringify(r)} (more than ${FALL_LIT} of the frame must show something)`); if (at === 0.5) console.log('dark    ', 'a fall, at the singularity', JSON.stringify(r)); }
+    await js('__basin.fallHold(), 1');
     await expect((f) => f.f === null && f.depth === 1 && f.in !== null, 20000, 'the fall did not come back to the same basin, one ring deeper');
     await drag(cx, cy, cx, cy + 0.2*H); await expect((f) => f.climb > 0.1, 3000, 'a pull from the drain did not grip');
     await P('pointerup', cx, cy + 0.2*H); await expect((f) => f.in !== null && f.climb === 0, 5000, 'a short pull did not slide back in');
