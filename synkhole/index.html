@@ -161,6 +161,7 @@ const gl = canvas.getContext('webgl2', { alpha:false, antialias:false, depth:fal
 if (!gl || !gl.getExtension('EXT_color_buffer_float')) {           // no GPU: the tap is dry
   document.body.classList.add('nogpu'); addEventListener('resize', layout); return;
 }
+const WAVE_LINEAR = !!gl.getExtension('OES_texture_float_linear');   // can the GPU blend float numbers? Then the wall's sheet of water is read once a dot, not four times (kfield)
 
 const COMMON = `#version 300 es
 precision highp float;
@@ -313,7 +314,7 @@ uniform vec2 uCenter, uRes, uCursor, uTapQ;
 uniform float uS, uTime, uCursorOn, uHold, uGrip, uWater, uPlug, uDrip, uGlass;
 uniform float uOwn, uTw, uKAll, uCLit; uniform vec4 uBk, uBk2, uFar, uFar2; uniform vec2 uLatN; uniform vec4 uLens, uLens2, uWrap, uPt, uLat;    // the fall into a hole: the lens (its centre in pixels, its strength Re^2 in pixels^2, minus for the white hole, 1 when on); uCLit: how much of the corner's light and dimming shows (cornerLens's lit, 0 to 1); the wall's period in pixels and this copy's cell, half size in basin units, where it is cut; the one point (centre, radius, how bright). All 0: none
 uniform vec4 uRQ[4]; uniform float uRN;          // other hands: where (basin units), grip, and 1 if the hand is at the sink
-uniform vec4 uBub[16]; uniform float uBs[16];       // uBs: each bubble's own seed, for its wobble and the way it tears                              // soap bubbles on the water: centre, radius, how present (they swell slowly, then pop)
+uniform vec4 uBub[16]; uniform float uBs[16]; uniform int uBubN;   // uBubN: how many there are now (the first uBubN slots): a pixel asks only those; uBs: each bubble's own seed, for its wobble and the way it tears                              // soap bubbles on the water: centre, radius, how present (they swell slowly, then pop)
 const vec3 BONE = vec3(0.95,0.91,0.82);
 vec3 kiri(float x){                // a soap film's colours by its thickness: cyan, violet, rose, and round again; no gold
   x = fract(x)*3.; vec3 a = vec3(0.35,0.90,1.00), b = vec3(0.62,0.48,1.00), c = vec3(1.00,0.45,0.72);
@@ -381,7 +382,7 @@ void main(){
     vec2 ql = q;                                                                             // a bare screen: the dream as it is
     { float rl = length(ql); ql += ql/max(rl, 1e-4)*0.00085/max(rl, RD*0.9); }    // light bent round the hole
     float rimL = 0., film = 0., men = 0.;                                                   // through a bubble the dream swells and bends: you see a form, barely
-    for (int i = 0; i < 16; i++) { vec4 bb = uBub[i]; if (bb.z <= 0.) continue;
+    for (int i = 0; i < uBubN; i++) { vec4 bb = uBub[i]; if (bb.z <= 0.) continue;
       vec2 dq = ql-bb.xy; if (dot(dq, dq) > 4.5*bb.z*bb.z) continue;   // well outside this bubble (past 1.67 of its widest wobble, where its meniscus, rim and strands have all reached exactly 0): nothing of it here, so none of its sums
       float an = atan(dq.y, dq.x), sd_ = uBs[i];
       float wob = 1. + 0.14*sin(2.*an + sd_*6.3 + uTime*0.55) + 0.08*sin(3.*an + sd_*17. - uTime*0.4) + 0.05*sin(5.*an + sd_*29. + uTime*0.9);   // never round: a glob that wobbles
@@ -640,6 +641,8 @@ float korb(float back){ for (int i = 0; i < 15; i++) { vec4 s = uOrb[i/2]; vec2 
       put('display', TW, 'float tw8 = 0.15 + 0.85*smoothstep(0.2, 0.95, korb(length((gc + 0.5)/gs*2.*B - B)/0.13));', 'swap');
     }
     if (RCON === 'grid') {                               // thirst: a copy's dots go dry one by one, in patches, like a silkscreen running out of ink; each leaves a faint point of the grid
+      { const s = FS.display, a = s.indexOf(`for (int i = 0; i < ${RN}; i++) { float a = uRp[i].x;`), end = 'krip += env*f*(0.5 + 0.5*cos(ph)); }', b = s.indexOf(end);   // the wall's beats are kwave's crests: no ripple ring is ever dropped on it or in a copy, so no pixel asks its 16 empty slots
+        if (a < 0 || b < a) throw new Error('k: display has no ripple loop to leave out'); FS.display = s.slice(0, a) + s.slice(b + end.length); }
       put('display', 'uniform vec4 uKH;', 'uniform float uInkN[9], uInkSeed; uniform vec4 uCellE;   // how dry this copy and its eight neighbours are today (row by row, down the screen); where the patches fall; the cell: its half size in basin units, its column and row\n', 'before');
       // one wall, no borders (Kat 2026-11-22: "no black borders, they should all kind of be into each other and almost share dots in the matrix at the edges"; inside a copy "I can actually see the border").
       // The dots sit on one lattice laid on the wall (uGS), and every copy is drawn past its cell's edge. Out there its dots thin out among its neighbour's, which thin out the other way: each dot
@@ -665,8 +668,8 @@ void main(){
   o = vec4(s.x + dt*v + push, v + D*exp(-e*e)*uWK.y*2.*e/sg, 0., 1.);   // and it sends the crest outward (the rise that goes with a crest leaving: -c dh/dr)
 }`;
       put('display', 'uniform vec4 uKH;', `uniform vec2 uGW; uniform vec4 uCW, uGS; uniform highp sampler2D uWf; uniform vec2 uWN, uWC;   // the cell in basin units: half width, half height, how far past its edge a copy fades, how far in you are (this copy +, the others -); the wall's dot lattice: dots across the basin, its offset; the wall's sheet of water (FS.wave), its points, the copies across and down
-float kfield(vec2 p){ vec2 t = (uCellE.zw + 0.5 + vec2(p.x, -p.y)/(2.*uCellE.xy))/uWC*uWN - 0.5, f = fract(t); ivec2 n = ivec2(uWN), a = ((ivec2(floor(t)) % n) + n) % n, b = (a + 1) % n;   // the water's height at a point of this copy, read between the sheet's four nearest points, round the torus
-  return mix(mix(texelFetch(uWf, a, 0).x, texelFetch(uWf, ivec2(b.x, a.y), 0).x, f.x), mix(texelFetch(uWf, ivec2(a.x, b.y), 0).x, texelFetch(uWf, b, 0).x, f.x), f.y); }
+float kfield(vec2 p){ vec2 t = (uCellE.zw + 0.5 + vec2(p.x, -p.y)/(2.*uCellE.xy))/uWC*uWN - 0.5;   // the water's height at a point of this copy, read between the sheet's four nearest points, round the torus
+${WAVE_LINEAR ? '  return texture(uWf, (t + 0.5)/uWN).x; }   // the sheet is set to blend and to wrap (floatSheet): one read' : '  vec2 f = fract(t); ivec2 n = ivec2(uWN), a = ((ivec2(floor(t)) % n) + n) % n, b = (a + 1) % n;\n  return mix(mix(texelFetch(uWf, a, 0).x, texelFetch(uWf, ivec2(b.x, a.y), 0).x, f.x), mix(texelFetch(uWf, ivec2(a.x, b.y), 0).x, texelFetch(uWf, b, 0).x, f.x), f.y); }'}
 vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.x, uCW.y), pw = 2.6*B.x/uGS.x, w = clamp(kfield(p), 0., 1.6);   // pw: the rim is about a dot and a half wide, whatever the scale
   for (int j = 0; j < 9; j++) { float d = length(p - vec2(float(j % 3 - 1)*2.*uCW.x, -float(j/3 - 1)*2.*uCW.y)); if (d > 0.64) continue;   // round each drain a rim of light (Rs): a border drawn in light, not in black, so the copies stay one field
     float rim = exp(-(d - Rs)*(d - Rs)/(pw*pw)); ks += rim; kr += rim*(0.42 + 0.5*w); }   // the rim is lit by the water on it: brighter while the crest it threw is still there
@@ -1379,20 +1382,19 @@ function inkUp(u, t){                                 // a copy's cell and how d
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) INKN[(dy + 1)*3 + dx + 1] = grid.hearts[w(y + dy, rows)*c + w(x + dx, c)].ink || 0;
   gl.uniform1fv(u['uInkN[0]'], INKN); gl.uniform1f(u.uInkSeed, grid.inkSeed || 0); gl.uniform4f(u.uCellE, t.hw/t.S, t.hh/t.S, x, y);
 }
-const NORIP = [];
 const LATTICE_OFF_PX = 0.2371;                        // how far the lattice sits off the cells' edges, in device pixels: not 0, 0.25 or 0.5, which a cell edge at a whole, quarter or half pixel would meet again
 // the wall's sheet of water (FS.wave): one field for all 48 copies, round the torus, about 0.008 of a basin to a point. Each frame it is stepped by the wave equation, in steps short enough to stay stable,
 // and each heart pushes on it along its own rim for a quarter second round its beat (lub, and the smaller dub): the push is the heart's, everything after it is the water's.
 const wave = { a:null, b:null, w:0, h:0, D:new Float32Array(GRID_N), t:0, init:1 };
 const WAVE_C = 0.18, WAVE_DRAG = 1.5, WAVE_PUSH = 5.5;   // basin units a second (the old crests' speed); how fast a wave dies; how hard a heart pushes
 const WAVE_PITCH = 0.008, WAVE_COURANT = 0.27;        // basin units between the sheet's points; the most of a pitch a wave may cross in one step (this step breaks down past 0.707; 0.27 is the 0.012 s step the look was made at)
-function floatSheet(w, h){ const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
-  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+function floatSheet(w, h, torus){ const tex = gl.createTexture(), f = torus ? gl.LINEAR : gl.NEAREST, wr = torus ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.bindTexture(gl.TEXTURE_2D, tex);   // torus: the GPU reads between its points and round its edges (the wall's water, where the GPU can blend float numbers)
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f], [gl.TEXTURE_WRAP_S, wr], [gl.TEXTURE_WRAP_T, wr]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null);
   const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); return { tex, fbo, w, h }; }   // a sheet of float numbers to step a field on: the wall's water here, the hearts' lattice below
 function waveStep(){
   const g = grid.g; if (!g || !P.wave) return; const hw = g.cw/(2*g.S), hh = g.ch/(2*g.S), nx = Math.max(16, Math.min(128, Math.round(2*hw/WAVE_PITCH))), ny = Math.max(16, Math.min(128, Math.round(2*hh/WAVE_PITCH))), w = nx*g.c, h = ny*g.r;
-  if (w !== wave.w || h !== wave.h) { const mk = () => floatSheet(w, h);
+  if (w !== wave.w || h !== wave.h) { const mk = () => floatSheet(w, h, WAVE_LINEAR);
     for (const o of [wave.a, wave.b]) if (o) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); }
     wave.a = mk(); wave.b = mk(); wave.w = w; wave.h = h; wave.init = 1; wave.t = simTime; }
   const span = simTime - wave.t; wave.t = simTime; if (!(span > 0) && !wave.init) return; if (span > 0.25) wave.init = 1;   // the clock jumped (a check running the hearts ahead, a tab asleep): still water, and begin again
@@ -1436,7 +1438,7 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
       if (!lat) lat = [ax, ay, bx, by];              // each copy working it out from its own centre could round a pixel on a dot's edge two ways, and through the corner's lens a pixel was then drawn by two copies
       gl.uniform4f(u.uLat, lat[0], lat[1], lat[2], lat[3]); gl.uniform2f(u.uLatN, Math.round(bx - lat[2]), Math.round(by - lat[3])); }
     gl.uniform4f(u.uKH, kh0, kh1, mips ? Math.log2(dye.read.w/(t.S*d)) : -99, kh3);
-    gl.uniform4f(u.uKB, h.ph, kq.amp, simTime, K*kq.clear); gl.uniform3f(u.uKP, h.dub, 0, 0); ripUp(u, NORIP); inkUp(u, t);   // the wall's beats are kwave's crests: the one basin's ripple rings are not drawn here
+    gl.uniform4f(u.uKB, h.ph, kq.amp, simTime, K*kq.clear); gl.uniform3f(u.uKP, h.dub, 0, 0); inkUp(u, t);
     if (QD > 0 || BH > 0) { gl.uniform4f(u.uQD, gsx, Math.max(0, Math.log2(dye.read.w*2*BX/gsx)), h.steps, QD); gl.uniform1f(u.uKStep, simTime - h.stepAt); gl.uniform1f(u.uDepth, grid.zt && t.hi === grid.sel ? grid.depth : 0);
       gl.uniform4f(u.uBH, HOLE*BH*(1 - plugAmt), 0.082*BH*(1 - plugAmt), BH*(0.9 + (0.15 + 0.3*kh(Math.floor(h.nb/32) + 0.5))*Math.sin(6.28318*((h.nb % 32) + h.bt/h.bl)/32)), 0.11*QD);
       if (QD > 0) gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/gsx*t.S*d))), 0.9*drainAmt, Math.floor(h.nb/32) % 991); }   // on the wall the rows of letters re-read once a phrase: every second beat was a jump
@@ -1635,7 +1637,7 @@ function render(){
   if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
   if (grid) waveStep();                                // ?r=grid: the wall's sheet of water steps first
   if (lat) latStep();                                  // ?r=field: the lattice steps first, then the water is drawn over it
-  blow(); const d = view.dpr, u = use(P.display); bind(u.uDye, dye.read.tex); gl.uniform4fv(u['uBub[0]'], BUB); gl.uniform1fv(u['uBs[0]'], BS);
+  blow(); const d = view.dpr, u = use(P.display); bind(u.uDye, dye.read.tex); gl.uniform4fv(u['uBub[0]'], BUB); gl.uniform1fv(u['uBs[0]'], BS); gl.uniform1i(u.uBubN, Math.min(NB, bubs.length));
   gl.uniform2f(u.uCenter, view.cx*d, (view.h-view.cy)*d); gl.uniform2f(u.uRes, pw, ph); gl.uniform1f(u.uS, view.S*d);
   gl.uniform2f(u.uCursor, hand.x*d, (view.h-hand.y)*d); gl.uniform1f(u.uCursorOn, hand.on ? 1 : 0);
   gl.uniform2f(u.uTapQ, TAP[0]-0.5, TAP[1]-0.5); gl.uniform1f(u.uTime, K > 0 ? kq.t : simTime);
@@ -1645,7 +1647,7 @@ function render(){
   if (mips) { gl.generateMipmap(gl.TEXTURE_2D); gl.bindSampler(0, kMip); }
   if (K > 0) { gl.uniform4f(u.uKH, kOn('2') ? (0.03 + 0.11*kq.e)*(1 - plugAmt) : 0, kq.e*(0.55 + 0.25*Math.sin(simTime*0.11)), mips ? Math.log2(dye.read.w/(view.S*d)) : -99, 2.2*kq.e*kq.soft);
     gl.uniform4f(u.uKB, kq.ph, kq.amp, simTime, K*kq.clear); gl.uniform3f(u.uKP, kq.dub, 0, 0);
-    if (RCON) { ripUp(u, kq.rip); orbUp(u, kq.orb); if (sync) syncUp(u); } else {   // ?r=<concept>: the ripples packed; the beats' values; the hearts
+    if (RCON) { if (!grid) ripUp(u, kq.rip); orbUp(u, kq.orb); if (sync) syncUp(u); } else {   // ?r=<concept>: the ripples packed; the beats' values; the hearts
     for (let i = 0; i < NR; i++) { const e = kq.rip[i]; RA[i] = e ? simTime - e[0] : -1; RM[i] = e ? e[1] : 0; RO[2*i] = e ? e[2] : 0; RO[2*i + 1] = e ? e[3] : 0; }
     gl.uniform1fv(u['uRA[0]'], RA); gl.uniform1fv(u['uRM[0]'], RM); gl.uniform2fv(u['uRO[0]'], RO); }
     gl.uniform1f(u.uRP, kq.rp); gl.uniform1f(u.uKI, kOn('7') ? kq.e : 0);
