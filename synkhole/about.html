@@ -987,6 +987,14 @@ function thirstRanks(n, c, rows, r0s){               // each copy's thirst rank 
   const lean = rank(land.map((f, i) => { const x = i % c, y = Math.floor(i/c); let m = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) m += at(x + dx, y + dy); return 0.55*f + 0.45*m/8; }));   // each copy leans on its neighbours
   return rank(r0s.map((r0, i) => 0.87*lean[i] + 0.08*kss(3.45, 4.0, r0) + 0.05*kh(i*7.7 + sd)));   // a little more thirst where the heart is chaotic, a little chance; ranked, so the day drains evenly
 }
+// the drift (Kat 2026-11-29: "i dont understand why some holes are mostly black, look like rotting away. more balanced harmonious less-dark sparse holes and more light holes. constant shifting where lighter and
+// darker holes are. always fluid, harmonious"; her pick: a drifting field, no daily clock). The piece's thirst is now a slow swell over the wall: five long waves, each a whole number of turns round the torus so the
+// field has no seam, each crossing at its own pace (2.8 to 8.8 minutes a turn, no two in a simple ratio, so the pattern does not come round again). Where they pile up a copy thins, to DRIFT_MOST of its dots out at
+// the very most: never black. dryOf, tilt and thirstRanks above are the daily clock the piece ran until then; the about page's days figure and words still tell it, and they go when her words change
+const DRIFT_MOST = 0.5, DRIFT_FROM = 0.52, DRIFT_FULL = 0.82;   // the most of a copy's dots the drift puts out; how high the swell must stand (0 to 1, 0.5 its middle) for a copy to begin to thin, and to thin that far
+const DRIFT_WAVES = [[1, 0, 170, 1, 0.3], [0, 1, 230, 0.9, 2.1], [1, 1, 310, 0.7, 4.4], [-1, 2, 410, 0.6, 1.2], [2, -1, 530, 0.5, 5.6]];   // each wave: its turns round the wall across and down, seconds a turn, its height, where it starts
+const driftDry = (x, y, c, rows, t) => { let f = 0, a = 0; for (const [kx, ky, T, h, ph] of DRIFT_WAVES) { f += h*Math.cos(6.28318*(kx*(x + 0.5)/c + ky*(y + 0.5)/rows - t/T) + ph); a += h; }   // how dry the copy in column x, row y of a wall c by rows is, t seconds on
+  return DRIFT_MOST*kss(DRIFT_FROM, DRIFT_FULL, 0.5 + 0.5*f/a); };
 // </thirst>
 const DAY_TH = thirstRanks(Math.floor(dawnDay(Date.now())), 8, 6, [...Array(48)].map((_, i) => GRID_RS[i % 8]));   // each copy's thirst rank today on an 8 x 6 wall, as a wide screen lays it (index.html gridAssign: r along the long side)
 const WALL = [];
