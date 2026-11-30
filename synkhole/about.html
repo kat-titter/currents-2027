@@ -63,7 +63,7 @@
   html.still::before { display:none; }
   @media (prefers-reduced-motion:reduce) { html::before { display:none; } }
   @media print { html::before { display:none; } }
-  body { margin:0; background:var(--ink); color:var(--text); font:400 20px/1.62 var(--serif); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  body { margin:0; background:var(--ink); color:var(--text); font:400 17.5px/1.62 var(--serif); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
   main p, main li, main h2, main dt, main dd, main .note, .bar, #lost { text-shadow:0 0 1px var(--ink), 0 0 3px var(--ink), 0 0 6px var(--ink), 0 0 12px var(--ink), 0 0 22px rgba(3,3,4,.9); }   /* a black glow: the dots stay behind the words */
   a { color:var(--bone); text-decoration:underline; text-decoration-color:rgba(159,176,194,.75); text-decoration-thickness:1px; text-underline-offset:4px; }
   a:hover, a:focus-visible { color:#fff; text-decoration-color:var(--ro); }
@@ -91,7 +91,7 @@
   @media (max-width:600px) { #ekgl { left:132px; bottom:19px; } #pulse { left:170px; width:calc(100% - 194px); bottom:12px; height:32px; } }
 
   main { position:relative; z-index:1; }
-  section { position:relative; padding:0 48px; margin:34vh 0 0; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 33rem) minmax(0, 1.5fr); column-gap:56px; }
+  section { position:relative; padding:0 48px; margin:24vh 0 0; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 33rem) minmax(0, 1.5fr); column-gap:56px; }
   section > * { grid-column:2; }
   .kick { grid-column:1; justify-self:end; display:flex; align-items:baseline; gap:14px; align-self:baseline; margin:0; text-align:right; }
   .kick + * { align-self:baseline; }   /* a label sits on its section's first line and moves with it (Kat 2026-11-22: "text alignment about seems off?" a sticky label hung at 42% of the screen, in line with no text) */
@@ -100,11 +100,11 @@
     -webkit-mask:radial-gradient(circle, transparent 5px, #000 5.5px, #000 6.2px, transparent 6.7px); mask:radial-gradient(circle, transparent 5px, #000 5.5px, #000 6.2px, transparent 6.7px); }
   p { margin:0 0 1.05em; }
   .quiet { color:var(--dim); }
-  .say { font-size:25px; line-height:1.42; font-weight:300; color:var(--bone); }
+  .say { font-size:21px; line-height:1.42; font-weight:300; color:var(--bone); }
 
   /* the opening */
   .hero { --hb:13vh; min-height:100vh; margin:0; display:flex; flex-direction:column; justify-content:flex-end; padding:0 48px var(--hb); }
-  .hero h1 { margin:0; font:300 clamp(26px, 6.3vw, 116px)/.95 var(--serif); letter-spacing:-.04em; color:var(--bone); white-space:nowrap; }
+  .hero h1 { margin:0; font:300 clamp(32px, 7.4vw, 124px)/.95 var(--serif); letter-spacing:-.04em; color:var(--bone); white-space:nowrap; }
   /* the title reads many ways, and shows it: its brackets sit back and breathe on the page's heart; the letters they hide wear the pearl; and now and then the title closes round one of its words
      (sin, k, sink, i|y, synk, who, whole, hole, sinkhole) lights and glows while the rest dims, each bleeding into the next: a dance of meanings (Kat 2026-11-23: "sin ... should pop out at some point ... whole, H-O-L-E ... this kind of like dance of meaning"). No letter moves or changes size, so every moment of it holds as a still: the page prints to a PDF
      (Kat 2026-11-23: letters closing up was "moving a bit too much ... the live to static PDF should be possible ... change the alpha on some brackets and make certain elements pop out") */
@@ -117,7 +117,7 @@
   @media (prefers-reduced-motion:reduce) { .hero h1 .ch { transition:none; } }
   .hero h1 .k { font-family:"Cormorant Garamond", "Iowan Old Style", Georgia, serif; font-size:1.32em; line-height:0; font-style:italic; background:linear-gradient(100deg, #f1f5f9, #b4c0cd 50%, #dbe2ea); -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:.04em; }
   .hero .sub { margin:calc(clamp(42px, 10.4vw, 190px)*.24) 0 0 .08em; font:300 italic clamp(24px, 2.6vw, 36px)/1 var(--serif); color:var(--text); }
-  .hero .lede { margin:calc(clamp(42px, 10.4vw, 190px)*.3) 0 0 .1em; max-width:24em; color:var(--dim); font-size:21px; }
+  .hero .lede { margin:calc(clamp(42px, 10.4vw, 190px)*.3) 0 0 .1em; max-width:24em; color:var(--dim); font-size:19px; }
   /* the first screen: the title, one sentence, one line that says what you found, the eye and its heartbeat. The page's furniture (who and where, the counter, the clock, the trace's label) waits until you scroll */
   .hero .sync { margin:1.4em 0 0 .15em; } @media screen { .hero .sync { display:none; } }   /* the epigraph: printed in the description, off the bare first screen */
   @media screen { .bar, #lost, #ekgl { transition:opacity 1.4s ease; } .at-top .bar, .at-top #lost, .at-top #ekgl { opacity:0; } .at-top .bar a, .at-top .bar span { pointer-events:none; } .at-top .bar:focus-within { opacity:1; } }   /* a keyboard that lands on the bar's link sees the whole bar */
@@ -189,12 +189,12 @@
   .steps h3 { display:inline; margin:0; font:400 21px/1.4 var(--serif); color:var(--bone); }
   .steps .ai { margin-left:.7em; font:300 11.5px/1 var(--mono); letter-spacing:.06em; color:var(--dim); }
   .steps .ai.on { color:#f1f5f9; }
-  .steps p { grid-column:2; margin:.25em 0 0; font-size:18.5px; color:var(--dim); }
+  .steps p { grid-column:2; margin:.25em 0 0; font-size:16px; color:var(--dim); }
   .steps p code { font-size:12.5px; }
   .lin li { display:grid; grid-template-columns:1.6em minmax(0, 1fr); column-gap:8px; padding:12px 0; border-top:1px solid rgba(223,229,236,.10); }
   .lin li:last-child { border-bottom:1px solid rgba(223,229,236,.10); }
   .lin .who { color:var(--bone); }
-  .lin .takes { grid-column:2; color:var(--dim); font-style:italic; font-size:18.5px; }
+  .lin .takes { grid-column:2; color:var(--dim); font-style:italic; font-size:16px; }
   .mk { width:9px; height:9px; margin-top:.55em; border-radius:50%; }
   .mk.on { background:var(--film); }
   .mk.off { background:var(--film); -webkit-mask:radial-gradient(circle, transparent 3.2px, #000 3.7px); mask:radial-gradient(circle, transparent 3.2px, #000 3.7px); }
@@ -202,7 +202,7 @@
   .key span { display:inline-flex; align-items:center; gap:8px; }
   .key .mk { margin:0; }
   .supply div { display:grid; grid-template-columns:minmax(0, 11em) minmax(0, 1fr); column-gap:18px; padding:10px 0; border-top:1px solid rgba(223,229,236,.10); }
-  .supply dt { color:var(--bone); } .supply dd { margin:0; color:var(--dim); font-size:18.5px; }
+  .supply dt { color:var(--bone); } .supply dd { margin:0; color:var(--dim); font-size:16px; }
 
   /* the live piece */
   .live { position:relative; aspect-ratio:4/3; margin:.6em auto 0; width:min(100%, 1180px);   /* no edge: the piece fades into the field of dots */
@@ -229,7 +229,7 @@
   .gloss dl { margin:0; }
   .gloss div { display:grid; grid-template-columns:minmax(0, 8.5em) minmax(0, 1fr); column-gap:18px; padding:9px 0; border-top:1px solid rgba(223,229,236,.08); }
   .gloss dt { font:300 italic 22px/1.25 var(--serif); color:var(--bone); } .gloss dt .br { font-style:normal; color:var(--dim); }
-  .gloss dd { margin:0; font-size:17px; color:var(--dim); }
+  .gloss dd { margin:0; font-size:15.5px; color:var(--dim); }
   .foot { margin:30vh 0 0; padding-bottom:18vh; }
   .foot ul { list-style:none; margin:0 0 2.6em; padding:0; }
   .foot li { padding:4px 0; }
@@ -250,7 +250,7 @@
     .hero { --hb:15vh; padding:0 28px var(--hb); }
   }
   @media (max-width:600px) {
-    body { font-size:18.5px; }
+    body { font-size:16.5px; }
     section { padding:0 20px; margin-top:18vh; }
     .bar { left:24px; right:24px; top:20px; } #lost { left:24px; bottom:19px; }
     .frame i { width:16px; height:16px; }
@@ -261,7 +261,7 @@
     .say { font-size:17px; letter-spacing:-.04em; }   /* mono: 9.5 px a letter, so the longest of these lines (66 letters) holds to two lines at 375 px */
     .row { grid-template-columns:minmax(0, 1fr); gap:28px; } .row.two { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
     .steps li { grid-template-columns:2.6em minmax(0, 1fr); }
-    .steps h3 { font-size:19.5px; } .steps p, .lin .takes, .supply dd { font-size:17.5px; }
+    .steps h3 { font-size:18px; } .steps p, .lin .takes, .supply dd { font-size:16px; }
     .supply div { grid-template-columns:minmax(0, 1fr); }
   }
   /* drawn marks (2026-11-19, Kat: "screen should never be just blocks of text. diverse style/formatting, icon, previews, interactive and/or animated elements"):
@@ -269,12 +269,19 @@
   canvas.g { display:block; flex:none; width:52px; height:52px; }
   figure.side { grid-column:3; grid-row:span 3; align-self:start; max-width:19rem; margin:.35em 0 0; }
   figure.side canvas { display:block; width:100%; height:auto; aspect-ratio:1 / .96; }
+  figure.side canvas[data-g="basin"] { aspect-ratio:804 / 933; }
+  figure.side:has(canvas[data-g="basin"]) { max-width:24rem; }
   figure.side figcaption { margin-top:8px; }
-  figure.side canvas[data-g="basin"] + figcaption { text-align:center; }
   figure.gfig { margin:1.6em 0 2em; } figure.gfig canvas { display:block; width:100%; height:84px; }
   figure.gfig.axes canvas { height:150px; }
   figure.gfig.size canvas { height:124px; }
   figure.gfig.wall canvas { height:auto; aspect-ratio:16 / 9; border-radius:8px; }
+  /* the palpitation: nine bodies, the middle one skipping; beside them its three paces, the one it is in lit */
+  figure.gfig.pal { display:grid; grid-template-columns:minmax(0, 1fr) auto; column-gap:21px; align-items:center; }
+  figure.gfig.pal canvas { height:auto; aspect-ratio:1; border-radius:8px; }
+  .pal .ph { display:grid; gap:8px; } .pal .ph span { opacity:.4; transition:opacity 1.5s ease, color 1.5s ease; white-space:nowrap; } .pal .ph span.on { opacity:1; color:var(--bone); }
+  .pal figcaption { grid-column:1 / -1; margin-top:8px; }
+  @media (prefers-reduced-motion:reduce) { .pal .ph span { transition:none; } }
   .rs { display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); text-align:center; margin-top:8px; } .rs b { font-weight:400; color:var(--bone); text-align:left; grid-column:1 / -1; }
   .moves { width:100%; border-collapse:collapse; margin:1.8em 0 2.4em; }
   .moves th { font:400 11px/1.6 var(--mono); letter-spacing:.08em; color:var(--dim); text-align:left; padding:0 14px 8px 0; }
@@ -282,8 +289,6 @@
   .moves td:first-child { color:var(--bone); white-space:nowrap; }
   .grp { margin:1.6em 0 .2em; color:var(--bone); } .nw { white-space:nowrap; }
   @media (max-width:600px) { .rs { font-size:10.5px; letter-spacing:0; } .moves thead { display:none; } .moves tr { display:block; padding:10px 0; border-top:1px solid rgba(223,229,236,.10); } .moves td { display:block; border:0; padding:1px 0; } .moves td[data-h]::before { content:attr(data-h) "  "; color:#7d8590; } }
-  .hand canvas { display:block; width:100%; height:190px; cursor:crosshair; touch-action:pan-y; border-radius:21px; }
-  .hand canvas:focus-visible { outline:1px solid rgba(159,176,194,.6); outline-offset:6px; }
   .nums { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:21px; margin:1.8em 0 2.2em; }
   .nums.two { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .nums.two b { font-size:26px; }   /* mono: "4.2 to 6.6 billion m³" is 21 letters, and at 34 px it ran out of its column and was cut in print */
@@ -321,7 +326,6 @@
   }
   @media (max-width:600px) {
     .nums, .nums.two { grid-template-columns:minmax(0, 1fr); gap:16px; } .nums b { font-size:30px; white-space:normal; }
-    .hand canvas { height:160px; }
   }
   @media (max-width:860px) {
     .time { flex-direction:column; margin-left:4px; } .time::before { inset:-18px -14px; }
@@ -398,8 +402,8 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 
 <main>
 <section class="hero" id="top">
-  <h1>[s[i|y]n[<span class="k">k</span>][w]hole</h1>
-  <p class="lede">one alien heartbeat,<br>copied 48 times,<br>each round a black hole.</p>
+  <h1>[s[i|y]n[<span class="k">k</span>]<br>[w]hole</h1>
+  <p class="lede">one alien heartbeat × 48,<br>each round a black hole.</p>
   <p class="mono sync">sync == sink</p>
   <p class="cue mono" aria-hidden="true"></p>
 </section>
@@ -413,14 +417,12 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <section id="wall" data-n="01">
   <h2 class="kick"><span class="mono">01</span><span class="ring"></span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">w</i><span class="br">]</span>hole</span><span class="alt mono"><span class="one">wall text</span><span class="two">hole / whole</span></span></h2>
   <p class="label mono" data-r><b>katherine titterton</b><br>[s[i|y]n[k][w]hole, 2027<br>basin, touch screen, one small computer<br>30 x 25 x 34 in (76 x 64 x 86 cm)</p>
-  <figure class="side" data-r><canvas class="g" data-g="basin" role="img" aria-label="the piece from three quarters, to scale: a block 30 by 25 inches, its rim at 34 inches over a 30 inch plinth, the screen set in its top with the water and the hole; a bar marks 12 inches"></canvas><figcaption class="mono">rim at 34 in<br>plinth to 30</figcaption></figure>
+  <figure class="side" data-r><canvas class="g" data-g="basin" role="img" aria-label="the sink from above: a stainless steel utility sink on four legs, and filling the floor of its basin the wall of 48 bodies, eight across and six down, each beating at its own pace"></canvas><figcaption class="mono">the sink is from <a href="https://kat-titter.github.io/vanitas-veritas/">vanitas veritas</a></figcaption></figure>
   <p class="say" data-r>the most beautiful things usually have something nasty about them.</p>
-  <p data-r>by day i image cells, and teach machines to find where one ends. this body came the other way: a machine drew it, and i can't find where it ends. i posted the loop in august 2025 as this alien hear[beat]. a year on, it is the whole wall. weird is good!</p>
-  <p data-r>here, it is the hole in the middle of every body: the [s[i|y]n[k][w]hole, where time goes missing.</p>
-  <p data-r>one body, printed 48 times. each keeps its own heart: copy by copy, a single number steps it from steady, through doubling, into chaos.</p>
-  <p data-r>endless feeds have no bottom. this hole does. ai drinks real water and real hours; this water runs thin, never out, and you climb back up.</p>
-  <p data-r>a slow thirst crosses the wall like a cloud's shadow, 3 to 9 minutes a crossing, and the light comes back behind it. watched or not.</p>
-  <p class="quiet" data-r>the aliens here are ais, and there are three. midjourney drew the heartbeat and set it beating, at my asking. claude, anthropic's ai, wrote the code and drafted these words with me; i set the thesis and kept or cut the rest. stable diffusion 1.5 with lcm-lora dreamed the water inside each copy on my laptop, leaning toward eight pictures i chose by hand. none of them appears in the piece. what pours now was stored on 17 nov 2026.</p>
+  <p data-r>[s[i|y]n[k][w]hole is a touch screen in a steel basin: one alien heartbeat, a loop i made in midjourney, printed 48 times. each body keeps its own heart, stepped copy by copy from steady, through doubling, into chaos. now and then, one skips.</p>
+  <p data-r>by day i image cells, and teach machines to find where one ends. a machine drew this body, and i can't find where it ends. weird is good!</p>
+  <p data-r>tap a body and you fall into its hole, where time goes missing. endless feeds have no bottom. this hole does: its water runs thin, never out, and you climb back up.</p>
+  <p class="quiet" data-r>three ais made it with me. midjourney drew the heartbeat and set it beating. claude, anthropic's ai, wrote the code and drafted these words; i set the thesis and kept or cut the rest. stable diffusion 1.5 dreamed the water inside each copy on my laptop, stored 17 nov 2026.</p>
 </section>
 
 <section id="work" data-n="02">
@@ -456,12 +458,10 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
   <p data-r>inside, light arrives as dots, as it does on a retina: each as large as its patch of water is bright, and as the last heartbeat that rolled past it.</p>
   <p data-r>at the centre of the water sits the same black hole. here it bends the grid round itself and drags it in a slow twist. near its edge a dot's clock runs slow, and its light goes dim, then turns into a letter.<sup class="fn">3</sup></p>
   <aside class="note" data-r><b>3</b>near a black hole, a clock watched from far away runs slow, then stops at the edge; light climbing out reddens and fades. here the dots keep that clock and show it as dimness.<sup class="fn">3a</sup><aside class="note"><b>3a</b>dim, not red. this water has no colours left: one steel white on black, as on the wall.</aside></aside>
-  <figure class="dots wide" data-src="doc/water.webp" data-r><canvas role="img" aria-label="the basin full: a vanitas still life drawn as dots of light"></canvas><figcaption class="mono">water = reservoir.pour()  # stored dreams: the spring is asleep</figcaption></figure>
   <p class="say" data-r>fall into any drain and the wall turns inside out round you:</p>
   <p data-r>every copy, each with a drain of its own, packed into smaller and smaller rings, the pearls of indra's net, each holding all the others.<sup class="fn">4</sup></p>
   <aside class="note" data-r><b>4</b>indra's net: in the heaven of the god indra hangs a net with a pearl at every knot, and each pearl reflects every other, and the reflections reflect again, without end. mumford, series and wright drew it as circles that each hold all the rest, and named their book for it. the fall draws it too: turned inside out about a point, a wall of copies becomes rings inside rings, closing on that point. <span class="mono">mumford, series and wright, indra's pearls: the vision of felix klein, <a href="https://assets.cambridge.org/97805213/52536/frontmatter/9780521352536_frontmatter.pdf">cambridge</a></span></aside>
-  <p data-r>tap a body and you fall into its hole, there on the wall, and come out inside it, in its water. tap the drain again and you fall through. nothing flies: the drain gains a mass, and space bends round it. the hole stretches into a dark ring that opens across the screen. outside the ring the basin bends away; inside it the whole wall shows again, inside out, its far copies packed toward the middle. the ring passes the edges of the screen and you are inside it. the mass grows until every copy is smaller than a pixel and one point of light is left. then the mass passes through infinity and comes back as its opposite, a white hole: the basin opens out of that point, folded along a ring that closes on the drain, and you are back where you began, with one more thin ring of pearl round the drain. fall again, and again; every line is a loop. the way out is a climb: pull from the drain to the rim, against its pull. let go short and you slide back in. esc works too, and left alone for half a minute, you fall back out through the drain to the wall. press and hold inside, and you reach into the water: it follows your hand, then slips through your fingers, and the dots lean toward it as toward a small hole. on the wall every body leans the same way, toward your hand's place in it.</p>
-  <figure class="hand wide" data-r><canvas tabindex="0" role="img" aria-label="a small basin of dots to reach into: move a pointer or a finger over it, or the arrow keys; the water follows about a second behind, then lets go"></canvas><figcaption class="mono">grip = exp(−held/1.7 s)</figcaption></figure>
+  <p data-r>tap a body and you fall into its hole, and come out in its water. tap the drain and you fall through: nothing flies. the drain gains a mass and space bends, until the whole wall shows again inside out; then it opens where you began, one more ring of pearl round the drain. every line is a loop. the way out is a climb: pull from the drain to the rim. left alone half a minute, you fall back out. press and hold, and the water follows your hand, then slips through your fingers.</p>
 </section>
 
 <section id="tune" data-n="03">
@@ -470,16 +470,19 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
   <p data-r>choosing it was the painting.</p>
   <p data-r>trillions of cells, each alive on its own, keep one body's time.<sup class="fn">5</sup> so does each copy: its heart sets the pace of its body.</p>
   <aside class="note" data-r><b>5</b>after siddhartha mukherjee's the song of the cell: a body as a citizenship of cells, each one alive, all of them cooperating.</aside>
-  <p data-r>warhol pulled 50 marilyns from one photograph in 1962, and the ink never landed the same way twice.<sup class="fn">6</sup> his trick was insistence, the way techno insists: repeat a thing until it turns beautiful. the piece insists on one body, 48 times, each on a heart of its own. along the long side, r climbs from a steady beat into chaos, a lineage; along the short side, the pace quickens 6%, so twin rhythms drift out of step, as in phase music. each copy's r also wanders a hair, so copies at an edge of order flicker across it. the uncanny lives between neighbours: one small step, and the system behaves like someone else.</p>
+  <p data-r>warhol pulled 50 marilyns from one photograph in 1962, and the ink never landed the same way twice.<sup class="fn">6</sup> his trick was insistence, the way techno insists: repeat a thing until it turns beautiful. the piece insists on one body, 48 times, each on a heart of its own. the uncanny lives between neighbours: one small step, and the system behaves like someone else.</p>
   <p data-r>the piece names nothing on the screen. its two axes, here:</p>
   <figure class="gfig axes wide" data-r><canvas class="g" data-g="axes" role="img" aria-label="the 48 copies as eight columns by six rows. Across the long side r steps 2.9, 3.2, 3.45, 3.56, 3.71, 3.83, 3.92, 4.0, and each copy's heart loops every 1, 2, 4 and 8 beats, then never, then every 3 in the window at 3.83, then never. Down the short side the pace runs from 3% slower to 3% faster, 0.873 to 0.927 beats a second at rest."></canvas><figcaption class="mono">r = gridR(x);  pace = 0.97 + 0.06*y</figcaption></figure>
   <aside class="note" data-r><b>6</b>marilyn diptych: one publicity photograph, screen-printed 50 times, colour on the left panel, black and white on the right.</aside>
-  <p data-r>of all these numbers, one decides whether the heart sounds alive. each gap between beats comes from the one before, by the logistic map. below r = 3 the beat settles to one steady gap; past it the loop doubles, two beats long, then four, then eight. past 3.57 the loop never closes. at 3.71 two hearts started a thousandth apart fall out of step within about 12 beats, and each still sounds like a heart, almost. one beat in 16, when x tops 0.92, comes early and misshapen, without its second sound, and the next waits to make up the time. the piece lays this line along its long side, from 2.9 to 4.0, through 3.71 and the window of three at 3.83.</p>
+  <p data-r>of all these numbers, one decides whether the heart sounds alive. each gap between beats comes from the one before, by the logistic map. below r = 3 the beat settles; past it the loop doubles, two beats long, then four, then eight. past 3.57 it never closes. at 3.71 two hearts started a thousandth apart fall out of step within about 12 beats, and each still sounds like a heart, almost.</p>
   <figure class="edge wide" data-r>
     <div class="bif"><span><canvas role="img" aria-label="the logistic map from r = 3 to 4, drawn as dots: one line splits into two, four, eight, then dissolves into chaos past 3.57, with a window of three near 3.83. The heart's own values light up where each print in the groove row beats."></canvas><i class="lo">repeats</i><i class="hi">chaos</i></span></div>
     <div class="axis mono"><span class="nm">r</span><span class="track"><i class="tick" style="left:0%">3</i><i class="tick" style="left:20%">3.2</i><i class="tick" style="left:50%">3.5</i><i class="tick here" style="left:71%">3.71</i><i class="tick" style="left:83%">3.83</i><i class="tick end" style="left:100%">4</i><input class="drag" type="range" min="3" max="4" step="0.01" value="3.71" aria-label="r, from 3 to 4: retunes this page's heart"><b class="mark" style="left:71%"></b></span><span class="val">3.71</span></div>
     <figcaption class="mono">x = r*x*(1 - x);</figcaption>
   </figure>
+  <p class="say" data-r>past the edge, a heart can skip: a palpitation.</p>
+  <p data-r>1/16 beats at r = 3.71, when x tops 0.92, comes early, without its second sound. the body feels it. it slips slowly back through its loop for 3 s, then hurries 3 s to make up the time: a little lighter the while, the eight round it a quarter darker. one body at a time, 4 s of rest between. a steady heart never skips; only those past r = 3.68 beat early, the wall's last four steps, 3.71 to 4.0.</p>
+  <figure class="gfig pal" data-r><canvas class="g" data-g="pal" role="img" aria-label="nine bodies of the clip, three by three. the middle one has a palpitation: it runs slowly backwards through its loop for 3 seconds, then forwards at nearly twice its pace for 3 seconds, a little lighter the while, the eight round it a quarter darker; then all nine rest"></canvas><div class="ph mono" aria-hidden="true"></div><figcaption class="mono">early = x &gt; 0.92<br>x: this page's heart, the trace below</figcaption></figure>
   <p class="say" data-r>the edge of chaos has an address: λ = 0.</p>
   <p data-r>λ, the lyapunov exponent, says how fast two hearts started a hair apart drift. below 0 they fall back into step; above 0 they part for good. it crosses 0 at r = 3.57.<sup class="fn">7</sup> the wall lays its eight hearts across that line:</p>
   <table class="moves wide" data-r>
@@ -517,7 +520,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
   <aside class="note" data-r><b>8</b>each copy a cone, the hole its dust cap, the membrane swelling as it beats. the piece makes no sound. the wall plays to the eyes.<sup class="fn">8a</sup><aside class="note"><b>8a</b>48 pupils, a fly's eye; or one camera, every dot a pixel. the piece has no camera. the wall looks back and sees nothing.</aside></aside>
   <p class="say" data-r>come close, and each speaker is an eye:</p>
   <p data-r>the hole its pupil, the membrane its iris, opening and closing once a loop.</p>
-  <p data-r>what would it play? its own rule. x = r x (1 − x) has no chance in it, yet at r = 4 it never repeats, and its beats scatter like static. the wall runs that one map 48 times. along the long side a steady pulse comes apart; along the short side each copy runs a hair faster than its neighbour, so twins slide out of step and, where the beat repeats, back in. steve reich made piano phase that way in 1967: two players, one pattern, one slowly pulling a beat ahead until they meet again in unison. <q>everything is worked out, there is no improvisation.</q><sup class="fn">9</sup></p>
+  <p data-r>what would it play? its own rule. x = r x (1 − x) has no chance in it, yet at r = 4 it never repeats, and its beats scatter like static. down the short side each copy runs a hair faster than its neighbour, so twins slide out of step and, where the beat repeats, back in. steve reich made piano phase that way in 1967: two players, one pattern, one pulling slowly ahead. <q>everything is worked out, there is no improvisation.</q><sup class="fn">9</sup></p>
   <aside class="note" data-r><b>9</b>steve reich, in his 1967 note on piano phase. <span class="mono"><a href="https://www.boosey.com/cr/music/Steve-Reich-Piano-Phase/102359">boosey &amp; hawkes</a></span></aside>
   <p class="quiet" data-r>maybe ai only adds noise. stand back from the wall, and the noise keeps time.</p>
 </section>
@@ -591,7 +594,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
   <ol class="steps" data-r>
     <li><span class="n">08</span><div><h3>taste</h3><span class="ai on">ai, by hand</span></div><p>eight pictures chosen by hand, never shown. each dream leans 35 to 70% toward one, like a plant toward a window. <code>vanitas [subject, subject, subject], mood, light</code></p></li>
     <li><span class="n">09</span><div><h3>dream</h3><span class="ai on">ai</span></div><p>stable diffusion 1.5 with lcm-lora, on my laptop: 3 or 4 of 10 steps follow the prompt, so subjects only half surface.<sup class="fn">14</sup> real-esrgan enlarges each frame four times.</p></li>
-    <li><span class="n">10</span><div><h3>store</h3><span class="ai">not ai</span></div><p>60 frames of one walk between dreams, kept 17 nov 2026, poured 5 s apart in a fresh order each visit. <code>water = reservoir.pour()</code></p></li>
+    <li><span class="n">10</span><div><h3>store</h3><span class="ai">not ai</span></div><p>60 frames of one walk between dreams, kept 17 nov 2026, poured 5 s apart in a fresh order each visit.</p></li>
     <li><span class="n">11</span><div><h3>water</h3><span class="ai">not ai</span></div><p>a fluid simulation in your browser, drawn as dots and bent round the drain. a dry copy loses half its dots at most, and the gaps spell the bracket words.</p></li>
   </ol>
   <p class="mono grp" data-r>// both</p>
@@ -623,7 +626,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
   <p class="say" data-r>the water inside learned to move from other artists' water;</p>
   <p data-r>its numbers, from a painter and a book.</p>
   <!-- vanitas veritas, the earlier sink this piece grew from, kept at its own address. -->
-  <p data-r>and from my own. this piece grows out of <a href="https://kat-titter.github.io/veritas/">vanitas veritas</a> (2026), a steel sink with gold water: eight of my midjourney still lifes melting into each other through the same model, poured into a basin you could hold still. asked what it would be in santa fe, the gold drained out, the one basin became 48 copies of a body i posted in august 2025, and the water became something a desert counts.</p>
+  <p data-r>and from my own. this piece grows out of <a href="https://kat-titter.github.io/vanitas-veritas/">vanitas veritas</a> (2026), a steel sink with gold water: eight of my midjourney still lifes melting into each other through the same model, poured into a basin you could hold still. asked what it would be in santa fe, the gold drained out, the one basin became 48 copies of a body i posted in august 2025, and the water became something a desert counts.</p>
   <ol class="lin" data-r>
     <li><span class="mk on" role="img" aria-label="built"></span><span class="who">karl sims, <a href="https://www.karlsims.com/flow.html">flow</a>, 2018</span><span class="takes">runs behind its current</span></li>
     <li><span class="mk on" role="img" aria-label="built"></span><span class="who">random international, <a href="https://collections.lacma.org/object/199076">rain room</a>, 2012</span><span class="takes">answers the hand late</span></li>
@@ -687,7 +690,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
   </ul>
   <p class="mono" data-r>body of work</p>
   <ul data-r>
-    <li><a href="https://kat-titter.github.io/veritas/">vanitas veritas</a> (2026), the gold sink this one grew from, on the same spring</li>
+    <li><a href="https://kat-titter.github.io/vanitas-veritas/">vanitas veritas</a> (2026), the gold sink this one grew from, on the same spring</li>
     <li>bare metal (2025): <a href="https://www.macrofluidic.me/gallery">the gallery</a>, <a href="https://www.macrofluidic.me/blog">the process essay</a></li>
     <li>treble (2026): <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z"/></svg><a href="https://soundcloud.com/ex_gf/pilot">p[i]lot</a>, <a href="https://soundcloud.com/ex_gf/p-ai-lot">p[ai]lot</a></li>
   </ul>
@@ -827,7 +830,7 @@ addEventListener('scroll', where, { passive:true }); where();
   const order = ['sin', 'k', 'sink', 'i|y', 'synk', 'who', 'whole', 'hole', 'sinkhole', null], pairs = [[2, 6, [3, 5]], [8, 10, [9]], [11, 13, [12]]];   // null: the whole title, once a round; each pair of brackets and the letters it holds
   TITLE.setAttribute('aria-label', txt); TITLE.textContent = '';
   const ch = [...txt].map((c, i) => { const el = document.createElement('span'); el.textContent = c; el.setAttribute('aria-hidden', 'true');
-    el.className = 'ch' + ('[]|'.includes(c) ? ' br' : '') + ([3, 5, 12].includes(i) ? ' hid' : '') + (c === 'k' ? ' k' : ''); TITLE.append(el); return el; });
+    el.className = 'ch' + ('[]|'.includes(c) ? ' br' : '') + ([3, 5, 12].includes(i) ? ' hid' : '') + (c === 'k' ? ' k' : ''); TITLE.append(el); if (i === 10) TITLE.append(document.createElement('br')); return el; });   /* the title breaks after [k]: [s[i|y]n[k] over [w]hole */
   if (new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // still: the title rests whole
   let n = 0; const HOLD = 3000, REST = 5200;   // ms: each word lit, one bleeding into the next with no rest between; then the whole title for a breath
   const step = () => { const w = words[order[n++ % order.length]] || null;
@@ -856,7 +859,7 @@ addEventListener('resize', () => { size(); if (STILL) field(0); dotAll(); });
 addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; }, { passive:true });
 addEventListener('pointerleave', () => { mx = my = -1e4; });
 let MASK = null; const RG = document.createRange();
-const TITLE = document.querySelector('.hero h1'), NB = 12, NA = 4, paths = [], TXT = [...document.querySelectorAll('main p:not(.fall):not(.mirror), main li:not(.time li), main dt, main dd, main .note, main .kick, main figcaption, .bar, #lost')], BOX = [...document.querySelectorAll('main canvas.g, main .hand canvas')];
+const TITLE = document.querySelector('.hero h1'), NB = 12, NA = 4, paths = [], TXT = [...document.querySelectorAll('main p:not(.fall):not(.mirror), main li:not(.time li), main dt, main dd, main .note, main .kick, main figcaption, .bar, #lost')], BOX = [...document.querySelectorAll('main canvas.g')];
 // After the title screen the field goes out (Kat, 2026-11-20: "dots on background seem distracting after title page"): it fades as the opening scrolls away and is gone
 // by the time the thesis is read; from then on dots appear only in the figures, where each one stands for something. Scroll back up and it returns.
 const BODY = {}; let fieldOff = false; const TURNED = document.documentElement.classList.contains('turned'), T_IN = performance.now();
@@ -1095,37 +1098,48 @@ const DRIFT_WAVES = [[1, 0, 170, 1, 0.3], [0, 1, 230, 0.9, 2.1], [1, 1, 310, 0.7
 const driftDry = (x, y, c, rows, t) => { let f = 0, a = 0; for (const [kx, ky, T, h, ph] of DRIFT_WAVES) { f += h*Math.cos(6.28318*(kx*(x + 0.5)/c + ky*(y + 0.5)/rows - t/T) + ph); a += h; }   // how dry the copy in column x, row y of a wall c by rows is, t seconds on
   return DRIFT_MOST*kss(DRIFT_FROM, DRIFT_FULL, 0.5 + 0.5*f/a); };
 // </thirst>
-const WALL = [];
+const WALL = [], PAL = {}, FAST = { basin:1, pal:1 };
+/* the sink's picture, and where the floor of its basin lies in it, as shares of the picture: the floor's middle, its far and near edges, half its width at each */
+const SINK = { im:null, ok:false, off:null, STEEL:0.62, X:0.497, Y0:0.299, Y1:0.661, W0:0.367, W1:0.386 };
 const CRESTS = { n:-1, xs:[2.9, 3.2, 3.83, 4.0].map((r) => { let x = 0.37; for (let i = 0; i < 400; i++) x = r*x*(1 - x); const o = []; for (let i = 0; i < 12; i++) { x = r*x*(1 - x); o.unshift(x); } return { r, x, o }; }) };   // each heart's last beats, newest first
 function beatAge(){ for (let i = RIP.length - 1; i >= 0; i--) if (RIP[i][1] >= 1) return HT - RIP[i][0]; return 9; }
 const GLY = {
-  // 01: the piece, to scale (30 x 25 in, rim at 34 in, plinth to 30; the screen a 4:3 opening in its top, from floor_plan.html)
-  basin(D, O, T, w, h, b, t, fl, x){
-    /* three quarters, every axis at one scale: 4 px to the inch where the figure has room (1:24 at 100%, as floor_plan.html) */
-    const s = Math.min(4, (h - 44)/61.5, (w - 60)/(55*0.866)), px = (v) => Math.round(v) + 0.5;
-    const ln = (x1, y1, x2, y2, a) => { x.strokeStyle = 'rgba(223,229,236,' + a + ')'; x.lineWidth = 1; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); };
-    const num = (str, X, Y) => { x.font = '400 11px "IBM Plex Mono", ui-monospace, Menlo, monospace'; x.fillStyle = 'rgba(163,166,172,1)'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(str, X, Y); x.textBaseline = 'alphabetic'; };
-    const ox = Math.round(w/2 + 2.5*0.866*s), oy = Math.round((h - 61.5*s)/2 + 34*s);
-    const P = (X, Y, Z) => [ox + (X - Y)*0.866*s, oy + (X + Y)*0.5*s - Z*s], L = (a, c, al) => { const p = P(...a), q = P(...c); ln(p[0], p[1], q[0], q[1], al); };
-    for (const [a, c] of [[[0, 0, 34], [30, 0, 34]], [[30, 0, 34], [30, 25, 34]], [[30, 25, 34], [0, 25, 34]], [[0, 25, 34], [0, 0, 34]], [[0, 25, 0], [0, 25, 34]], [[30, 25, 0], [30, 25, 34]], [[30, 0, 0], [30, 0, 34]], [[0, 25, 0], [30, 25, 0]], [[30, 25, 0], [30, 0, 0]]]) L(a, c, 0.9);
-    /* where the basin meets its plinth, and the screen's opening in the top */
-    L([0, 25, 30], [30, 25, 30], 0.45); L([30, 25, 30], [30, 0, 30], 0.45);
-    for (const [a, c] of [[[6.2, 5.9, 34], [23.8, 5.9, 34]], [[23.8, 5.9, 34], [23.8, 19.1, 34]], [[23.8, 19.1, 34], [6.2, 19.1, 34]], [[6.2, 19.1, 34], [6.2, 5.9, 34]]]) L(a, c, 0.4);
-    const hx = 15, hy = 12.5, RH = 1.6;                                                /* the drain, at the centre of the screen */
-    for (let Y = 6.4; Y < 19.1; Y += 0.95) for (let X = 6.6; X < 23.8; X += 0.95) {
-      const bx = X - hx, by = Y - hy, r = Math.hypot(bx, by); if (r < 0.1) continue;
-      const th = lens(r, 1.4); if (th < RH*1.1) continue;
-      const a = Math.atan2(by, bx) + (STILL ? 0 : t*0.35*Math.pow(RH/th, 1.5)), X2 = hx + Math.cos(a)*th, Y2 = hy + Math.sin(a)*th;
-      if (X2 < 6.8 || X2 > 23.2 || Y2 < 6.5 || Y2 > 18.5) continue;
-      const clock = Math.sqrt(Math.max(0, 1 - RH/th)), tk = Math.floor(b/2), v = 0.5 + 0.5*Math.sin(X*0.5 + t*0.2)*Math.cos(Y*0.6 - t*0.15);
-      const q = P(X2, Y2, 34); D(q[0], q[1], (0.45 + 0.95*v)*(0.75 + 0.25*hash(X*7 + tk, Y*5)), X/30 + Y/50, 1 - clock); }
-    const c = P(hx, hy, 34); x.fillStyle = '#030304'; x.beginPath(); x.ellipse(c[0], c[1], RH*1.2247*s, RH*0.7071*s, 0, 0, 6.2832); x.fill();
-    x.strokeStyle = 'rgba(159,176,194,' + (0.7 + 0.3*fl) + ')'; x.lineWidth = 0.8 + 0.8*fl; x.beginPath(); x.ellipse(c[0], c[1], RH*1.37*s, RH*0.79*s, 0, 0, 6.2832); x.stroke();
-    /* levels: a short line out from the corner, an oblique tick where it meets the datum line, the height beside it */
-    const r0 = P(30, 0, 0), dx = px(r0[0] + 14); ln(dx, px(r0[1] - 34*s) - 5, dx, px(r0[1]) + 5, 0.34);
-    for (const z of [0, 30, 34]) { const y = px(r0[1] - z*s); ln(px(r0[0] + 4), y, dx + 5, y, 0.34); ln(dx - 3.5, y + 3.5, dx + 3.5, y - 3.5, 0.8); num(String(z), dx + 9, y); }
-    /* a foot, to measure the rest by */
-    const bx = px(P(0, 25, 0)[0]), by = px(h - 9), be = bx + Math.round(12*s); ln(bx, by, be, by, 0.6); ln(bx, by - 3, bx, by + 3, 0.6); ln(be, by - 3, be, by + 3, 0.6); num('12 in', be + 7, by); },
+  // 01: the object. The stainless sink of vanitas veritas, from above (doc/steel_sink.webp, a web copy of that page's own cut-out), legs and all, and the wall itself filling the floor of its basin, playing:
+  // the 02 figure's wall, drawn small on a sheet of its own and laid into the floor row by row, a little wider toward the viewer as the floor is
+  basin(D, O, T, w, h, b, t, fl, x, el){
+    if (!SINK.im) { SINK.im = new Image(); SINK.im.onload = () => { SINK.ok = true; drawGlyph(el, STILL ? null : performance.now()); }; SINK.im.src = 'doc/steel_sink.webp'; }
+    if (!SINK.ok) return;
+    x.fillStyle = '#030304'; x.fillRect(0, 0, w, h); x.globalAlpha = SINK.STEEL; x.drawImage(SINK.im, 0, 0, w, h); x.globalAlpha = 1;
+    x.globalCompositeOperation = 'multiply'; x.fillStyle = rgb(HEART.STEEL.map((c) => c*255), 1); x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over';
+    const d = el._g.d, ow = Math.round(2*SINK.W1*w*d), oh = Math.round(ow*0.75);                 /* the wall's own sheet, 4:3, so its bodies are drawn round */
+    if (!SINK.off) SINK.off = document.createElement('canvas'); if (SINK.off.width !== ow || SINK.off.height !== oh) { SINK.off.width = ow; SINK.off.height = oh; }
+    const ox = SINK.off.getContext('2d'); ox.setTransform(1, 0, 0, 1, 0, 0); ox.globalAlpha = 1; ox.globalCompositeOperation = 'source-over';
+    GLY.wall(D, O, T, ow, oh, b, t, fl, ox, el); if (!HEART.ok) return;
+    const y0 = SINK.Y0*h, y1 = SINK.Y1*h, n = Math.max(24, Math.round((y1 - y0)*d/2)), sh = oh/n, dh = (y1 - y0)/n;
+    for (let j = 0; j < n; j++) { const v = (j + 0.5)/n, half = (SINK.W0 + (SINK.W1 - SINK.W0)*v)*w; x.drawImage(SINK.off, 0, j*sh, ow, sh, SINK.X*w - half, y0 + j*dh, 2*half, dh + 0.6); }
+    /* the screen's edge: a thin shadow where glass meets steel */
+    x.strokeStyle = 'rgba(3,3,4,.7)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(SINK.X*w - SINK.W0*w, y0); x.lineTo(SINK.X*w + SINK.W0*w, y0); x.lineTo(SINK.X*w + SINK.W1*w, y1); x.lineTo(SINK.X*w - SINK.W1*w, y1); x.closePath(); x.stroke(); },
+  // 03: the palpitation, as the wall has it (index.html gridHearts; the 02 figure's wall above keeps the same lines): nine bodies of the clip, the middle one's heart the page's own (HB, the trace along the bottom).
+  // When that heart beats early and the nine have had HEART.REST seconds of rest, the middle body slips back through its loop for HEART.PAL_S seconds, then hurries for as long,
+  // lighter by HEART.GLOW the while, the eight round it darker by HEART.SHADE. It skips once when first seen, so nobody waits on an empty figure
+  pal(D, O, T, w, h, b, t, fl, x, el){ const P = PAL, c = Math.min(w, h)/(3 + HEART.DIA/HEART.FILL - 1), s = HEART.DIA/HEART.FILL*c, x0 = w/2 - 1.5*c, y0 = h/2 - 1.5*c;
+    if (!P.b) { P.b = []; for (let i = 0; i < 9; i++) P.b.push({ hb:kh(i*1.7 + 0.37), hr:HEART.PACE/HEART.LOOP*(1 + 0.03*(i - 4)/4) }); P.hs = 1; P.hl = 0; P.pal = -1; P.rest = 0; P.t = 0; P.nb = HB.nb;
+      const cap = el.parentElement.querySelector('.ph'), f = (v) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+      if (cap) cap.innerHTML = `<span data-ph="slip">slip   ${f(1 - HEART.SLIP)} pace, ${HEART.PAL_S} s</span><span data-ph="hurry">hurry  ${f(1 + HEART.HURRY)} pace, ${HEART.PAL_S} s</span><span data-ph="rest">rest   ${f(1)} pace, ${HEART.REST} s or more</span>`; }
+    if (!HEART.ok) { heartImg(() => drawGlyph(el, STILL ? null : performance.now())); return; }
+    const now = performance.now()/1000, dt = STILL || !P.t ? 0 : Math.min(0.1, now - P.t); P.t = now;
+    if (STILL) { P.hl = 1; P.pal = 1; } else {
+      const early = HB.nb !== P.nb && HB.ect; P.nb = HB.nb; P.rest += dt;
+      if (P.pal < 0 && (early && P.rest > HEART.REST || !P.first && P.rest > 1.5)) { P.pal = 0; P.first = true; }
+      if (P.pal >= 0) { P.pal += dt; if (P.pal > 2*HEART.PAL_S) { P.pal = -1; P.rest = 0; } }
+      const pace = P.pal < 0 ? 1 : P.pal < HEART.PAL_S ? 1 - HEART.SLIP : 1 + HEART.HURRY; P.hs += (pace - P.hs)*(1 - Math.exp(-dt/HEART.SLIP_S)); P.hl += ((P.pal >= 0 ? 1 : 0) - P.hl)*(1 - Math.exp(-dt/1.5));
+      P.b.forEach((B, i) => { B.hb += B.hr*(i === 4 ? P.hs : 1)*dt; }); }
+    const ph = P.pal < 0 ? 'rest' : P.pal < HEART.PAL_S ? 'slip' : 'hurry'; if (ph !== P.ph) { P.ph = ph; el.parentElement.querySelectorAll('[data-ph]').forEach((e) => e.classList.toggle('on', e.dataset.ph === ph)); }
+    const fr = (B) => Math.round(((B.hb % 1) + 1) % 1*HEART.N) % HEART.N, at = (i) => [x0 + (i % 3 + 0.5)*c - s/2, y0 + (Math.floor(i/3) + 0.5)*c - s/2];
+    x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighten';
+    P.b.forEach((B, i) => { x.globalAlpha = i === 4 ? 1 : 1 - HEART.SHADE*P.hl; hframe(x, fr(B), ...at(i), s); });
+    x.globalCompositeOperation = 'lighter'; if (P.hl > 0.01) { x.globalAlpha = HEART.GLOW*P.hl; hframe(x, fr(P.b[4]), ...at(4), s); }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'multiply'; x.fillStyle = rgb(HEART.STEEL.map((c) => c*255), 1); x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; },
   // 02
   // a dot's size: as large as its patch of water is bright, times the last crest that rolled past it. Light across, beat up; no light, no dot
   size(D, O, T, w, h){ const L = 46, top = 4, bot = 24, NC = 12, NR = 5, cw = (w - L - 8)/NC, rh = (h - top - bot)/NR, R = Math.min(cw, rh)*0.46;
@@ -1386,52 +1400,27 @@ function drawBif(){
     inp.addEventListener('input', () => { RT.r = +inp.value; RT.until = performance.now() + 6000; show(RT.r); if (STILL) drawBif(); });
     setInterval(() => { if (performance.now() >= RT.until && +inp.value !== 3.71) { inp.value = 3.71; show(3.71); if (STILL) drawBif(); } }, 400); } }   // let go, and six seconds later the page's heart is back at 3.71
 
-// the hand: a small basin to reach into. For about a second the water follows, then slips through your fingers.
-// No hand, and a ghost hand drifts on the heart's time; arrow keys move it too. The water slows its clocks round the hand, as in the piece.
-const HAND = document.querySelector('.hand canvas'), HD = { tx:null, ty:null, lx:0, ly:0, s:0, last:-1e9, kx:0.62, ky:0.5, keyT:-1e9, prev:0, init:false };
-function handSize(){ if (!HAND) return; const w = HAND.clientWidth, h = HAND.clientHeight, d = Math.min(3, devicePixelRatio || 1); if (!w) return; HAND.width = Math.round(w*d); HAND.height = Math.round(h*d); HD.w = w; HD.h = h; HD.d = d; drawHand(STILL ? null : performance.now()); }
-function drawHand(now){ if (!HD.w) return; const w = HD.w, h = HD.h, x = HAND.getContext('2d'); x.setTransform(HD.d, 0, 0, HD.d, 0, 0); x.clearRect(0, 0, w, h);
-  const live = now !== null && now - HD.last < 1600, key = now !== null && now - HD.keyT < 4000, t = now === null ? 6 : HT;
-  let tx, ty; if (live) { tx = HD.tx; ty = HD.ty; } else if (key || now === null) { tx = HD.kx*w; ty = HD.ky*h; } else { tx = w*(0.5 + 0.34*Math.sin(t*0.23)); ty = h*(0.5 + 0.3*Math.sin(t*0.46)); }
-  const dt = now === null ? 0 : Math.min(0.1, (now - (HD.prev || now))/1000); HD.prev = now;
-  if (!HD.init || now === null) { HD.lx = tx - (now === null ? 34 : 0); HD.ly = ty - (now === null ? 10 : 0); HD.init = true; }
-  const k = 1 - Math.exp(-dt/0.32); HD.lx += (tx - HD.lx)*k; HD.ly += (ty - HD.ly)*k;                      // the water, a little behind the hand
-  HD.s = now === null ? 0.9 : (live || key) ? Math.min(1, HD.s + dt*2.2) : Math.max(0.45, HD.s - dt/1.1); // in about a second it lets go
-  const p = w < 500 ? 9 : 10, R = Math.min(70, h*0.42), b = now === null ? 12 : HS;
-  each(w, h, p, (X, Y) => { const dx = HD.lx - X, dy = HD.ly - Y, d2 = dx*dx + dy*dy, f = HD.s*Math.exp(-d2/(2*R*R)), q = Math.pow(Math.pow(Math.abs(X - w/2)/(w/2), 4) + Math.pow(Math.abs(Y - h/2)/(h/2), 4), 0.25), e0 = Math.min(1, Math.max(0, (1 - q)/0.5)), edge = e0*e0*(3 - 2*e0);   // no edge: the little basin thins out into the dark
-    if (edge <= 0.02) return; const px = X + dx*0.38*f, py = Y + dy*0.38*f, clock = Math.sqrt(Math.max(0.05, 1 - f)), v = 0.5 + 0.5*Math.sin(X*0.021 + t*0.21)*Math.sin(Y*0.034 - t*0.17);
-    const r = p*(0.09 + 0.2*v + 0.16*f)*(0.78 + 0.22*hash(X + Math.floor(b/2), Y))*edge; if (r < 0.3) return;
-    let c = mixc(BONE, film(X/w*0.7 + Y/h*0.3 + 0.4*v), 0.5); c = mixc(c, ROSE, Math.min(1, 0.75*(1 - clock)));
-    x.fillStyle = rgb(c, 0.5 + 0.45*Math.min(1, r/2)); x.beginPath(); x.arc(px, py, r, 0, 6.2832); x.fill(); });
-  x.strokeStyle = 'rgba(223,229,236,.55)'; x.lineWidth = 1; x.beginPath(); x.arc(tx, ty, 11, 0, 6.2832); x.stroke(); }   // the hand itself, a thin ring
-if (HAND) {
-  const at = (e) => { const r = HAND.getBoundingClientRect(); HD.tx = e.clientX - r.left; HD.ty = e.clientY - r.top; HD.last = performance.now(); if (STILL) { HD.kx = HD.tx/HD.w; HD.ky = HD.ty/HD.h; drawHand(null); } };
-  HAND.addEventListener('pointermove', at); HAND.addEventListener('pointerdown', at);
-  HAND.addEventListener('keydown', (e) => { const m = { ArrowLeft:[-0.05, 0], ArrowRight:[0.05, 0], ArrowUp:[0, -0.08], ArrowDown:[0, 0.08] }[e.key]; if (!m) return; e.preventDefault();
-    HD.kx = Math.min(0.95, Math.max(0.05, HD.kx + m[0])); HD.ky = Math.min(0.92, Math.max(0.08, HD.ky + m[1])); HD.keyT = performance.now(); if (STILL) drawHand(null); });
-}
-
 // the notes and their marks light each other
 { const notes = new Map(); document.querySelectorAll('.note > b').forEach((n) => notes.set(n.textContent.trim(), n.parentElement));
   document.querySelectorAll('sup.fn').forEach((s) => { const n = notes.get(s.textContent.trim()); if (!n) return; const on = (v) => { n.classList.toggle('lit', v); s.classList.toggle('lit', v); };
     s.addEventListener('mouseenter', () => on(true)); s.addEventListener('mouseleave', () => on(false)); n.addEventListener('mouseenter', (e) => { e.stopPropagation(); on(true); }); n.addEventListener('mouseleave', () => on(false)); }); }
 
-// only what is on screen is drawn; the hand gets its own frames while it is in view
+// only what is on screen is drawn; the two figures that play the clip (the sink, the palpitation) get their own frames, 30 a second, while in view
 const NOW = document.querySelector('.time .now');
 if (!STILL) {
   const seenG = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { e.target._seen = e.isIntersecting; }), { rootMargin:'40px 0px' }) : null;
-  document.querySelectorAll('canvas.g, .hand canvas').forEach((c) => { if (seenG) seenG.observe(c); else c._seen = true; });
+  document.querySelectorAll('canvas.g').forEach((c) => { if (seenG) seenG.observe(c); else c._seen = true; });
   const seenP = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.target.id === 'prints') PR.seen = e.isIntersecting; else BIF.seen = e.isIntersecting; }), { rootMargin:'40px 0px' }) : null;
   [document.getElementById('prints'), document.querySelector('.bif canvas')].forEach((el) => { if (!el) return; if (seenP) seenP.observe(el); else if (el.id === 'prints') PR.seen = true; else BIF.seen = true; });
   let last = 0; const loop = (now) => { requestAnimationFrame(loop); if (document.hidden) return;
-    if (HAND && HAND._seen && now - (HD.drawn || 0) > 30) { HD.drawn = now; drawHand(now); }
-    if (now - last < 80) return; const dtp = Math.min(0.12, (now - (last || now))/1000); last = now; for (const g of GL) if (g._seen) drawGlyph(g, now);
+    for (const g of GL) if (g._seen && FAST[g.dataset.g] && now - (g._drawn || 0) > 30) { g._drawn = now; drawGlyph(g, now); }
+    if (now - last < 80) return; const dtp = Math.min(0.12, (now - (last || now))/1000); last = now; for (const g of GL) if (g._seen && !FAST[g.dataset.g]) drawGlyph(g, now);
     if (PR.seen || BIF.seen) { printsTick(dtp); for (const tl of PR.tiles) if (PR.seen) drawPrint(tl); if (BIF.seen) drawBif(); }
     if (NOW) NOW.style.setProperty('--fl', Math.exp(-5*beatAge()).toFixed(2)); TITLE.style.setProperty('--fl', Math.exp(-2.2*beatAge()).toFixed(2)); /* the title's brackets breathe on the same heart, more slowly */ }; requestAnimationFrame(loop);
 }
 
 let dotT = 0;
-function dotAll(){ clearTimeout(dotT); dotT = setTimeout(() => { document.querySelectorAll('figure.dots').forEach(dotFig); document.querySelectorAll('figure.anim').forEach(animFig); document.querySelectorAll('canvas.g').forEach(glyph); handSize(); printsSize(); bifSize(); }, 120); }
+function dotAll(){ clearTimeout(dotT); dotT = setTimeout(() => { document.querySelectorAll('figure.dots').forEach(dotFig); document.querySelectorAll('figure.anim').forEach(animFig); document.querySelectorAll('canvas.g').forEach(glyph); printsSize(); bifSize(); }, 120); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(dotAll); dotAll();
 })();
 </script>
