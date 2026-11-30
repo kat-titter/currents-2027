@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Two checks of the piece, Node 22+, no packages: the real-time check of the page on any address (a local port, or the public one after a publish), and --thirst (the thirst schedule against the about page).
+// Two checks of the piece, Node 22+, no packages: the real-time check of the page on any address (a local port, or the public one after a publish), and --thirst (the thirst model, a slow drift over the wall, solved from the piece's own code).
 // It loads the page in a headless Chrome, lets it pour, puts a hand in, drags, lets go, and fails (exit 1) unless:
 //   the water runs, the look is the default (k 0.25, no line under the basin, the code on the drain's rim), the reservoir pours when no
 //   spring answers, the drag grips, the hand's time is told on the way out, and the page logged no error.
@@ -16,35 +16,34 @@
 //      node src/check.mjs "http://127.0.0.1:8806/?spring=nofeed/"     no spring: the reservoir must pour
 //      node src/check.mjs "http://127.0.0.1:8806/?r=off"         the one basin: the hand in the water and the rim's lost time
 //   CHECK_PORT=<port> picks another Chrome; a second argument writes a PNG of the page after the hand has left.
-//   node src/check.mjs --thirst [address of synkhole/]     the thirst schedule instead. With no browser it runs index.html's thirst block (// <thirst> ... </thirst>,
-//      which deploy.py also puts in the about page) and solves, second by second over the 48 ranks k/47: every clock time and count the about page quotes (each must
-//      sit by its anchor words there), and the wet share, which must stay at 3/4 or more all day. With an address and the Chrome it also loads days 0.1, 0.3, 0.5,
-//      0.7 and 0.9 and needs the live page to agree (__basin.thirst.wet at 3/4 or more, GL error 0, nothing logged).
+//   node src/check.mjs --thirst [address of synkhole/]     the thirst model instead. With no browser it runs index.html's thirst block (// <thirst> ... </thirst>,
+//      which deploy.py also puts in the about page) and solves the drift over two hours on both layouts: 3/4 of the wall wet, no copy over half dry, two thirds of the
+//      copies plainly lit, every copy taking its turn. It fails while the about page still tells the daily clock the piece ran before, and names the places.
+//      With an address and the Chrome it also loads ?day=0.1 to 0.9 and needs the live page to agree (__basin.thirst.wet at 3/4 or more, GL error 0, nothing logged).
 import fs from 'node:fs';
 const ARGS = process.argv.slice(2), THIRST = ARGS.includes('--thirst'), ABOUT = ARGS.includes('--about'), [url, png] = ARGS.filter((a) => a !== '--thirst' && a !== '--about');
 const PORT = +process.env.CHECK_PORT || 9396, nap = (ms) => new Promise((r) => setTimeout(r, ms));
 if (!url && !THIRST) { console.log('usage: node src/check.mjs <address> [out.png]   or   node src/check.mjs --thirst [address]'); process.exit(2); }
 const fails = [], need = (ok, what) => { if (!ok) fails.push(what); };
-if (THIRST) {                                                       // the about page's numbers, solved from the thirst model itself
+if (THIRST) {                                                       // the drift's numbers, solved from the thirst model itself
   const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'), idx = read('index.html'), abt = read('about.html');
   const block = (idx.match(/^\/\/ <thirst>[\s\S]*?^\/\/ <\/thirst>.*$/m) || [''])[0], helpers = (idx.match(/^const kss = .*$/m) || [''])[0];   // the model, and the page's kss and kh it uses
   if (!block || !helpers) { console.log('FAIL: index.html has no // <thirst> ... // </thirst> block, or no "const kss = ..." line'); process.exit(1); }
-  const { DAWN_H, dryOf } = new Function(helpers + '\n' + block + '\nreturn { DAWN_H, dryOf };')();
-  const R = [...Array(48)].map((_, k) => k/47), n = (p, cut) => R.filter((r) => dryOf(r, p) > cut).length, S = 1/86400;   // a second of the day; p 0 is dawn
-  const clock = (p) => { const m = Math.floor(60*DAWN_H + p*1440 + 1e-9) % 1440, h = Math.floor(m/60); return `${(h + 11) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
-  let first = null, half = null, last = null, most = 0, untouched = 48, wet = 1; const hrs = R.map(() => 0);
-  for (let k = 0; k < 86400; k++) { const p = k*S, any = n(p, 0), dry = n(p, 0.5); if (any && first === null) first = p; if (dry && half === null) half = p; if (any) last = p;
-    most = Math.max(most, dry); untouched = Math.min(untouched, 48 - any); wet = Math.min(wet, 1 - R.reduce((a, r) => a + dryOf(r, p), 0)/48); R.forEach((r, i) => { if (dryOf(r, p) > 0.5) hrs[i] += 24*S; }); }
-  const WORD = ['zero', 'one', 'two', 'three', 'four', 'five', 'six'], lo = Math.round(Math.min(...hrs)), hi = Math.round(Math.max(...hrs)), at10 = n((10 - DAWN_H)/24, 0.5);
-  const solved = { first:clock(first), firstHalfDry:clock(half), full:clock(last + S), hours:[+Math.min(...hrs).toFixed(2), +Math.max(...hrs).toFixed(2)], at10am:at10, noon:n(0.25, 0.5), six:n(0.5, 0.5), most, untouched, minWet:+wet.toFixed(3) };
+  const { driftDry } = new Function(helpers + '\n' + block + '\nreturn { driftDry };')();
+  // the drift, solved from the model itself: two hours of it, every 5 s, on both ways the 48 are laid (8 by 6, 6 by 8). It fails unless 3/4 of the wall stays wet, no copy loses more than half its dots
+  // (never black), two thirds of the copies are plainly lit (under a quarter of their dots out) at every moment, and every copy takes its turn (its dryness ranges over 0.2 or more: the dark moves, it does not settle)
+  const LIT = 0.25, WET_MIN = 0.75, DRY_MOST = 0.5, LIT_MIN = 32, TURN_MIN = 0.2, SPAN_S = 7200, STEP_S = 5, T0 = 1.7e9, solved = {};   // plainly lit: under a quarter of a copy's dots out; the limits (measured: wet 0.89, lit 36, turn 0.5); two hours every 5 s from an arbitrary moment
+  for (const [c, rows] of [[8, 6], [6, 8]]) { let wet = 1, most = 0, lit = 48, thin = 0, n = 0; const lo = Array(48).fill(1), hi = Array(48).fill(0);
+    for (let t = 0; t < SPAN_S; t += STEP_S, n++) { let sum = 0, l = 0; for (let i = 0; i < 48; i++) { const d = driftDry(i % c, Math.floor(i/c), c, rows, T0 + t); sum += d; if (d < LIT) l++; most = Math.max(most, d); lo[i] = Math.min(lo[i], d); hi[i] = Math.max(hi[i], d); }
+      wet = Math.min(wet, 1 - sum/48); lit = Math.min(lit, l); thin += 48 - l; }
+    const turn = Math.min(...hi.map((h, i) => h - lo[i])); solved[`${c}x${rows}`] = { minWet:+wet.toFixed(3), most:+most.toFixed(3), fewestLit:lit, thinnedOnAverage:+(thin/n).toFixed(1), leastTurn:+turn.toFixed(2) };
+    need(wet >= WET_MIN, `${c}x${rows}: the wet share falls to ${wet.toFixed(3)}, under 3/4`); need(most <= DRY_MOST, `${c}x${rows}: a copy loses ${most.toFixed(2)} of its dots, over half`);
+    need(lit >= LIT_MIN, `${c}x${rows}: only ${lit} of 48 copies plainly lit at some moment, under two thirds`); need(turn >= TURN_MIN, `${c}x${rows}: a copy's dryness moves only ${turn.toFixed(2)}: the dark has settled on some copies`); }
   console.log('solved  ', JSON.stringify(solved));
-  const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), V = (v) => `(?<![\\d:.])${esc(String(v))}(?![\\d:])`;
-  const near = (v, a, after) => new RegExp(after ? `${esc(a)} ${V(v)}` : `${V(v)}[^<,;.]{0,16}${esc(a)}`).test(abt);   // a value just before its anchor words (or just after), in one clause
-  for (const [v, a, after] of [[solved.first, 'the dry passes'], [solved.full, 'full again'], [at10, 'dry by 10 am'], [solved.noon, 'dry at noon'], [solved.six, 'at 6 pm'], [most, 'never more than', 1],
-    [untouched, 'untouched'], [`${WORD[lo]} to ${WORD[hi]}`, 'hours']]) need(near(v, a, after), `about.html has no "${v}" by "${a}"`);
-  need(half <= (8.5 - DAWN_H)/24 && abt.includes('half past eight and the thirstiest copy'), `the page's "come after half past eight and the thirstiest copy" is missing or false: the first copy is half dry at ${solved.firstHalfDry}`);
-  need(wet >= 0.75, `the wet share falls to ${solved.minWet} at its lowest, under 3/4`);
-  if (!url) { console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: every clock time and count on the about page is the thirst model\'s, and 3/4 of the wall stays wet all day'); process.exit(fails.length ? 1 : 0); }
+  // the about page must not tell the daily clock the piece ran until 29 Nov 2026: while one of these phrases stands, the page says what the piece does not do, and this check fails (the words are the author's to change)
+  const OLD = ['every day, each copy runs dry', 'the dry passes over it', 'each copy dry once', 'half past eight and the thirstiest copy', 'dry, a copy is black glass'].filter((w) => abt.replace(/<!--[\s\S]*?-->/g, '').includes(w));   // the page's words, not its dated notes to itself
+  need(!OLD.length, `about.html still tells the daily thirst in ${OLD.length} places the drift has made untrue: ${OLD.map((w) => `"${w}"`).join(', ')}`);
+  if (!url) { console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the drift keeps 3/4 of the wall wet, two thirds of the copies plainly lit, no copy over half dry, and every copy takes its turn'); process.exit(fails.length ? 1 : 0); }
 }
 const page = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((t) => t.type === 'page');
 const ws = new WebSocket(page.webSocketDebuggerUrl), wait = new Map(), errors = []; let id = 0;
@@ -93,7 +92,7 @@ try {
       for (let i = 0; i < 30 && !t; i++) { await nap(500); t = await js(`window.__basin && __basin.thirst && __basin.thirst.cols ? JSON.stringify({ ...__basin.thirst, gl:document.querySelector('canvas').getContext('webgl2').getError() }) : null`).catch(() => null); }
       t = t && JSON.parse(t); console.log('day', d, JSON.stringify(t));
       need(t && t.wet >= 0.75, `day ${d}: wet ${t && t.wet}, under 0.75`); need(t && t.gl === 0, `day ${d}: GL error ${t && t.gl}`); need(errors.length === 0, `day ${d}: ${errors.slice(0, 2).join(' | ')}`); }
-    console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the about page\'s numbers are the thirst model\'s; the live page keeps 3/4 of the wall wet at days 0.1 to 0.9, GL error 0');
+    console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the drift holds its bounds over two hours; the live page keeps 3/4 of the wall wet at five moments, GL error 0');
     ws.close(); process.exit(fails.length ? 1 : 0); }
   await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable'); await send('Page.navigate', { url }); errors.length = 0;   // what the page before this one logged is not this page's
   const end = Date.now() + 45000; let s = null;                     // a sleeping spring is given up on after 20 s; then the reservoir pours
@@ -120,11 +119,11 @@ try {
     const goIn = async () => { await expect((f) => f.z === 0 && f.in === null && f.f === null, 8000, 'never back on the wall'); await tap(0.3*W, 0.3*H); await expect((f) => f.f !== null, 2000, 'a tap on the wall did not start a fall into the copy (going in must be a fall, never a zoom)'); return expect((f) => f.in !== null && f.z === 1 && f.f === null, 8000, 'a tap on the wall did not fall into the copy and arrive'); };   // going in and out are falls through the drain: wait for each to end
     const drag = async (x0, y0, x1, y1) => { await P('pointerdown', x0, y0); for (let i = 1; i <= 15; i++) { await P('pointermove', x0 + (x1 - x0)*i/15, y0 + (y1 - y0)*i/15); await nap(40); } };
     // the wall's water (index.html FS.wave, waveStep): one sheet the hearts push on. Over 3 s of beats it must rise, stay finite and bounded, and keep its level (a push that made water once
-    // lifted the whole wall, second by second); then, with the hearts' pushes held off for 4 s, it must die down by its own drag
+    // lifted the whole wall, second by second); then, with the hearts' pushes held off for 4 s, its waves must die down by their own drag: how rough the sheet is about its own level (the level itself sinks a little when the hearts stop and comes back over 8 s: measured with it, main passed at 0.28 of a 0.30 limit and a lower crest failed)
     const wv = await js(`(async () => { const nap = (ms) => new Promise((r) => setTimeout(r, ms)), ok = (w) => w && [w.lo, w.hi, w.mean, w.rms].every(Number.isFinite); let hi = 0, top = 0, level = 0;
       for (let i = 0; i < 12; i++) { await nap(250); const w = __basin.wave; if (!ok(w)) return { bad:w }; hi = Math.max(hi, w.hi); top = Math.max(top, w.hi, -w.lo); level = Math.max(level, Math.abs(w.mean)); }
-      const r0 = __basin.wave.rms, id = setInterval(() => __basin.hearts.grid.hearts.forEach((h) => { h.wv.length = 0; }), 4); await nap(4000); const w1 = __basin.wave; clearInterval(id);
-      return ok(w1) ? { hi, top, level, r0, r1:w1.rms } : { bad:w1 }; })()`);
+      const rough = (w) => Math.sqrt(Math.max(0, w.rms*w.rms - w.mean*w.mean)), r0 = rough(__basin.wave), id = setInterval(() => __basin.hearts.grid.hearts.forEach((h) => { h.wv.length = 0; }), 4); await nap(4000); const w1 = __basin.wave; clearInterval(id);
+      return ok(w1) ? { hi, top, level, r0:+r0.toFixed(4), r1:+rough(w1).toFixed(4) } : { bad:w1 }; })()`);
     console.log('wave    ', JSON.stringify(wv));
     need(!wv.bad, `the wall's sheet of water is not there or not finite (${JSON.stringify(wv.bad)})`);
     if (!wv.bad) { need(wv.hi > WAVE_LO && wv.top < WAVE_HI, `the wall's water does not rise under the hearts, or runs away: its highest ${wv.hi}, its furthest from rest ${wv.top} (wanted above ${WAVE_LO}, under ${WAVE_HI})`);

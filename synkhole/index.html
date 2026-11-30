@@ -105,6 +105,10 @@ const KW = K > 0 ? kNum('kw', 0) : 0;   // warmth out: how much of a dream's gol
 // ?bh=<0 to 1> the hole as a black hole: it bends the grid of dots round it (a ring where the light behind it is focused, and inside the ring the basin again, upside down),
 //   drags it into a slow twist, and slows the dots' clocks to a stop at its edge, where their light goes to rose. A thin ring of light at the edge of the dark
 const GRID_N = 48, WAVE_RIM = 0.8;   // the copies on the wall; how far out a drain's rim lies, as a share of a cell's half size (the heart pushes the water there, and the rim's light is drawn there)
+const WAVE_REST = 0.68, WAVE_SWELL = 0.2;   // a dot's size at rest, as a share of its cell's full size, and how much a passing crest adds (the shader reads them; the rest of the pulse is with waveStep)
+const WAVE_GLINT = 0.25;   // how much brighter the water standing on a rim makes it
+const WALL_CODE = 0.5;     // on the wall, how far the dots round a drain may turn to code: the share that turns out in the field (all the way was a black disc)
+const WALL_SHADE = 0.3;    // on the wall, how bright the wall's own lattice shows under the lens round a drain
 const QD = K > 0 ? kNum('qd', 0) : 0, QN = Math.max(24, Math.min(256, parseInt(params.get('qn')) || 128)), BH = K > 0 ? kNum('bh', 0) : 0;
 // ?r=<2.5 to 4>: the heart's own r, the logistic map that spaces its beats, held there (3.71 with ?r=off: past the edge of chaos). Concepts for many hearts (Kat 2026-11-20, "grid of heartbeats with different parameters"), each a way of choosing r:
 //   ?r=grid   (in LOOK, so the bare address; not in the stone or a document unless asked) forty-eight basins, one water: along the long side r steps from order (2.9, a steady beat) into chaos (4), along the short side the pace a hair; the dots show the beats' values, so each copy's period is drawn. Tap one to go in; inside, tap the drain to fall through it, through one point, back into the same basin; pull from the drain to the rim to climb out (Esc, two fingers, or 30 s alone)
@@ -669,7 +673,7 @@ float kfield(vec2 p){ vec2 t = (uCellE.zw + 0.5 + vec2(p.x, -p.y)/(2.*uCellE.xy)
   return mix(mix(texelFetch(uWf, a, 0).x, texelFetch(uWf, ivec2(b.x, a.y), 0).x, f.x), mix(texelFetch(uWf, ivec2(a.x, b.y), 0).x, texelFetch(uWf, b, 0).x, f.x), f.y); }
 vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.x, uCW.y), pw = 2.6*B.x/uGS.x, w = clamp(kfield(p), 0., 1.6);   // pw: the rim is about a dot and a half wide, whatever the scale
   for (int j = 0; j < 9; j++) { float d = length(p - vec2(float(j % 3 - 1)*2.*uCW.x, -float(j/3 - 1)*2.*uCW.y)); if (d > 0.64) continue;   // round each drain a rim of light (Rs): a border drawn in light, not in black, so the copies stay one field
-    float rim = exp(-(d - Rs)*(d - Rs)/(pw*pw)); ks += rim; kr += rim*(0.42 + 0.5*w); }   // the rim is lit by the water on it: brighter while the crest it threw is still there
+    float rim = exp(-(d - Rs)*(d - Rs)/(pw*pw)); ks += rim; kr += rim*(0.42 + ${WAVE_GLINT.toFixed(2)}*w); }   // the rim is lit by the water on it: brighter while the crest it threw is still there
   return vec3(w, kr, ks); }   // x: the water's height here, above rest; y: the rim's light; z: the rim's shape, which never changes: sizes read the shape, brightness reads the light
 `, 'before');
       put('display', 'void main(){', 'float ign(vec2 c){ return fract(52.9829189*fract(dot(c, vec2(0.06711056, 0.00583715)))); }   // an even scatter of thresholds over the lattice, the same for every copy\n', 'before');
@@ -685,12 +689,12 @@ vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.
       put('display', 'ql *= 1. - uBH.y*uBH.y/max(bhr*bhr, 1e-6);', 'ql *= 1. - coreF*uBH.y*uBH.y/max(bhr*bhr, 1e-6);', 'swap');
       put('display', 'float tw = uBH.z*uBH.x*uBH.x/max(bhr*bhr, uBH.x*uBH.x);', 'float tw = coreF*uBH.z*uBH.x*uBH.x/max(bhr*bhr, uBH.x*uBH.x);', 'swap');
       put('display', 'ql += rn*0.007*push*uRP;', 'ql += rn*0.007*push*uRP*coreF;', 'swap');
-      put('display', 'vec2 gs = vec2(uQD.x, floor(uQD.x*0.75 + 0.5));', 'vec2 gs = uGS.xy;', 'swap');
+      put('display', 'vec2 gs = vec2(uQD.x, floor(uQD.x*0.75 + 0.5));', 'vec2 gs = uGS.xy; float kFar = 1. - smoothstep(8., 16., 2.*B.x*uS/gs.x);   // 1 on the wall, where a cell of the lattice is 5.5 pixels; 0 inside a copy, where it is 16 or more', 'swap');
       put('display', 'vec2 gp = (ql + B)/(2.*B)*gs, gc = floor(gp)', 'vec2 gp = (ql + B)/(2.*B)*gs + uGS.zw, gc = floor(gp)', 'swap');
       if (!FS.display.includes('(gc + 0.5)/gs')) throw new Error('k: display has no "(gc + 0.5)/gs"'); FS.display = FS.display.split('(gc + 0.5)/gs').join('(gc + 0.5 - uGS.zw)/gs');   // every place a dot's centre is read back from its index
       // the pulse (Kat 2026-11-22: "too big and too sparse", "a ring with a hard edge"; "less hard edges, more seamless"; "more clear that this is that kind of alien heartbeat ... a big peak and a little peak"):
       // a dot swells as a crest passes it and settles again, read at the dot's own centre on the wall, so a crest has no edge and runs on into the next copy
-      put('display', TW, 'vec2 qs = q0 + dFdx(q0)*dpc.x + dFdy(q0)*dpc.y;   // this dot\'s centre on the screen, in basin units\n      vec3 kwv = kwave(qs); float kw = kwv.x + kwv.y, kr = kwv.y, ks = kwv.z, tw8 = 0.6 + 0.4*(1. - exp(-1.5*(kwv.x + 0.42*ks)));', 'swap');
+      put('display', TW, 'vec2 qs = q0 + dFdx(q0)*dpc.x + dFdy(q0)*dpc.y;   // this dot\'s centre on the screen, in basin units\n      vec3 kwv = kwave(qs); float kw = kwv.x + kwv.y, kr = kwv.y, ks = kwv.z, tw8 = ' + WAVE_REST.toFixed(2) + ' + ' + WAVE_SWELL.toFixed(2) + '*(1. - exp(-1.5*(kwv.x + 0.42*ks)));', 'swap');
       put('display', '0.35*vnoise(gc*0.06 + 0.03*uTime) + 0.05*uTime;', '0.35*vnoise(gc*0.06 + 0.03*uTime) + 0.05*uTime + 0.16*kw;', 'swap');   // and the film's colours shift a step on the crest
       // a copy still fades toward its own basin's edge as a halftone print does, its dots smaller and smaller, never cut (seen only from inside a copy, at the screen's edge)
       put('display', 'float dotm = smoothstep(rad + 0.5*fw, rad - 0.5*fw, length(gf));', `vec2 cu = vec2(qs.x, -qs.y)/(2.*uCellE.xy), wq = uCellE.zw + 0.5 + cu;                           // where in its cell (-0.5 to 0.5, down the screen), and on the wall
@@ -709,6 +713,16 @@ vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.
       put('display', 'float r0 = 0.085*(0.85 + 0.3*tw8);', 'float r0 = (0.085*(0.85 + 0.3*tw8) + 0.05*ks)*gEdge;', 'swap');   // the faint grid's dots are a little larger on the rim, always the same
       put('display', 'dq *= 1. - 0.85*smoothstep(0.2, 0.8, bMc);', ' dq *= 1. + 0.4*min(kr, 2.5); { float rr = 0.27; dq = max(dq, 0.4*min(kr, 2.2)*pearl(0.3 + 0.04*uTime + 0.5*kw)*smoothstep(rr + 0.5*fw, rr - 0.5*fw, g0)); }', 'after');   // every dot on the rim gives more light, and holds a pearl dot of its own whatever the dream is there (in the dream's light alone the ring was lost in its texture): larger and brighter on the beat
       put('display', 'dq = max(dq, uBH.w*mix(BONE, film, 0.5)*', 'dq = max(dq, uBH.w*(1. + 2.*min(kr, 2.5))*mix(BONE, film, 0.5)*', 'swap');   // on the rim the faint grid's dots are larger and brighter, so the ring reads over dark water too   // the faint grid fades with the rest
+      // the drain's ring of shade (Kat 2026-11-29: "sinkholes black ring around hole is too black"). Near a drain, where clocks run slow, a dot dies into a letter of the code. On the wall a cell is 5.5 pixels: a letter
+      // that small is no mark at all. Far from the drain only some dots turn, which gives the wall its scatter; within 0.09 of it every dot did, and the drain wore a black disc twice its own width. On the wall
+      // (kFar) the turning now stops at WALL_CODE, the share it has out in the field, so the disc keeps as many dots as the field does: shade. Inside a copy, where a letter can be read, nothing changes
+      put('display', 'max(1.4*(1. - bhClock), step(0.0001, uBH.x)*smoothstep(0.34, 0.09, bhr))', 'min(1. - ' + (1 - WALL_CODE).toFixed(2) + '*kFar, max(1.4*(1. - bhClock), step(0.0001, uBH.x)*smoothstep(0.34, 0.09, bhr)))', 'swap');
+      // and round the drain, where the lens shows the dark water at the drain's own centre a second time as a ring, and packs the dots finer than a pixel so they blur away to almost nothing, the wall's own
+      // lattice shows through, dim: true dots, unbent, under whatever the lens brings there, fainter the slower their clock, gone at the drain's edge. Only where the copies are small (kFar) and only as far as the
+      // lens reaches (coreF); inside a copy the lens is as it was
+      put('display', 'float bhr = length(ql), bhClock = 1.,', 'vec2 qlU = ql; ', 'before');
+      put('display', 'b = mix(b, mix(dq, b*0.8/(1. + 4.*lum(b))*(1. - 0.8*max(nac, bMc)),', 'vec2 gfU = fract((qlU + B)/(2.*B)*gs + uGS.zw) - 0.5; float fU = gs.x/(2.*B.x*uS); vec3 kShade = kFar*coreF*' + WALL_SHADE.toFixed(2) + '*bhClock*mix(BONE, film, 0.5)*smoothstep(0.3 + 0.5*fU, 0.3 - 0.5*fU, length(gfU)); dq = max(dq, kShade);\n      ', 'before');
+      put('display', 'b = mix(b, mix(dq, b*0.8/(1. + 4.*lum(b))*(1. - 0.8*max(nac, bMc)),', 'b = mix(b, mix(dq, b*0.8/(1. + 4.*lum(b))*(1. - 0.8*max(nac, bMc)) + kShade,', 'swap');
       put('display', '+ uGX.z);', '+ uGX.z + 0.9*kdry);', 'swap');                      // a dry dot turns into a letter of the bracket words, faint: when the water is gone, the meaning shows
       put('display', 'gon *= (1. - smoothstep(0., 0.3, bz))*(1. - uRound);', 'gon *= (1. - smoothstep(0., 0.3, bz))*(1. - uRound)*step(hash(gc + 2.9), gEdge);', 'swap');   // toward the edge fewer letters, never a cut one
       put('display', 'dq = mix(dq, gq, gon); }', 'dq = mix(dq, gq*(1. - 0.5*kdry), gon); }', 'swap');
@@ -1131,35 +1145,29 @@ const NAV = !!grid && params.get('nav') === 'lost';
 // new each day, a little more thirst where the heart is chaotic, each copy leaning on its neighbours; ranked so the day drains evenly. The shallows go first and the dry spreads from their edges.
 // The dry passes over the wall like a cloud's shadow over land, and the water comes back behind it (Kat 2026-11-22: "it should always be like a majority activated, visible black hole ... you kind of
 // lose that Warhol effect when it's less than half discernible"): each copy goes dry once a day, in the land's order, then fills again; full from dawn, never more than a fifth of the wall dry at once.
-// The model lives once, in the <thirst> block below; deploy.py puts it in the about page. Every clock time and count the about page quotes is solved from it, second by second
-// over the 48 ranks k/47 (they hold for any land: the ranks are always evenly spaced), by   node src/check.mjs --thirst [address of synkhole/]
-// which fails when a number on the page differs, when the wet share dips under 3/4 at any second, or (given an address) when the live page disagrees at days 0.1 to 0.9.
-// Inside a drying copy the dots go dark one by one, each on that copy's beat, from the side that faces the dry: it drinks as it beats. ?thirst=<speed> (1 unless set; 600: a day in 2.4 minutes; 0: never thirsty)
+// The model lives once, in the <thirst> block below; deploy.py puts it in the about page. Since 29 Nov 2026 the piece runs the block's drift (driftDry): a slow swell over the wall, minutes a turn, no daily clock.
+//   node src/check.mjs --thirst [address of synkhole/]
+// solves it over two hours and fails when the wet share dips under 3/4, a copy loses over half its dots, fewer than two thirds of the copies are plainly lit, or (given an address) the live page disagrees.
+// Inside a thinning copy the dots go dark one by one, each on that copy's beat, from the side that faces the dry: it drinks as it beats. ?thirst=<speed> (1 unless set; 12: a turn in 14 s; 0: never thirsty)
 const THIRST = grid ? (params.has('thirst') ? Math.max(0, parseFloat(params.get('thirst')) || 0) : 1) : 0, DAY = 864e5;
 // <thirst> the thirst model, its one home: src/deploy.py copies everything from this line to </thirst> into the about page when it builds, so the page's days figure draws from this code.
-// It uses the page's own kss and kh. node src/check.mjs --thirst solves the about page's clock times and counts from it.
+// It uses the page's own kss and kh. node src/check.mjs --thirst solves it. DAWN_H and dawnDay are its clock: seconds counted from a dawn in Santa Fe, so everyone who opens the piece sees the same wall.
 const DAWN_H = 6;                                     // the day turns at 6 am, Santa Fe time
 // dawnDay's fallback, -7 h (Mountain Standard Time), keeps an unattended installation running if Intl ever throws; it is an hour off only in daylight time
 const dawnDay = (t) => { let o = -7*36e5; try { const f = new Intl.DateTimeFormat('en-US', { timeZone:'America/Denver', hourCycle:'h23', year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric', second:'numeric' }).formatToParts(new Date(t)), g = (k) => +f.find((x) => x.type === k).value; o = Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')) - Math.floor(t/1000)*1000; } catch (e) {} return (t + o - DAWN_H*36e5)/864e5; };   // days since 1970 counted from DAWN_H in Santa Fe, daylight time included (America/Denver): the whole part is the day, the fraction how far through it
-const dryOf = (th, p) => { const s = 0.1 + 0.76*th, w = 0.08 + 0.08*Math.sin(Math.PI*th); return kss(s - 0.02, s + 0.02, p)*(1 - kss(s + w - 0.02, s + w + 0.02, p)); };   // how dry a copy of thirst rank th is at p of the day: dry at s (the thirstiest first) for w, longest mid-wall, over about an hour each way
-const tilt = (i, c, rows, cs, sn) => 1.5*(cs*(i % c - (c - 1)/2) + sn*(Math.floor(i/c) - (rows - 1)/2))/(Math.max(c, rows) - 1);   // the land tilts the way it turns today, so the dry crosses the wall from its low side as one or two curved patches
-function thirstRanks(n, c, rows, r0s){               // each copy's thirst rank (0 first dry, 1 last) on day n, the copies c across and rows down, r0s their r: the land for the day is value noise over the grid,
-  const sd = kh(n*0.618 + 0.37)*97, F = 0.46, th = 6.28318*kh(n*0.31 + 0.71), cs = Math.cos(th), sn = Math.sin(th);   // folded by more noise (a domain warp), so its hills wander like a coastline; F: about two copies to a hill;
-  const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = (u*u*(3 - 2*u)), b = (v*v*(3 - 2*v)), q = (di, dj) => kh((i + di)*17.31 + (j + dj)*311.7 + sd);   // turned a new way each day
-    return q(0, 0) + (q(1, 0) - q(0, 0))*a + (q(0, 1) - q(0, 0))*b + (q(0, 0) - q(1, 0) - q(0, 1) + q(1, 1))*a*b; };
-  const fb = (x, y) => (vn(x, y) + 0.5*vn(2.03*x + 5.2, 2.03*y + 1.3))/1.5;
-  const land = r0s.map((_, i) => { const X = (i % c)*F, Y = Math.floor(i/c)*F, x = cs*X - sn*Y, y = sn*X + cs*Y, wx = fb(x + 1.7, y + 9.2), wy = fb(x + 8.3, y + 2.8);
-    return fb(x + 2*wx, y + 2*wy) + tilt(i, c, rows, cs, sn); });   // and tilted
-  const at = (x, y) => land[Math.max(0, Math.min(rows - 1, y))*c + Math.max(0, Math.min(c - 1, x))];
-  const rank = (v) => { const o = v.map((_, i) => i).sort((x, y) => v[x] - v[y]), r = []; o.forEach((i, k) => { r[i] = k/Math.max(1, v.length - 1); }); return r; };
-  const lean = rank(land.map((f, i) => { const x = i % c, y = Math.floor(i/c); let m = 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) m += at(x + dx, y + dy); return 0.55*f + 0.45*m/8; }));   // each copy leans on its neighbours
-  return rank(r0s.map((r0, i) => 0.87*lean[i] + 0.08*kss(3.45, 4.0, r0) + 0.05*kh(i*7.7 + sd)));   // a little more thirst where the heart is chaotic, a little chance; ranked, so the day drains evenly
-}
+// the drift (Kat 2026-11-29: "i dont understand why some holes are mostly black, look like rotting away. more balanced harmonious less-dark sparse holes and more light holes. constant shifting where lighter and
+// darker holes are. always fluid, harmonious"; her pick: a drifting field, no daily clock). The piece's thirst is now a slow swell over the wall: five long waves, each a whole number of turns round the torus so the
+// field has no seam, each crossing at its own pace (2.8 to 8.8 minutes a turn, no two in a simple ratio, so the pattern does not come round again). Where they pile up a copy thins, to DRIFT_MOST of its dots out at
+// the very most: never black. Until then the piece ran a daily clock (each copy dry once a day, nearly all its dots out); it is in git
+const DRIFT_MOST = 0.5, DRIFT_FROM = 0.52, DRIFT_FULL = 0.82;   // the most of a copy's dots the drift puts out; how high the swell must stand (0 to 1, 0.5 its middle) for a copy to begin to thin, and to thin that far
+const DRIFT_WAVES = [[1, 0, 170, 1, 0.3], [0, 1, 230, 0.9, 2.1], [1, 1, 310, 0.7, 4.4], [-1, 2, 410, 0.6, 1.2], [2, -1, 530, 0.5, 5.6]];   // each wave: its turns round the wall across and down, seconds a turn, its height, where it starts
+const driftDry = (x, y, c, rows, t) => { let f = 0, a = 0; for (const [kx, ky, T, h, ph] of DRIFT_WAVES) { f += h*Math.cos(6.28318*(kx*(x + 0.5)/c + ky*(y + 0.5)/rows - t/T) + ph); a += h; }   // how dry the copy in column x, row y of a wall c by rows is, t seconds on
+  return DRIFT_MOST*kss(DRIFT_FROM, DRIFT_FULL, 0.5 + 0.5*f/a); };
 // </thirst>
 const dawn0 = dawnDay(Date.now());
 const thirst0 = { n:Math.floor(dawn0), p:params.has('day') ? Math.max(0, Math.min(0.999, parseFloat(params.get('day')) || 0)) : dawn0 - Math.floor(dawn0), at:performance.now() };   // ?day=<0 to 1>: start at that point of the day (0 dawn, 0.5 midday), for the documents
 const dayT = () => thirst0.n + thirst0.p + (performance.now() - thirst0.at)*THIRST/DAY, dayP = () => dayT() % 1;   // which day (its number sets the land), and how far through its water, 0 at dawn
-const dryAt = (h, p) => THIRST ? dryOf(h.thirst, p) : 0;   // neighbours are half dry together: a soft front that moves on
+const dryAt = (i) => { const c = grid.cr; return THIRST && c ? driftDry(i % c, Math.floor(i/c), c, GRID_N/c, dayT()*86400) : 0; };   // how dry copy i is now (driftDry, in the thirst block): neighbours thin together, a soft front that moves on. ?thirst=<speed> and ?day=<0 to 1> still set its clock
 function navTick(dt){
   const g = grid, cw = view.w/Math.max(1, g.cr), ch = view.h/Math.max(1, GRID_N/Math.max(1, g.cr));
   if (g.zt || g.z > 0 || g.fall) { g.vx *= Math.exp(-dt/0.15); g.vy *= Math.exp(-dt/0.15); }   // inside one universe, the field holds still
@@ -1176,13 +1184,7 @@ function gridAssign(c, rows){                         // which copy steps which 
   const long = c >= rows, na = long ? c : rows, nb = long ? rows : c;
   grid.hearts.forEach((h, i) => { const a = long ? i % c : Math.floor(i/c), b = long ? Math.floor(i/c) : i % c;
     h.r0 = gridR(na > 1 ? a/(na - 1) : 0.5); h.tf = (1 + 0.06*(nb > 1 ? b/(nb - 1) - 0.5 : 0))*(1 + 0.05*(kh(i*0.77 + 0.4) - 0.5)); });   // and each its own pace, a hair off its row's
-  grid.cr = c; gridThirst();
-}
-function gridThirst(){                                // today's land decides who drinks first (thirstRanks, in the thirst block above)
-  const c = grid.cr, n = Math.floor(dayT()), t = thirstRanks(n, c, GRID_N/c, grid.hearts.map((h) => h.r0));
-  grid.hearts.forEach((h, i) => { h.thirst = t[i]; h.ink = h.inkT = dryAt(h, dayP()); });
-  grid.inkSeed = kh(n*0.29 + 0.13)*61;                // the patches' noise is laid on the wall, one for all the copies, new each day
-  grid.dn = n;
+  grid.cr = c; grid.hearts.forEach((h, i) => { h.ink = h.inkT = dryAt(i); });   // laid out anew, each copy starts as dry as the drift has it now, with no easing from the old layout
 }
 function gridLayout(){                                // as many columns as make each basin largest, packed tight; then the camera, in or out of one of them
   const w = view.w, h = view.h; let g = null;
@@ -1372,19 +1374,23 @@ if (grid) {                                           // on the wall a tap goes 
   try { if (WAY_OUT && sessionStorage.getItem('synkhole.back')) { sessionStorage.removeItem('synkhole.back'); cornerBack(); } } catch (err) {}   /* WAY_OUT: the about page's own live frame is this page too, and must leave the word for the page it was meant for */   // by the about page's own way back: read before the first frame, so the wall is never seen unbent first
   addEventListener('pageshow', (e) => { if (e.persisted) cornerBack(); });   // by the browser's back button, the page kept as it was left: past the ring, showing its back
 }
-const INKN = new Float32Array(9);
+const INKN = new Float32Array(9), INK_SEED = 17.3;   // INK_SEED: where the noise that shapes the patches inside a thinning copy is laid on the wall. It never changes: with no day there is no dawn to redraw it at, and a redraw would jump every thinned copy's dots in one frame
 function inkUp(u, t){                                 // a copy's cell and how dry it and its eight neighbours are (the wall is a torus, so the edge copies' neighbours are on the far side)
   if (!u['uInkN[0]']) return;
   const c = grid.cr, rows = GRID_N/c, x = t.hi % c, y = Math.floor(t.hi/c), w = (v, n) => ((v % n) + n) % n;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) INKN[(dy + 1)*3 + dx + 1] = grid.hearts[w(y + dy, rows)*c + w(x + dx, c)].ink || 0;
-  gl.uniform1fv(u['uInkN[0]'], INKN); gl.uniform1f(u.uInkSeed, grid.inkSeed || 0); gl.uniform4f(u.uCellE, t.hw/t.S, t.hh/t.S, x, y);
+  gl.uniform1fv(u['uInkN[0]'], INKN); gl.uniform1f(u.uInkSeed, INK_SEED); gl.uniform4f(u.uCellE, t.hw/t.S, t.hh/t.S, x, y);
 }
 const NORIP = [];
 const LATTICE_OFF_PX = 0.2371;                        // how far the lattice sits off the cells' edges, in device pixels: not 0, 0.25 or 0.5, which a cell edge at a whole, quarter or half pixel would meet again
 // the wall's sheet of water (FS.wave): one field for all 48 copies, round the torus, about 0.008 of a basin to a point. Each frame it is stepped by the wave equation, in steps short enough to stay stable,
-// and each heart pushes on it along its own rim for a quarter second round its beat (lub, and the smaller dub): the push is the heart's, everything after it is the water's.
+// and each heart pushes on it along its own rim in one slow swell about WAVE_AT after its beat, the dub a shoulder on its back (WAVE_LUB, WAVE_DUB below): the push is the heart's, everything after it is the water's.
 const wave = { a:null, b:null, w:0, h:0, D:new Float32Array(GRID_N), t:0, init:1 };
-const WAVE_C = 0.18, WAVE_DRAG = 1.5, WAVE_PUSH = 5.5;   // basin units a second (the old crests' speed); how fast a wave dies; how hard a heart pushes
+const WAVE_C = 0.18, WAVE_DRAG = 1.5, WAVE_PUSH = 1.6;   // basin units a second (the old crests' speed); how fast a wave dies; how hard a heart pushes
+// a calmer pulse (Kat 2026-11-29: "pulses are too big in magnitude and still feel too bouncy"). The heart's push was two short shoves (0.11 s and 0.09 s wide, 0.3 s apart), so each beat sent two steep crests one
+// behind the other and a dot jumped twice; a dot went from 0.6 of its size to all of it. Now the push is a slow swell (WAVE_LUB wide) with the dub a shoulder on its back, so one long crest leaves per beat, lower,
+// and a dot gives a fifth of its size to it (WAVE_SWELL, set by the top of the file because the shader reads it)
+const WAVE_AT = 0.55, WAVE_LUB = 0.24, WAVE_DUB = 0.35;   // seconds from a beat to the top of its push; how long the push takes to rise (a gaussian's width); the dub's push, as a share of the lub's
 const WAVE_PITCH = 0.008, WAVE_COURANT = 0.27;        // basin units between the sheet's points; the most of a pitch a wave may cross in one step (this step breaks down past 0.707; 0.27 is the 0.012 s step the look was made at)
 function floatSheet(w, h){ const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -1397,7 +1403,7 @@ function waveStep(){
     wave.a = mk(); wave.b = mk(); wave.w = w; wave.h = h; wave.init = 1; wave.t = simTime; }
   const span = simTime - wave.t; wave.t = simTime; if (!(span > 0) && !wave.init) return; if (span > 0.25) wave.init = 1;   // the clock jumped (a check running the hearts ahead, a tab asleep): still water, and begin again
   const pitch = Math.min(2*hw/nx, 2*hh/ny), n = wave.init ? 1 : Math.max(1, Math.ceil(span*WAVE_C/(WAVE_COURANT*pitch))), dt = span/n;   // as many steps as keep each inside the limit, whatever the speed or the pitch
-  grid.hearts.forEach((ht, i) => { let s = 0; for (const e of ht.wv || []) { const a = simTime - e[0]; if (a > 1.6) continue; const l = (a - 0.3)/0.11; s += e[1]*Math.exp(-l*l); if (e[2] > 0) { const d = (a - 0.3 - e[2])/0.09; s += 0.5*e[1]*Math.exp(-d*d); } } wave.D[i] = WAVE_PUSH*s; });
+  grid.hearts.forEach((ht, i) => { let s = 0; for (const e of ht.wv || []) { const a = simTime - e[0]; if (a > 1.6) continue; const l = (a - WAVE_AT)/WAVE_LUB; s += e[1]*Math.exp(-l*l); if (e[2] > 0) { const d = (a - WAVE_AT - e[2])/WAVE_LUB; s += WAVE_DUB*e[1]*Math.exp(-d*d); } } wave.D[i] = WAVE_PUSH*s; });
   gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); const u = use(P.wave);
   gl.uniform2f(u.uWN, w, h); gl.uniform2f(u.uWC, g.c, g.r); gl.uniform2f(u.uWH, hw, hh); gl.uniform4f(u.uWK, dt, WAVE_C, WAVE_DRAG, WAVE_RIM*Math.min(hw, hh)); gl.uniform1fv(u['uWD[0]'], wave.D);
   for (let k = 0; k < n; k++) { unit = 0; bind(u.uW, wave.a.tex); gl.uniform1f(u.uWInit, wave.init); draw(wave.b); [wave.a, wave.b] = [wave.b, wave.a]; wave.init = 0; }
@@ -1503,11 +1509,11 @@ function gridTick(dt){                                // the camera's state, onc
 // How strongly is a slow weather over the wall (eps): where it is high a patch of hearts falls into step, where it ebbs they slip apart, each back to its own r and pace. Never on a timer
 const NB4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 function gridHearts(dt){
-  const p = dayP(), c = grid.cr, rows = c ? GRID_N/c : 0;
+  const c = grid.cr, rows = c ? GRID_N/c : 0;
   grid.hearts.forEach((h, i) => { const x = c ? i % c : 0, y = c ? Math.floor(i/c) : 0;
     h.r = h.r0 + 0.006*(2*kNoise(simTime/23 + h.seed*7.1) - 1);   // a grid copy's r wanders a hair round its place
     h.eps = GRID_EPS*kss(0.42, 0.62, 0.5*kNoise(0.37*x + 0.21*y + simTime/29) + 0.5*kNoise(0.41*y - 0.17*x + simTime/37 + 5.3));
-    if (hBeat(h, dt, h.rip, 0, 0, true)) { h.inkT = dryAt(h, p);   // a copy drinks on its beat
+    if (hBeat(h, dt, h.rip, 0, 0, true)) { h.inkT = dryAt(i);   // a copy drinks on its beat
       if (c) for (const [dx, dy] of NB4) { const n = grid.hearts[((y + dy + rows) % rows)*c + (x + dx + c) % c], f = n.bt/n.bl; if (f > 0.2 && f < 1) n.bt = Math.min(1, f + n.eps*f*f)*n.bl; } }
     h.ink += ((h.inkT ?? 0) - (h.ink ?? 0))*(1 - Math.exp(-dt/0.14)); });
 }
@@ -1516,7 +1522,7 @@ function gridSync(){                                  // how many neighbours are
   f.forEach((a, i) => { const x = i % c, y = Math.floor(i/c); for (const j of [y*c + (x + 1) % c, ((y + 1) % rows)*c + x]) { const d = Math.abs(a - f[j]); if (Math.min(d, 1 - d) < 0.1) n++; } });
   return n/(2*GRID_N);
 }
-function rTick(dt){ if (grid) { if (THIRST && grid.cr && Math.floor(dayT()) !== grid.dn) gridThirst();
+function rTick(dt){ if (grid) {
   gridTick(dt);
   if (NAV) navTick(dt); gridHearts(dt); } if (sync) syncTick(dt); }
 function kLate(now){                                  // 6: the water feels the hand where it was up to a second ago
@@ -1694,7 +1700,7 @@ function frame(now){
 }
 addEventListener('resize', layout);
 window.__snap = (q) => canvas.toDataURL('image/jpeg', q || 0.82);
-window.__basin = { get t(){ return simTime; }, get thirst(){ return grid ? { day:+dayP().toFixed(3), land:grid.dn, cols:grid.cr, wet:+(1 - grid.hearts.reduce((a, h) => a + (h.ink || 0), 0)/GRID_N).toFixed(3), beating:grid.hearts.filter((h) => Number.isFinite(h.bl) && h.lx >= 0 && h.lx <= 1).length } : null; }, get water(){ return water; }, get seq(){ return live.seq; }, get grip(){ return grip; }, get prompt(){ return live.prompt; }, get have(){ return live.have; }, get others(){ return net.remote.size; }, get net(){ return net.socks.filter((x) => x.open).length; },
+window.__basin = { get t(){ return simTime; }, get thirst(){ return grid ? { day:+dayP().toFixed(3), cols:grid.cr, wet:+(1 - grid.hearts.reduce((a, h) => a + (h.ink || 0), 0)/GRID_N).toFixed(3), beating:grid.hearts.filter((h) => Number.isFinite(h.bl) && h.lx >= 0 && h.lx <= 1).length } : null; }, get water(){ return water; }, get seq(){ return live.seq; }, get grip(){ return grip; }, get prompt(){ return live.prompt; }, get have(){ return live.have; }, get others(){ return net.remote.size; }, get net(){ return net.socks.filter((x) => x.open).length; },
   get drain(){ return drainAmt; }, get k(){ return K; }, get kq(){ return kq; },
   get res(){ return RES ? { on:res.on, runs:res.runs ? res.runs.length : 0, order:res.order.join(' '), run:res.order[res.i], frame:res.j } : null; } };
 if (RCON) Object.defineProperty(window.__basin, 'hearts', { get: () => ({ grid, sync, lat }) });
