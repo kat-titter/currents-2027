@@ -479,30 +479,58 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
     <div class="axis mono"><span class="nm">r</span><span class="track"><i class="tick" style="left:0%">3</i><i class="tick" style="left:20%">3.2</i><i class="tick" style="left:50%">3.5</i><i class="tick here" style="left:71%">3.71</i><i class="tick" style="left:83%">3.83</i><i class="tick end" style="left:100%">4</i><input class="drag" type="range" min="3" max="4" step="0.01" value="3.71" aria-label="r, from 3 to 4: retunes this page's heart"><b class="mark" style="left:71%"></b></span><span class="val">3.71</span></div>
     <figcaption class="mono">x = r*x*(1 - x);</figcaption>
   </figure>
+  <p class="say" data-r>the edge of chaos has an address: λ = 0.</p>
+  <p data-r>λ, the lyapunov exponent, says how fast two hearts started a hair apart drift. below 0 they fall back into step; above 0 they part for good. it crosses 0 at r = 3.57.<sup class="fn">7</sup> the wall lays its eight hearts across that line:</p>
+  <table class="moves wide" data-r>
+    <thead><tr><th>r</th><th>loops every</th><th>λ</th><th>reads as</th></tr></thead>
+    <tbody>
+      <tr><td>2.9</td><td data-h="loops every">1 beat</td><td data-h="λ">−0.11</td><td data-h="reads as">a metronome</td></tr>
+      <tr><td>3.2</td><td data-h="loops every">2</td><td data-h="λ">−0.92</td><td data-h="reads as">long, short</td></tr>
+      <tr><td>3.45</td><td data-h="loops every">4</td><td data-h="λ">0.00</td><td data-h="reads as">on a seam, about to double</td></tr>
+      <tr><td>3.56</td><td data-h="loops every">8</td><td data-h="λ">−0.08</td><td data-h="reads as">the last loop before the edge</td></tr>
+      <tr><td>3.71</td><td data-h="loops every">never</td><td data-h="λ">+0.36</td><td data-h="reads as">the piece's own heart: alive</td></tr>
+      <tr><td>3.83</td><td data-h="loops every">3</td><td data-h="λ">−0.37</td><td data-h="reads as">a window of order inside chaos</td></tr>
+      <tr><td>3.92</td><td data-h="loops every">never</td><td data-h="λ">+0.53</td><td data-h="reads as">restless</td></tr>
+      <tr><td>4.0</td><td data-h="loops every">never</td><td data-h="λ">+0.69 = ln 2</td><td data-h="reads as">static: every beat forgets one bit</td></tr>
+    </tbody>
+  </table>
+  <aside class="note" data-r><b>7</b>λ is the average of ln |r (1 − 2x)| along the heart's own beats, worked out here over 200,000 of them. the map and its doubling: <span class="mono">may, 1976, <a href="https://doi.org/10.1038/261459a0">doi:10.1038/261459a0</a>; feigenbaum, 1978, <a href="https://doi.org/10.1007/BF01020332">doi:10.1007/BF01020332</a></span>. the phrase is langton's, for cellular automata; it is borrowed here as a theme, not a result. <span class="mono">langton, 1990, <a href="https://doi.org/10.1016/0167-2789(90)90064-V">doi:10.1016/0167-2789(90)90064-V</a></span></aside>
+  <p class="say" data-r>every other number was tuned the same way:</p>
+  <table class="moves wide" data-r>
+    <thead><tr><th>number</th><th>set at</th><th>less, and</th><th>more, and</th></tr></thead>
+    <tbody>
+      <tr><td>r, the piece's own</td><td data-h="set at">3.71</td><td data-h="less, and">a metronome</td><td data-h="more, and">static</td></tr>
+      <tr><td>pace, down the wall</td><td data-h="set at">6%</td><td data-h="less, and">twins lock for good</td><td data-h="more, and">no two ever meet</td></tr>
+      <tr><td>ease</td><td data-h="set at">2 s</td><td data-h="less, and">a skipped beat jumps</td><td data-h="more, and">the heart stops showing</td></tr>
+      <tr><td>body width</td><td data-h="set at">1.38 copies</td><td data-h="less, and">black borders</td><td data-h="more, and">one white blur</td></tr>
+      <tr><td>thirst</td><td data-h="set at">0.22 of the light</td><td data-h="less, and">nobody notices</td><td data-h="more, and">copies rot</td></tr>
+      <tr><td>k, the hole</td><td data-h="set at">0.25</td><td data-h="less, and">plain water</td><td data-h="more, and">a funhouse</td></tr>
+    </tbody>
+  </table>
   <p class="quiet" data-r>too steady, and it's a screensaver. too wild, and it's static. a heart lives on the ledge between.</p>
 </section>
 
 <section id="hear" data-n="04">
   <h2 class="kick"><span class="mono">04</span><span class="ring"></span><span class="bw" tabindex="0">hear<span class="br">[</span><i class="h">t</i><span class="br">]</span></span><span class="alt mono"><span class="one">speakers</span><span class="two">heart / hear</span></span></h2>
-  <p class="say" data-r>from across the room, the grid is a wall of speakers.<sup class="fn">7</sup></p>
-  <aside class="note" data-r><b>7</b>each copy a cone, the hole its dust cap, the membrane swelling as it beats. the piece makes no sound. the wall plays to the eyes.<sup class="fn">7a</sup><aside class="note"><b>7a</b>48 pupils, a fly's eye; or one camera, every dot a pixel. the piece has no camera. the wall looks back and sees nothing.</aside></aside>
+  <p class="say" data-r>from across the room, the grid is a wall of speakers.<sup class="fn">8</sup></p>
+  <aside class="note" data-r><b>8</b>each copy a cone, the hole its dust cap, the membrane swelling as it beats. the piece makes no sound. the wall plays to the eyes.<sup class="fn">8a</sup><aside class="note"><b>8a</b>48 pupils, a fly's eye; or one camera, every dot a pixel. the piece has no camera. the wall looks back and sees nothing.</aside></aside>
   <p class="say" data-r>come close, and each speaker is an eye:</p>
   <p data-r>the hole its pupil, the membrane its iris, opening and closing once a loop.</p>
-  <p data-r>what would it play? its own rule. x = r x (1 − x) has no chance in it, yet at r = 4 it never repeats, and its beats scatter like static. the wall runs that one map 48 times. along the long side a steady pulse comes apart; along the short side each copy runs a hair faster than its neighbour, so twins slide out of step and, where the beat repeats, back in. steve reich made piano phase that way in 1967: two players, one pattern, one slowly pulling a beat ahead until they meet again in unison. <q>everything is worked out, there is no improvisation.</q><sup class="fn">8</sup></p>
-  <aside class="note" data-r><b>8</b>steve reich, in his 1967 note on piano phase. <span class="mono"><a href="https://www.boosey.com/cr/music/Steve-Reich-Piano-Phase/102359">boosey &amp; hawkes</a></span></aside>
+  <p data-r>what would it play? its own rule. x = r x (1 − x) has no chance in it, yet at r = 4 it never repeats, and its beats scatter like static. the wall runs that one map 48 times. along the long side a steady pulse comes apart; along the short side each copy runs a hair faster than its neighbour, so twins slide out of step and, where the beat repeats, back in. steve reich made piano phase that way in 1967: two players, one pattern, one slowly pulling a beat ahead until they meet again in unison. <q>everything is worked out, there is no improvisation.</q><sup class="fn">9</sup></p>
+  <aside class="note" data-r><b>9</b>steve reich, in his 1967 note on piano phase. <span class="mono"><a href="https://www.boosey.com/cr/music/Steve-Reich-Piano-Phase/102359">boosey &amp; hawkes</a></span></aside>
   <p class="quiet" data-r>maybe ai only adds noise. stand back from the wall, and the noise keeps time.</p>
 </section>
 
 <section id="dry" data-n="05">
   <h2 class="kick"><span class="mono">05</span><span class="ring"></span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">t</i><span class="br">]</span>hirst</span><span class="alt mono"><span class="one">thirsty</span><span class="two">thirst / hirst</span></span></h2>
-  <p class="say" data-r>i freedive on one breath. so does this basin.<sup class="fn">9</sup></p>
-  <aside class="note" data-r><b>9</b>dives last as long as the air you carry down. days here last as long as the morning's water.</aside>
+  <p class="say" data-r>i freedive on one breath. so does this basin.<sup class="fn">10</sup></p>
+  <aside class="note" data-r><b>10</b>dives last as long as the air you carry down. days here last as long as the morning's water.</aside>
   <!-- the piece's origin, told without its place: the place does not matter. -->
   <p data-r>the piece began at a sink. late one night i was thirsty and could not find a cup. so i put my head under the bathroom tap and drank, and strangers took their turns behind me. nobody asked whose water it was.</p>
   <p data-r>a tap is the most generous thing in a house: anyone may bend to it. the machines that dreamed this water drink too, real water, mostly where nobody sees it, and santa fe is a city in a desert. so the piece is given one water, shared by all 48 copies and by everyone who opens it, and nobody here can buy more.</p>
-  <p data-r>one water for all 48. five slow swells cross the wall, each at its own pace, never twice the same way. where they pile up a body dims, 0.22 of its light at most;<sup class="fn">9a</sup> two thirds of the wall is always plainly lit. each copy drinks on its own beat.</p>
+  <p data-r>one water for all 48. five slow swells cross the wall, each at its own pace, never twice the same way. where they pile up a body dims, 0.22 of its light at most;<sup class="fn">10a</sup> two thirds of the wall is always plainly lit. each copy drinks on its own beat.</p>
   <!-- cahn-hilliard is cited as the shape the thirst answers, not its method: since 29 nov 2026 the thirst comes from five slow swells (index.html driftDry). doi checked on crossref, 22 nov 2026. -->
-  <aside class="note" data-r><b>9a</b>one water parting into wet and dry, as oil parts from water. cahn and hilliard wrote that down in 1958: a mixture separating into domains whose edges creep and merge. the piece does not solve their equation; its thirst comes from slow swells crossing. it answers the shape. <span class="mono">cahn and hilliard, j. chem. phys. 28, 258, 1958, <a href="https://doi.org/10.1063/1.1744102">doi:10.1063/1.1744102</a></span></aside>
+  <aside class="note" data-r><b>10a</b>one water parting into wet and dry, as oil parts from water. cahn and hilliard wrote that down in 1958: a mixture separating into domains whose edges creep and merge. the piece does not solve their equation; its thirst comes from slow swells crossing. it answers the shape. <span class="mono">cahn and hilliard, j. chem. phys. 28, 258, 1958, <a href="https://doi.org/10.1063/1.1744102">doi:10.1063/1.1744102</a></span></aside>
   <figure class="gfig wide" data-r><canvas class="g" data-g="days" role="img" aria-label="the 48 copies at six moments a minute apart, from now, each as dim as the piece's own formula makes it: the dim patches move across the wall and no copy goes dark"></canvas><figcaption class="mono">light = body*(1 - .45*dry)<br>dry = .5*smooth(swell);  swell = 5 waves, 170 to 530 s a turn</figcaption></figure>
   <figure class="anim wide" data-param="dry" data-r><canvas role="img" aria-label="the body twice, side by side: wet on the left; on the right as dry as the axis says, dimmer by 0.22 of its light at most, and never dark"></canvas>
     <div class="axis mono"><span class="nm">dry</span><span class="track"><i class="tick" style="left:0%">0</i><i class="tick" style="left:50%">0.25</i><i class="tick end" style="left:100%">0.5</i><input class="drag" type="range" min="0" max="0.5" step="0.005" value="0" aria-label="dry, from 0 to 0.5"><b class="mark"></b></span><span class="val">0.00</span></div>
@@ -520,25 +548,25 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <section id="k" data-n="06">
   <h2 class="kick"><span class="mono">06</span><span class="ring"></span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">k</i><span class="br">]</span>now</span><span class="alt mono"><span class="one">k</span><span class="two">know / now</span></span></h2>
   <p class="say" data-r>near the drain, time comes loose.</p>
-  <p data-r>inside a copy, first i made it misbehave loudly, at k = 1; then i turned it down.<sup class="fn">10</sup></p>
-  <aside class="note" data-r><b>10</b>k: one setting, 0 to 1. what it stands for is the hole's business.</aside>
+  <p data-r>inside a copy, first i made it misbehave loudly, at k = 1; then i turned it down.<sup class="fn">11</sup></p>
+  <aside class="note" data-r><b>11</b>k: one setting, 0 to 1. what it stands for is the hole's business.</aside>
   <ol class="steps" data-r>
     <li><span class="n">1</span><div><h3>inside the hole, the basin again</h3></div><p>round the drain the picture repeats, smaller and turned, without end.</p></li>
     <li><span class="n">2</span><div><h3>time stutters</h3></div><p>for stretches the water runs backwards, stalls and skips; the picture lags its own current.</p></li>
     <li><span class="n">3</span><div><h3>clarity, only on the way out</h3></div><p>while a hand is in, the water goes soft; as it leaves, one breath of clear.</p></li>
-    <li><span class="n">4</span><div><h3>it counts what you lost</h3></div><p>once a hand leaves, a ring of small type says how long it stayed: <code>lost = 00:07</code><sup class="fn">11</sup></p></li>
+    <li><span class="n">4</span><div><h3>it counts what you lost</h3></div><p>once a hand leaves, a ring of small type says how long it stayed: <code>lost = 00:07</code><sup class="fn">12</sup></p></li>
     <li><span class="n">5</span><div><h3>almost a face</h3></div><p>two hollows above the hole, and the hole is its mouth. you won't be sure you saw it.</p></li>
-    <li><span class="n">6</span><div><h3>light bends round the hole</h3></div><p>nearby dots are pulled into a ring; inside it, the basin again, upside down.<sup class="fn">12</sup></p></li>
+    <li><span class="n">6</span><div><h3>light bends round the hole</h3></div><p>nearby dots are pulled into a ring; inside it, the basin again, upside down.<sup class="fn">13</sup></p></li>
   </ol>
   <figure class="anim wide" data-param="k" data-src="doc/hole_k0.webp" data-src2="doc/hole_k1.webp" data-r><canvas role="img" aria-label="k sweeps from 0 to 1, where the basin is seen again inside the hole, and settles at 0.25"></canvas>
     <div class="axis mono"><span class="nm">k</span><span class="track"><i class="tick" style="left:0%">0</i><i class="tick here" style="left:25%">0.25</i><i class="tick was" style="left:50%">0.5</i><i class="tick end" style="left:100%">1</i><input class="drag" type="range" min="0" max="1" step="0.01" value="0.25" aria-label="k, from 0 to 1"><b class="mark"></b></span><span class="val">0.25</span></div></figure>
-  <aside class="note" data-r><b>11</b>bottom left, a counter has been running since you arrived. it is not counting down.</aside>
-  <aside class="note" data-r><b>12</b>inside a program there is no clock and no room, only numbers standing in for them. bend the numbers and time and space bend too. stay long enough and so do you.<sup class="fn">12a</sup><aside class="note"><b>12a</b>losing time, losing place, losing the line between you and the picture: the old names for that are not gentle ones.</aside></aside>
-  <p data-r>nobody has measured whether this wall hypnotises. what the studies do say: hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">12b</sup> and people coming out of it guess the time short.<sup class="fn">12c</sup> a change that comes slowly enough can pass unseen.<sup class="fn">12d</sup> so the wall keeps slow hearts, lets the dry cross like weather, and counts your time for you. the heart rests near one beat a second; a flash turns hazard at three.<sup class="fn">12e</sup> on the wall nothing flashes: a body's pace eases over 2 s. inside a copy, touched and draining, an early beat comes close to that. its crests have not been measured against the rule.</p>
-  <aside class="note" data-r><b>12b</b>57 people scanned in hypnosis: focused attention and a lack of self-consciousness mark the state. theirs was led by a recorded voice, not a picture. <span class="mono">jiang, white, greicius, waelde and spiegel, 2017, <a href="https://doi.org/10.1093/cercor/bhw220">doi:10.1093/cercor/bhw220</a></span></aside>
-  <aside class="note" data-r><b>12c</b>435 people guessed their time under hypnosis 41% short, and an ordinary stretch of the same length 14% short. <span class="mono">bowers and brenneman, 1979, <a href="https://doi.org/10.1080/00207147908407540">doi:10.1080/00207147908407540</a></span></aside>
-  <aside class="note" data-r><b>12d</b>when a change is gradual enough, even a large one can go undetected. <span class="mono">simons, franconeri and reimer, 2000, <a href="https://doi.org/10.1068/p3104">doi:10.1068/p3104</a></span></aside>
-  <aside class="note" data-r><b>12e</b>a flash is a possible seizure hazard from 3 a second, when it is bright and fills a quarter of the screen. <span class="mono">harding, wilkins, erba, barkley and fisher, 2005, <a href="https://doi.org/10.1111/j.1528-1167.2005.31305.x">doi:10.1111/j.1528-1167.2005.31305.x</a></span></aside>
+  <aside class="note" data-r><b>12</b>bottom left, a counter has been running since you arrived. it is not counting down.</aside>
+  <aside class="note" data-r><b>13</b>inside a program there is no clock and no room, only numbers standing in for them. bend the numbers and time and space bend too. stay long enough and so do you.<sup class="fn">13a</sup><aside class="note"><b>13a</b>losing time, losing place, losing the line between you and the picture: the old names for that are not gentle ones.</aside></aside>
+  <p data-r>nobody has measured whether this wall hypnotises. what the studies do say: hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">13b</sup> and people coming out of it guess the time short.<sup class="fn">13c</sup> a change that comes slowly enough can pass unseen.<sup class="fn">13d</sup> so the wall keeps slow hearts, lets the dry cross like weather, and counts your time for you. the heart rests near one beat a second; a flash turns hazard at three.<sup class="fn">13e</sup> on the wall nothing flashes: a body's pace eases over 2 s. inside a copy, touched and draining, an early beat comes close to that. its crests have not been measured against the rule.</p>
+  <aside class="note" data-r><b>13b</b>57 people scanned in hypnosis: focused attention and a lack of self-consciousness mark the state. theirs was led by a recorded voice, not a picture. <span class="mono">jiang, white, greicius, waelde and spiegel, 2017, <a href="https://doi.org/10.1093/cercor/bhw220">doi:10.1093/cercor/bhw220</a></span></aside>
+  <aside class="note" data-r><b>13c</b>435 people guessed their time under hypnosis 41% short, and an ordinary stretch of the same length 14% short. <span class="mono">bowers and brenneman, 1979, <a href="https://doi.org/10.1080/00207147908407540">doi:10.1080/00207147908407540</a></span></aside>
+  <aside class="note" data-r><b>13d</b>when a change is gradual enough, even a large one can go undetected. <span class="mono">simons, franconeri and reimer, 2000, <a href="https://doi.org/10.1068/p3104">doi:10.1068/p3104</a></span></aside>
+  <aside class="note" data-r><b>13e</b>a flash is a possible seizure hazard from 3 a second, when it is bright and fills a quarter of the screen. <span class="mono">harding, wilkins, erba, barkley and fisher, 2005, <a href="https://doi.org/10.1111/j.1528-1167.2005.31305.x">doi:10.1111/j.1528-1167.2005.31305.x</a></span></aside>
   <p data-r>k sets the depth. <s>k = 0.5</s> <s>k = 0.5</s> it runs at 0.25:</p>
   <p class="fall" data-r aria-label="strange enough to notice, quiet enough to doubt"><span style="font-size:30px">strange</span><span style="font-size:27px;margin-left:1.2em">enough</span><span style="font-size:24px;margin-left:2.6em">to notice,</span><span style="font-size:20px;margin-left:4.4em;opacity:.85">quiet</span><span style="font-size:17px;margin-left:6.2em;opacity:.7">enough</span><span style="font-size:14px;margin-left:7.8em;opacity:.55">to</span><span style="font-size:12px;margin-left:9em;opacity:.45">doubt</span><span style="font-size:12px;margin-left:10.6em"><span class="ring"></span></span></p>
 </section>
@@ -561,7 +589,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
   <p class="mono grp" data-r>// inside a copy</p>
   <ol class="steps" data-r>
     <li><span class="n">08</span><div><h3>taste</h3><span class="ai on">ai, by hand</span></div><p>eight pictures chosen by hand, never shown. each dream leans 35 to 70% toward one, like a plant toward a window. <code>vanitas [subject, subject, subject], mood, light</code></p></li>
-    <li><span class="n">09</span><div><h3>dream</h3><span class="ai on">ai</span></div><p>stable diffusion 1.5 with lcm-lora, on my laptop: 3 or 4 of 10 steps follow the prompt, so subjects only half surface.<sup class="fn">13</sup> real-esrgan enlarges each frame four times.</p></li>
+    <li><span class="n">09</span><div><h3>dream</h3><span class="ai on">ai</span></div><p>stable diffusion 1.5 with lcm-lora, on my laptop: 3 or 4 of 10 steps follow the prompt, so subjects only half surface.<sup class="fn">14</sup> real-esrgan enlarges each frame four times.</p></li>
     <li><span class="n">10</span><div><h3>store</h3><span class="ai">not ai</span></div><p>60 frames of one walk between dreams, kept 17 nov 2026, poured 5 s apart in a fresh order each visit. <code>water = reservoir.pour()</code></p></li>
     <li><span class="n">11</span><div><h3>water</h3><span class="ai">not ai</span></div><p>a fluid simulation in your browser, drawn as dots and bent round the drain. a dry copy loses half its dots at most, and the gaps spell the bracket words.</p></li>
   </ol>
@@ -580,7 +608,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
     <div><dt>d, e</dt><dd>closer: looser cells, a bead collar, then rounder bodies standing apart</dd></div>
     <div><dt>f, the clip</dt><dd>read from its atlas, 48 times. kept</dd></div>
   </dl>
-  <aside class="note" data-r><b>13</b>corpus mundi, the body of everything. this water's dreamer was made from the pictures of the web and the words people wrote under them: everything, read at once, remembered nowhere.<sup class="fn">13a</sup><aside class="note"><b>13a</b>corpus: a body, and a body of text. mundi: of the world. here it drinks the record and pours it back as water.</aside></aside>
+  <aside class="note" data-r><b>14</b>corpus mundi, the body of everything. this water's dreamer was made from the pictures of the web and the words people wrote under them: everything, read at once, remembered nowhere.<sup class="fn">14a</sup><aside class="note"><b>14a</b>corpus: a body, and a body of text. mundi: of the world. here it drinks the record and pours it back as water.</aside></aside>
   <div class="row wide" data-r>
     <figure class="dots" data-src="doc/mood1_pearl.webp"><canvas role="img" aria-label="picture 01: a skull of white beads over a sleeping face"></canvas><figcaption class="mono">01 skull of beads, sleeping face</figcaption></figure>
     <figure class="dots" data-src="doc/mood6_pearl.webp"><canvas role="img" aria-label="picture 06: a white peony glittering on grey"></canvas><figcaption class="mono">06 peony on grey</figcaption></figure>
