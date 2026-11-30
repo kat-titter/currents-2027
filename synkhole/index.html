@@ -110,7 +110,7 @@ const WAVE_GLINT = 0.25;   // how much brighter the water standing on a rim make
 /* the wall's body (2026-11-29): every copy is one clip, "this alien hear[beat]", a ball of bone-white membranes beating round a beaded black hole, read from an atlas of its frames.
    ?wall=water keeps the dotted water on the wall; ?s=<the ball's width in copy heights> */
 const HEART_ON = (new URLSearchParams(location.search).get('r') || 'grid') === 'grid' && new URLSearchParams(location.search).get('wall') !== 'water';
-const HEART_DIA = Math.max(0.8, Math.min(2.4, parseFloat(new URLSearchParams(location.search).get('s')) || 1.45)), HEART_NF = 64, HEART_AN = 8, HEART_LOOP = 5.2, HEART_BL = 1.07;
+const HEART_DIA = Math.max(0.8, Math.min(2.4, parseFloat(new URLSearchParams(location.search).get('s')) || 1.38)), HEART_NF = 64, HEART_AN = 8, HEART_LOOP = 5.2, HEART_BL = 1.07;
 const heart = { tex:null, a:0, at:0 };
 const WALL_CODE = 0.5;     // on the wall, how far the dots round a drain may turn to code: the share that turns out in the field (all the way was a black disc)
 const WALL_SHADE = 0.3;    // on the wall, how bright the wall's own lattice shows under the lens round a drain
