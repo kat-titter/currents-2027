@@ -100,6 +100,7 @@ const WAVE_GLINT = 0.25;   // how much brighter the water standing on a rim make
    ?wall=water keeps the dotted water on the wall; ?s=<the ball's width in copy heights> */
 const HEART_ON = (new URLSearchParams(location.search).get('r') || 'grid') === 'grid' && new URLSearchParams(location.search).get('wall') !== 'water';
 const HEART_DIA = Math.max(0.8, Math.min(2.4, parseFloat(new URLSearchParams(location.search).get('s')) || 1.38)), HEART_NF = 64, HEART_AN = 8, HEART_LOOP = 5.2, HEART_BL = 1.07;
+const HEART_STUMBLE = (() => { const v = parseFloat(new URLSearchParams(location.search).get('stumble')); return Number.isFinite(v) ? Math.max(0, Math.min(2, v)) : 1; })();   /* how far a body slips on a skipped beat; ?stumble=0 is the wall without it */
 const heart = { tex:null, a:0, at:0 };
 const WALL_CODE = 0.5;     // on the wall, how far the dots round a drain may turn to code: the share that turns out in the field (all the way was a black disc)
 const WALL_SHADE = 0.3;    // on the wall, how bright the wall's own lattice shows under the lens round a drain
@@ -1551,7 +1552,9 @@ function gridHearts(dt){
     h.ink += ((h.inkT ?? 0) - (h.ink ?? 0))*(1 - Math.exp(-dt/0.14)); });
   /* each body's place in the clip's loop: its pace follows its heart's own beat length (a short beat, a faster loop), eased over two seconds, so a pulled or skipped beat is a drift and never a jump */
   grid.hearts.forEach((h, i) => { if (h.hb === undefined) { h.hb = kh(i*1.7 + 0.37); h.hr = 1/HEART_LOOP; }
-    h.hr += (Math.sqrt(HEART_BL/Math.max(0.3, h.bl))/HEART_LOOP - h.hr)*(1 - Math.exp(-dt/2)); h.hb += h.hr*dt; });
+    h.hr += (Math.sqrt(HEART_BL/Math.max(0.3, h.bl))/HEART_LOOP - h.hr)*(1 - Math.exp(-dt/2));
+    /* the stumble: after a beat that came early (kLaw's stranger) the body slips back through its loop while the heart waits, then hurries to make up the time. Only hearts past the edge of chaos ever beat early (x over 0.92 needs r over 3.68) */
+    h.hs = (h.hs ?? 1) + ((h.ect ? 1 - 2.2*HEART_STUMBLE : h.post ? 1 + 1.2*HEART_STUMBLE : 1) - (h.hs ?? 1))*(1 - Math.exp(-dt/0.35)); h.hb += h.hr*h.hs*dt; });
 }
 function gridSync(){                                  // how many neighbours are in step right now: the share of side-by-side pairs within a tenth of a beat of each other (0.2 by chance)
   const c = grid.cr, rows = GRID_N/c, f = grid.hearts.map((h) => h.bt/h.bl); let n = 0;
@@ -1737,7 +1740,8 @@ function frame(now){
 }
 addEventListener('resize', layout);
 window.__snap = (q) => canvas.toDataURL('image/jpeg', q || 0.82);
-window.__basin = { get t(){ return simTime; }, get thirst(){ return grid ? { day:+dayP().toFixed(3), cols:grid.cr, wet:+(1 - grid.hearts.reduce((a, h) => a + (h.ink || 0), 0)/GRID_N).toFixed(3), beating:grid.hearts.filter((h) => Number.isFinite(h.bl) && h.lx >= 0 && h.lx <= 1).length } : null; }, get water(){ return water; }, get seq(){ return live.seq; }, get grip(){ return grip; }, get prompt(){ return live.prompt; }, get have(){ return live.have; }, get others(){ return net.remote.size; }, get net(){ return net.socks.filter((x) => x.open).length; },
+window.__basin = { get t(){ return simTime; }, get stumble(){ return grid ? grid.hearts.map((h) => +(h.hs ?? 1).toFixed(2)) : null; },   /* each body's pace against its heart's: under 0, slipping back after a skipped beat */
+  get thirst(){ return grid ? { day:+dayP().toFixed(3), cols:grid.cr, wet:+(1 - grid.hearts.reduce((a, h) => a + (h.ink || 0), 0)/GRID_N).toFixed(3), beating:grid.hearts.filter((h) => Number.isFinite(h.bl) && h.lx >= 0 && h.lx <= 1).length } : null; }, get water(){ return water; }, get seq(){ return live.seq; }, get grip(){ return grip; }, get prompt(){ return live.prompt; }, get have(){ return live.have; }, get others(){ return net.remote.size; }, get net(){ return net.socks.filter((x) => x.open).length; },
   get drain(){ return drainAmt; }, get k(){ return K; }, get kq(){ return kq; },
   get res(){ return RES ? { on:res.on, runs:res.runs ? res.runs.length : 0, order:res.order.join(' '), run:res.order[res.i], frame:res.j } : null; } };
 if (RCON) Object.defineProperty(window.__basin, 'hearts', { get: () => ({ grid, sync, lat }) });
