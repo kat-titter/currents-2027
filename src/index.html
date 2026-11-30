@@ -1286,7 +1286,7 @@ function aboutHole(W, H){                             // the about page's field 
   const heroFoot = (W <= 600 ? 0.17 : W <= 960 ? 0.15 : 0.13)*H;             // .hero --hb: the room under the lede
   const heroSide = W <= 600 ? 20 : W <= 960 ? 28 : 48, ledeSize = W <= 600 ? 19 : 21;   // .hero's padding left and right; .hero .lede's type
   /* the lede sets in IBM Plex Mono, 0.6 of its size a letter, at most 24em wide: its two sentences wrap by whole words (their lengths below), so the line count is worked out, not measured */
-  const LEDE_WORDS = [[3, 5, 4, 4, 1, 8], [6, 2, 6], [4, 4, 5, 3, 3, 6]], LEDE_INDENT = 0.1, LEDE_EM = 24, MONO = 0.6;
+  const LEDE_WORDS = [[1, 4, 4, 4, 1, 8], [6, 2, 6], [4, 5, 3, 3, 6]], LEDE_INDENT = 0.1, LEDE_EM = 24, MONO = 0.6;
   const ledeCols = Math.floor(Math.min(LEDE_EM*ledeSize, W - 2*heroSide - LEDE_INDENT*ledeSize)/(MONO*ledeSize) + 1e-6);
   const wrap = (ws) => { let n = 1, c = 0; for (const w of ws) { if (!c) c = w; else if (c + 1 + w <= ledeCols) c += 1 + w; else { n++; c = w; } } return n; };
   const ledeLines = LEDE_WORDS.reduce((n, ws) => n + wrap(ws), 0);
