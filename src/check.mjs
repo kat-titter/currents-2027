@@ -18,7 +18,7 @@
 //   CHECK_PORT=<port> picks another Chrome; a second argument writes a PNG of the page after the hand has left.
 //   node src/check.mjs --thirst [address of synkhole/]     the thirst model instead. With no browser it runs index.html's thirst block (// <thirst> ... </thirst>,
 //      which deploy.py also puts in the about page) and solves the drift over two hours on both layouts: 3/4 of the wall wet, no copy over half dry, two thirds of the
-//      copies plainly lit, every copy taking its turn. It names, without failing, the places where the about page still tells the daily clock the piece ran before.
+//      copies plainly lit, every copy taking its turn. It fails while the about page still tells the daily clock the piece ran before, and names the places.
 //      With an address and the Chrome it also loads ?day=0.1 to 0.9 and needs the live page to agree (__basin.thirst.wet at 3/4 or more, GL error 0, nothing logged).
 import fs from 'node:fs';
 const ARGS = process.argv.slice(2), THIRST = ARGS.includes('--thirst'), ABOUT = ARGS.includes('--about'), [url, png] = ARGS.filter((a) => a !== '--thirst' && a !== '--about');
@@ -29,20 +29,20 @@ if (THIRST) {                                                       // the drift
   const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'), idx = read('index.html'), abt = read('about.html');
   const block = (idx.match(/^\/\/ <thirst>[\s\S]*?^\/\/ <\/thirst>.*$/m) || [''])[0], helpers = (idx.match(/^const kss = .*$/m) || [''])[0];   // the model, and the page's kss and kh it uses
   if (!block || !helpers) { console.log('FAIL: index.html has no // <thirst> ... // </thirst> block, or no "const kss = ..." line'); process.exit(1); }
-  const { driftDry, DRIFT_MOST } = new Function(helpers + '\n' + block + '\nreturn { driftDry, DRIFT_MOST };')();
+  const { driftDry } = new Function(helpers + '\n' + block + '\nreturn { driftDry };')();
   // the drift, solved from the model itself: two hours of it, every 5 s, on both ways the 48 are laid (8 by 6, 6 by 8). It fails unless 3/4 of the wall stays wet, no copy loses more than half its dots
   // (never black), two thirds of the copies are plainly lit (under a quarter of their dots out) at every moment, and every copy takes its turn (its dryness ranges over 0.2 or more: the dark moves, it does not settle)
-  const LIT = 0.25, solved = {};
+  const LIT = 0.25, WET_MIN = 0.75, DRY_MOST = 0.5, LIT_MIN = 32, TURN_MIN = 0.2, SPAN_S = 7200, STEP_S = 5, T0 = 1.7e9, solved = {};   // plainly lit: under a quarter of a copy's dots out; the limits (measured: wet 0.89, lit 36, turn 0.5); two hours every 5 s from an arbitrary moment
   for (const [c, rows] of [[8, 6], [6, 8]]) { let wet = 1, most = 0, lit = 48, thin = 0, n = 0; const lo = Array(48).fill(1), hi = Array(48).fill(0);
-    for (let t = 0; t < 7200; t += 5, n++) { let sum = 0, l = 0; for (let i = 0; i < 48; i++) { const d = driftDry(i % c, Math.floor(i/c), c, rows, 1.7e9 + t); sum += d; if (d < LIT) l++; most = Math.max(most, d); lo[i] = Math.min(lo[i], d); hi[i] = Math.max(hi[i], d); }
+    for (let t = 0; t < SPAN_S; t += STEP_S, n++) { let sum = 0, l = 0; for (let i = 0; i < 48; i++) { const d = driftDry(i % c, Math.floor(i/c), c, rows, T0 + t); sum += d; if (d < LIT) l++; most = Math.max(most, d); lo[i] = Math.min(lo[i], d); hi[i] = Math.max(hi[i], d); }
       wet = Math.min(wet, 1 - sum/48); lit = Math.min(lit, l); thin += 48 - l; }
     const turn = Math.min(...hi.map((h, i) => h - lo[i])); solved[`${c}x${rows}`] = { minWet:+wet.toFixed(3), most:+most.toFixed(3), fewestLit:lit, thinnedOnAverage:+(thin/n).toFixed(1), leastTurn:+turn.toFixed(2) };
-    need(wet >= 0.75, `${c}x${rows}: the wet share falls to ${wet.toFixed(3)}, under 3/4`); need(most <= 0.5 && most <= DRIFT_MOST + 1e-9, `${c}x${rows}: a copy loses ${most.toFixed(2)} of its dots, over half (or over DRIFT_MOST)`);
-    need(lit >= 32, `${c}x${rows}: only ${lit} of 48 copies plainly lit at some moment, under two thirds`); need(turn >= 0.2, `${c}x${rows}: a copy's dryness moves only ${turn.toFixed(2)}: the dark has settled on some copies`); }
+    need(wet >= WET_MIN, `${c}x${rows}: the wet share falls to ${wet.toFixed(3)}, under 3/4`); need(most <= DRY_MOST, `${c}x${rows}: a copy loses ${most.toFixed(2)} of its dots, over half`);
+    need(lit >= LIT_MIN, `${c}x${rows}: only ${lit} of 48 copies plainly lit at some moment, under two thirds`); need(turn >= TURN_MIN, `${c}x${rows}: a copy's dryness moves only ${turn.toFixed(2)}: the dark has settled on some copies`); }
   console.log('solved  ', JSON.stringify(solved));
-  // the about page still tells the daily clock the piece ran until 29 Nov 2026 (its words are Kat's to change; this check names the places and does not fail on them)
+  // the about page must not tell the daily clock the piece ran until 29 Nov 2026: while one of these phrases stands, the page says what the piece does not do, and this check fails (the words are the author's to change)
   const OLD = ['every day, each copy runs dry', 'the dry passes over it', 'each copy dry once', 'half past eight and the thirstiest copy', 'dry, a copy is black glass'].filter((w) => abt.includes(w));
-  if (OLD.length) console.log(`WAITS    about.html still tells the daily thirst in ${OLD.length} places the drift has made untrue: ${OLD.map((w) => `"${w}"`).join(', ')}`);
+  need(!OLD.length, `about.html still tells the daily thirst in ${OLD.length} places the drift has made untrue: ${OLD.map((w) => `"${w}"`).join(', ')}`);
   if (!url) { console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the drift keeps 3/4 of the wall wet, two thirds of the copies plainly lit, no copy over half dry, and every copy takes its turn'); process.exit(fails.length ? 1 : 0); }
 }
 const page = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find((t) => t.type === 'page');
