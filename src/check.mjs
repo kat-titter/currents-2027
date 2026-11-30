@@ -41,7 +41,7 @@ if (THIRST) {                                                       // the drift
     need(lit >= LIT_MIN, `${c}x${rows}: only ${lit} of 48 copies plainly lit at some moment, under two thirds`); need(turn >= TURN_MIN, `${c}x${rows}: a copy's dryness moves only ${turn.toFixed(2)}: the dark has settled on some copies`); }
   console.log('solved  ', JSON.stringify(solved));
   // the about page must not tell the daily clock the piece ran until 29 Nov 2026: while one of these phrases stands, the page says what the piece does not do, and this check fails (the words are the author's to change)
-  const OLD = ['every day, each copy runs dry', 'the dry passes over it', 'each copy dry once', 'half past eight and the thirstiest copy', 'dry, a copy is black glass'].filter((w) => abt.includes(w));
+  const OLD = ['every day, each copy runs dry', 'the dry passes over it', 'each copy dry once', 'half past eight and the thirstiest copy', 'dry, a copy is black glass'].filter((w) => abt.replace(/<!--[\s\S]*?-->/g, '').includes(w));   // the page's words, not its dated notes to itself
   need(!OLD.length, `about.html still tells the daily thirst in ${OLD.length} places the drift has made untrue: ${OLD.map((w) => `"${w}"`).join(', ')}`);
   if (!url) { console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the drift keeps 3/4 of the wall wet, two thirds of the copies plainly lit, no copy over half dry, and every copy takes its turn'); process.exit(fails.length ? 1 : 0); }
 }
