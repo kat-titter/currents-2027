@@ -5,10 +5,10 @@
 //   spring answers, the drag grips, the hand's time is told on the way out, and the page logged no error.
 //   On the grid (?r=grid, the bare address) it checks the fall instead: a tap goes in, a drain tap falls through to depth 1, a short pull
 //   slides back, a pull to the rim climbs out, a hold grips and the rim tells its time, past 30 s alone (set by __basin.idle(s)) it floats up, two fingers go out;
-//   a fall held at the singularity and either side of it is never dark (over 0.05 of the frame lit);
+//   a fall held at the singularity and either side of it is never dark (over 0.05 of the frame lit); the look changes once in a fall, at its point (bodies before, dotted water after, a fall through a drain water all the way); inside a copy the picture never leans (no scale on a stumbling clock);
 //   the water is worked out only where a dot shows it, and the picture is the same as with it worked out everywhere (one wall frame and one frame held part of the way down a fall, each drawn both ways: within 1 grey level of 255);
 //   then the hearts, run 30 minutes ahead: all 48 still beating, neighbours both in step (over 0.55 of pairs) and out of it (under 0.3) at some time;
-//   then the way to the about page: the corner's mass is there at rest, quiet (its light at the rest share), all there with a larger ring under a hand, and quiet again when the hand has gone; Enter on the unseen about link falls through it to about.html, and so does a tap in the bottom right corner. In the stone (?sink) there is no corner: no mass, a tap there leaves the page where it is. Escape part of the way down turns the fall round and stays on the page; the about page's own link home opens the wall out of the corner, which then lets go.
+//   then the way to the about page, the last heart: at rest and under a hand nothing on the wall bends or dims and no melt is under way; Enter on the unseen about link puts the bodies out one by one as a field of dots comes up (no lens; the count of lit bodies only falls, to 1; the one that stays keeps all its light) and reaches about.html, which opens on that body where it stood (within a pixel, at its size) and then grows it to the page's own size and place; so does a tap in the bottom right corner. In the stone (?sink) there is no way out: a tap there leaves the page where it is. Escape part of the way turns the melt round and stays on the page; asked for less motion, Enter goes straight there; the about page's own link home brings the wall's bodies up together out of its field.
 //   On the one basin (?r=off) the link is plain: Enter on it opens about.html.
 //   1. a headless Chrome:  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --remote-debugging-port=9396 \
 //        --user-data-dir=<a temp folder> --window-size=960,720 --hide-scrollbars --enable-gpu --use-angle=metal --ignore-gpu-blocklist about:blank
@@ -121,7 +121,7 @@ try {
     const until = async (test, ms) => { const end = Date.now() + ms; let f = await F(); while (!test(f) && Date.now() < end) { await nap(100); f = await F(); } return f; };   // poll the page's own state, never its timings
     const expect = async (test, ms, what) => { const f = await until(test, ms); need(test(f), `${what} (${JSON.stringify(f)})`); return f; };   // poll, and fail out loud on a timeout
     const tap = async (x, y) => { await P('pointerdown', x, y); await P('pointerup', x, y); };
-    const goIn = async () => { await expect((f) => f.z === 0 && f.in === null && f.f === null, 8000, 'never back on the wall'); await tap(0.3*W, 0.3*H); await expect((f) => f.f !== null, 2000, 'a tap on the wall did not start a fall into the copy (going in must be a fall, never a zoom)'); return expect((f) => f.in !== null && f.z === 1 && f.f === null, 8000, 'a tap on the wall did not fall into the copy and arrive'); };   // going in and out are falls through the drain: wait for each to end
+    const goIn = async () => { await expect((f) => f.z === 0 && f.in === null && f.f === null, 14000, 'never back on the wall'); await tap(0.3*W, 0.3*H); await expect((f) => f.f !== null, 2000, 'a tap on the wall did not start a fall into the copy (going in must be a fall, never a zoom)'); return expect((f) => f.in !== null && f.z === 1 && f.f === null, 14000, 'a tap on the wall did not fall into the copy and arrive'); };   // going in and out are falls through the drain: wait for each to end
     const drag = async (x0, y0, x1, y1) => { await P('pointerdown', x0, y0); for (let i = 1; i <= 15; i++) { await P('pointermove', x0 + (x1 - x0)*i/15, y0 + (y1 - y0)*i/15); await nap(40); } };
     // the wall's water (index.html FS.wave, waveStep): one sheet the hearts push on. Over 3 s of beats it must rise, stay finite and bounded, and keep its level (a push that made water once
     // lifted the whole wall, second by second); then, with the hearts' pushes held off for 4 s, its waves must die down by their own drag: how rough the sheet is about its own level (the level itself sinks a little when the hearts stop and comes back over 8 s: measured with it, main passed at 0.28 of a 0.30 limit and a lower crest failed)
@@ -145,25 +145,35 @@ try {
     // Both kinds of fall: in from the wall, whose point drifts to the far side's drain and whose layout changes at the middle (a hold past 0.5 makes that change, as the fall would), and through the drain inside a copy
     const dark = async (what) => { for (const at of FALL_HOLDS) { await js(`__basin.fallHold(${at}), 1`); await nap(200); const r = await shot(); if (at === 0.5) console.log('dark    ', what + ', at the singularity', JSON.stringify(r));
       need(r && r.fall && r.lit > FALL_LIT, `${what}, held at ${at}, is dark: ${JSON.stringify(r)} (more than ${FALL_LIT} of the frame must show something)`); } await js('__basin.fallHold(), 1'); };
-    await expect((f) => f.z === 0 && f.in === null && f.f === null, 8000, 'never back on the wall'); await tap(0.3*W, 0.3*H); await expect((f) => f.f !== null, 2000, 'a tap on the wall did not start a fall into the copy (going in must be a fall, never a zoom)');
+    await expect((f) => f.z === 0 && f.in === null && f.f === null, 14000, 'never back on the wall'); await tap(0.3*W, 0.3*H); await expect((f) => f.f !== null, 2000, 'a tap on the wall did not start a fall into the copy (going in must be a fall, never a zoom)');
+    // one change of look in a fall (2026-11-30: it was "switching between too many styles"): bodies up to the point, dotted water from it on, changing only while no copy can be told (index.html fallWet, FAR0 to FAR1). Held just outside that span on either side
+    const [FAR0, FAR1] = await js('__basin.farSpan'), wetAt = async (at) => { await js(`__basin.fallHold(${at}), 1`); await nap(120); return (await F()).wet; };
+    const wetNear = await wetAt(FAR0 - 0.02);
     await dark('the fall in from the wall');
-    let f = await expect((f) => f.in !== null && f.z === 1 && f.f === null, 8000, 'a tap on the wall did not fall into the copy and arrive');
+    { const wetFar = await wetAt(FAR1 + 0.02); await js('__basin.fallHold(), 1'); console.log('look    ', 'in from the wall: water showing before the point, after it', wetNear, wetFar);
+      need(wetNear === 0 && wetFar === 1, `falling in from the wall, the look is not bodies before the point and dotted water after it: ${wetNear} of the water shows at ${FAR0 - 0.02}, ${wetFar} at ${FAR1 + 0.02}`); }
+    let f = await expect((f) => f.in !== null && f.z === 1 && f.f === null, 14000, 'a tap on the wall did not fall into the copy and arrive');
     await tap(cx, cy); await expect((f) => f.f !== null, 2000, 'a tap on the drain did not start a fall');
     await js(`__basin.fallHold(${FALL_AT}), 1`); await nap(300); need((await same('a fall, held')).fall, 'the held frame was not drawn in a fall');
+    { const w = (await F()).wet; need(w === 1, `a fall through a copy's own drain shows the bodies again (${w} of the water)`); }   // inside, the look stays the dotted water all the way through
     await dark('a fall through the drain');
     await expect((f) => f.f === null && f.depth === 1 && f.in !== null, 20000, 'the fall did not come back to the same basin, one ring deeper');
     await drag(cx, cy, cx, cy + 0.2*H); await expect((f) => f.climb > 0.1, 3000, 'a pull from the drain did not grip');
     await P('pointerup', cx, cy + 0.2*H); await expect((f) => f.in !== null && f.climb === 0, 5000, 'a short pull did not slide back in');
     await drag(cx, cy, cx, H - 2); await expect((f) => f.in === null, 6000, 'a pull to the rim did not climb out'); await P('pointerup', cx, H - 2);
-    await goIn(); await drag(0.25*W, 0.3*H, 0.2*W, 0.25*H); await nap(1200); handIn(await js(STATE)); f = await F(); await P('pointerup', 0.2*W, 0.25*H);
+    await goIn();
+    // inside a copy nothing zooms (2026-11-30: "the zoom in and out effect is not working for me"): the picture took a scale from the copy's clock (kq.lean, up to 7.5% each way when a heart skipped). Read until the clock has strayed from 1 by 0.3 and for a second more (the lean followed it within 0.25 s), 25 s at most; a clock that never strays in that time leaves this test unable to fail, and the line printed says so
+    { let lean = 0, lo = 9, hi = -9, left = 250; for (let i = 0; i < left; i++) { if (left === 250 && Math.max(1 - lo, hi - 1) > 0.3 && lo < 9) left = i + 10; const q = await js('({ lean:__basin.kq.lean, w:__basin.kq.w })'); lean = Math.max(lean, Math.abs(q.lean)); lo = Math.min(lo, q.w); hi = Math.max(hi, q.w); await nap(100); }
+      console.log('lean    ', lean, 'clock', +lo.toFixed(2), 'to', +hi.toFixed(2), Math.max(1 - lo, hi - 1) > 0.3 ? '' : '(the clock never strayed: not tested this run)'); need(lean === 0, `inside a copy the picture leans to the hole with its clock: a scale of up to ${lean.toFixed(3)}`); }
+    await drag(0.25*W, 0.3*H, 0.2*W, 0.25*H); await nap(1200); handIn(await js(STATE)); f = await F(); await P('pointerup', 0.2*W, 0.25*H);
     need(f.in !== null, `a hold away from the drain did not stay in (${JSON.stringify(f)})`); await nap(1500); handOut(await js(STATE));
-    await js('window.__basin.idle(30.1), 1'); await expect((f) => f.f !== null, 2000, 'past 30 s alone, no fall out began'); await expect((f) => f.in === null, 6000, 'past 30 s alone, the fall did not come out on the wall');
+    await js('window.__basin.idle(30.1), 1'); await expect((f) => f.f !== null, 2000, 'past 30 s alone, no fall out began'); await expect((f) => f.in === null, 12000, 'past 30 s alone, the fall did not come out on the wall');
     await goIn(); await P('pointerdown', 0.2*W, 0.2*H, 1); await P('pointerdown', 0.8*W, 0.8*H, 2); await P('pointerup', 0.2*W, 0.2*H, 1); await P('pointerup', 0.8*W, 0.8*H, 2);
-    await expect((f) => f.f !== null, 2000, 'two fingers did not start a fall out'); await expect((f) => f.in === null, 6000, 'two fingers did not go out');
+    await expect((f) => f.f !== null, 2000, 'two fingers did not start a fall out'); await expect((f) => f.in === null, 12000, 'two fingers did not go out');
     // the hearts: 30 minutes run ahead (__basin.beats). Neighbours must fall into step and slip out of it, and every heart must keep beating at about its own pace
     // no borders: every dot of the wall's lattice drawn by exactly one copy. One probe frame, each kept dot half grey and the copies added: 128 everywhere, never 0 (a gap) or 255 (drawn twice)
     const own = await js('__basin.own()');
-    need(own.corner, 'the probe frame on the wall was drawn without the corner\'s lens');   // the wall is always seen through the corner's mass: the proof must be too
+    need(own.lens === false, 'the probe frame on the wall was drawn through a lens: at rest nothing bends the wall');
     await send('Emulation.setDeviceMetricsOverride', { width:960, height:721, deviceScaleFactor:1, mobile:false }); await nap(900);   // an odd height: a cell edge on a row of pixel centres, where one row was once drawn twice or not at all
     const odd = await js('__basin.own()'); await send('Emulation.clearDeviceMetricsOverride'); await nap(900);
     need(odd.gaps === 0 && odd.twice === 0 && own.gaps === 0 && own.twice === 0, `a row of the wall is drawn by no copy or by two: at an odd height ${odd.gaps} gaps, ${odd.twice} twice, in ${JSON.stringify(odd.box)}`);
@@ -198,63 +208,81 @@ try {
     await nap(1200); await js(HAND('pointerup', 0.50, 0.54)); await nap(1500);
     handOut(await js(STATE));
   }
-  // the way to the about page, last (it leaves the page): by a key on both addresses; on the wall through the heavy corner, by a key and by a tap
+  // the way to the about page, last (it leaves the page): by a key on both addresses; on the wall a plain melt, by a key and by a tap in the bottom right corner
   let feedFrom = Infinity;
   const there = async (what) => { const end = Date.now() + 12000; let at = ''; while (Date.now() < end && !/about\.html$/.test(at)) { await nap(150); at = await js('location.pathname').catch(() => ''); }
     need(/about\.html$/.test(at), `${what} did not reach about.html (at ${at})`); await nap(400); need(/hole/.test(await js('document.title').catch(() => '')), `${what}: the about page did not load`); };
   const enter = async () => { need(await js(`(() => { const a = document.getElementById('about'); a.focus(); return document.activeElement === a && getComputedStyle(a).display !== 'none' && getComputedStyle(a).visibility !== 'hidden'; })()`), 'the about link does not take focus');
     for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key:'Enter', code:'Enter', windowsVirtualKeyCode:13, nativeVirtualKeyCode:13, ...(type === 'keyDown' ? { text:'\r' } : {}) }); };
   if (isGrid) {
-    const wall = async () => { await send('Page.navigate', { url }); let c = null; for (let i = 0; i < 100 && !(c && c.on === 1 && c.p === null); i++) { await nap(200); c = await js('window.__basin && __basin.fall.z === 0 && __basin.fall.f === null ? __basin.corner : null').catch(() => null); } return c; };
-    const falling = async (what) => { let c = null; for (let i = 0; i < 20 && !(c && c.p > 0); i++) { await nap(100); c = await js('window.__basin ? __basin.corner : null').catch(() => null); if (!c) break; }   // no __basin: already through
-      need(!c || c.p > 0, `${what} did not start the fall into the corner (${JSON.stringify(c)})`); };
-    { await send('Page.navigate', { url:url + (url.includes('?') ? '&' : '?') + 'sink&r=grid' });   // where the page has no way out (the stone; a document and a frame go by the same value) there is no corner at all
-      let s = null; for (let i = 0; i < 100 && !(s && s.on === 1); i++) { await nap(200); s = await js('window.__basin && __basin.fall.z === 0 && __basin.fall.f === null ? __basin.corner : null').catch(() => null); }
-      need(s && s.re === 0, `in the stone the corner's mass is there (${JSON.stringify(s)})`);
-      const so = await js('Promise.race([__basin.own(), new Promise((r) => setTimeout(() => r(null), 8000))])'); need(so && so.corner === false && so.gaps === 0 && so.twice === 0, `in the stone the wall's probe did not come back without the corner, every dot drawn once (${JSON.stringify(so)})`);
+    const MELT = 'window.__basin && __basin.heart && __basin.fall.z === 0 && __basin.fall.f === null ? __basin.melt : null';   // the wall, its clip in, no fall under way
+    const wall = async () => { await send('Page.navigate', { url }); let c = null; for (let i = 0; i < 100 && !(c && c.p === null); i++) { await nap(200); c = await js(MELT).catch(() => null); } return c; };
+    const melting = async (what) => { let c = null; for (let i = 0; i < 20 && !(c && c.p > 0); i++) { await nap(100); c = await js('window.__basin ? __basin.melt : null').catch(() => null); if (!c) break; }   // no __basin: already through
+      need(!c || c.p > 0, `${what} did not start the melt to the about page (${JSON.stringify(c)})`); return c; };
+    { await send('Page.navigate', { url:url + (url.includes('?') ? '&' : '?') + 'sink&r=grid' });   // where the page has no way out (the stone; a document and a frame go by the same value) a tap in the corner does nothing
+      let s = null; for (let i = 0; i < 100 && !s; i++) { await nap(200); s = await js('window.__basin && __basin.fall.z === 0 && __basin.fall.f === null ? __basin.melt : null').catch(() => null); }
+      need(s && s.hole === null && s.bent === false, `in the stone the wall has a way out or is bent (${JSON.stringify(s)})`);
+      const so = await js('Promise.race([__basin.own(), new Promise((r) => setTimeout(() => r(null), 8000))])'); need(so && so.lens === false && so.gaps === 0 && so.twice === 0, `in the stone the wall's probe did not come back unbent, every dot drawn once (${JSON.stringify(so)})`);
       const sw = await js('innerWidth'), sh = await js('innerHeight');
       for (const t of ['pointerdown', 'pointerup']) await js(`document.querySelector('canvas').dispatchEvent(new PointerEvent('${t}', { clientX:${sw - 14}, clientY:${sh - 14}, pointerId:1, pointerType:'mouse', isPrimary:true, bubbles:true, buttons:${t === 'pointerup' ? 0 : 1} })), 1`);
-      await nap(700); s = await js('__basin.corner'); need(s.p === null && !/about\.html$/.test(await js('location.pathname')), `in the stone a tap in the corner started a fall to the about page (${JSON.stringify(s)})`); }
-    let c = await wall(); console.log('corner  ', JSON.stringify(c));
-    need(c && c.re > 0 && c.on === 1, `on the wall the corner's mass is not there at rest (${JSON.stringify(c)})`);
-    // the corner is quiet at rest and wakes under a hand (Kat 2026-11-29: "make the corner more subtle"; index.html CORNER_QUIET, cornerLens's wake): its light is at the rest share, then all there with its ring larger, then quiet again
-    { const move = (t, x, y) => js(`document.querySelector('canvas').dispatchEvent(new PointerEvent('${t}', { clientX:${x}, clientY:${y}, pointerId:1, pointerType:'mouse', isPrimary:true, bubbles:true, buttons:0 })), 1`);
-      const cw = await js('innerWidth'), ch = await js('innerHeight'), rest = c, poll = async (test) => { let k = null; for (let i = 0; i < 80 && !(k && test(k)); i++) { await nap(100); k = await js('__basin.corner'); } return k; };
-      need(rest && rest.quiet > 0 && rest.quiet < 1 && Math.abs(rest.lit - rest.quiet) < 0.002, `at rest the corner's light is not at its quiet share (${JSON.stringify(rest)})`);
-      await move('pointermove', cw - 30, ch - 30); const woke = await poll((k) => k.lit > 0.9);   // 30 px in from the corner the hand is 0.9 of the way near (cornerTick)
-      need(woke.lit > 0.9 && woke.re > rest.re, `a hand by the corner did not wake it: its light all there and its ring larger (${JSON.stringify(woke)}, at rest ${JSON.stringify(rest)})`);
-      await move('pointerleave', cw - 30, ch - 30); const slept = await poll((k) => k.lit < rest.quiet + 0.02);
-      need(slept.lit < rest.quiet + 0.02, `the hand gone, the corner did not go quiet again (${JSON.stringify(slept)})`); console.log('corner  ', 'rest, woken, quiet again', rest.lit, woke.lit, slept.lit); }
-    await enter(); await falling('Enter on the about link'); await there('Enter on the about link');
+      await nap(700); s = await js('__basin.melt'); const sf = await js('__basin.fall');
+      need(s.p === null && !/about\.html$/.test(await js('location.pathname')), `in the stone a tap in the corner started a melt to the about page (${JSON.stringify(s)})`);
+      need(sf.f !== null || sf.in !== null, `in the stone a tap in the corner did not fall into the copy there, as a tap anywhere does (${JSON.stringify(sf)})`); }
+    let c = await wall(); console.log('melt    ', 'at rest', JSON.stringify(c));
+    // at rest the corner is the wall like any other part of it (2026-11-30: the lens there made a round body an oval and warped the grid): no lens, every body's light whole, no field. And a hand by the corner wakes nothing
+    need(c && c.p === null && c.bent === false && c.bodies === 1 && c.field === 0, `at rest the wall is bent or dimmed, or a melt is under way (${JSON.stringify(c)})`);
+    { const cw = await js('innerWidth'), ch = await js('innerHeight');
+      await js(`document.querySelector('canvas').dispatchEvent(new PointerEvent('pointermove', { clientX:${cw - 30}, clientY:${ch - 30}, pointerId:1, pointerType:'mouse', isPrimary:true, bubbles:true, buttons:0 })), 1`); await nap(1200);
+      const near = await js('__basin.melt'), cur = await js(`getComputedStyle(document.querySelector('canvas')).cursor`);
+      need(near.p === null && near.bent === false && near.bodies === 1 && near.field === 0, `a hand by the corner bent or dimmed the wall (${JSON.stringify(near)})`);
+      need(cur === 'pointer', `a hand in the corner is not told it leads somewhere: the cursor there is ${cur}`); }
+    // the crossing itself: the bodies go out one by one (the count of those over half lit only falls, and ends at 1), the one that stays keeps all its light and its place, nothing bends, and it is no blink (a third of them still lit 600 ms in)
+    { const t0 = Date.now(); await enter(); await melting('Enter on the about link'); let keep = null, last = 48, rose = false, bent = false, dimmed = 1, moved = 0, early = null, end = null;
+      for (let i = 0; i < 120; i++) { const m = await js('window.__basin ? __basin.melt : null').catch(() => null); if (!m || m.p === null || !m.keep) break; if (m.lit > last) rose = true; last = m.lit; bent = bent || m.bent; dimmed = Math.min(dimmed, m.keep.lit);
+        if (keep) moved = Math.max(moved, Math.abs(m.keep.x - keep.x), Math.abs(m.keep.y - keep.y), Math.abs(m.keep.i - keep.i)); keep = m.keep; if (early === null && Date.now() - t0 >= 600) early = m.lit; end = m; await nap(40); }
+      console.log('melt    ', 'lit 600 ms in', early, '; at the end', end && end.lit, 'lit, field', end && end.field, '; the one that stays', JSON.stringify(keep));
+      need(keep && !rose && !bent && dimmed === 1 && moved === 0, `leaving the wall, a body came back on, a lens bent the wall, or the body that stays dimmed or moved (came back ${rose}, bent ${bent}, its least light ${dimmed}, moved ${moved})`);
+      need(end && end.lit === 1 && end.field > 0.9, `at the end of the crossing ${end && end.lit} bodies are lit, not the one, or the field is not up (${JSON.stringify(end)})`); need(early === null || early >= 16, `600 ms after the key only ${early} of 48 bodies are lit: they went out together, not one by one`);
+      await there('Enter on the about link');
+      // the about page opens on that body where it stood, and then grows it to its own size and place (about.html FROM): the hand-over within a pixel, then settled, larger, on the page's own hole
+      const f0 = await js('window.__field || null'); need(f0 && f0.from && keep && Math.abs(f0.from.x - keep.x) <= 1 && Math.abs(f0.from.y - keep.y) <= 1 && Math.abs(f0.from.r - keep.r) <= 0.5, `the about page did not open on the body the wall left lit: the wall's ${JSON.stringify(keep)}, the page's ${JSON.stringify(f0 && f0.from)}`);
+      need(f0 && f0.left > 0.5 && Math.abs(f0.x - keep.x) < 6 && Math.abs(f0.r - keep.r) < 2, `half a second after arriving the body has already left its place in the grid (${JSON.stringify(f0)})`);
+      let f1 = null; for (let i = 0; i < 100 && !(f1 && f1.left === 0); i++) { await nap(100); f1 = await js('window.__field || null'); }
+      console.log('grown   ', JSON.stringify({ from:f0 && f0.from, to:f1 })); need(f1 && f1.left === 0 && f1.r > keep.r && f1.r === (await js('innerWidth < 760 ? 22 : 32')), `the body did not grow to the about page's own size (${JSON.stringify(f1)})`); }
     await wall(); const W = await js('innerWidth'), H = await js('innerHeight');
     const cornerTap = async () => { for (const t of ['pointerdown', 'pointerup']) await js(`document.querySelector('canvas').dispatchEvent(new PointerEvent('${t}', { clientX:${W - 14}, clientY:${H - 14}, pointerId:1, pointerType:'mouse', isPrimary:true, bubbles:true, buttons:${t === 'pointerup' ? 0 : 1} })), 1`); };
-    const settle = async (what) => { let c = null; for (let i = 0; i < 80 && !(c && c.p === null); i++) { await nap(100); c = await js('window.__basin ? __basin.corner : null').catch(() => null); }   // a fall turned round, or the way back: the corner lets go and the wall is as it was
-      need(c && c.p === null && /\/$|index\.html$/.test(await js('location.pathname')), `${what}: the corner did not let go on the wall (${JSON.stringify(c)})`); };
-    await cornerTap(); await falling('a tap in the bottom right corner'); await nap(500);   // Escape part of the way down: back out, and still on this page
+    const settle = async (what) => { let c = null; for (let i = 0; i < 120 && !(c && c.p === null && c.bodies === 1); i++) { await nap(100); c = await js('window.__basin ? __basin.melt : null').catch(() => null); }   // a melt turned round, or the way back: over, and the wall as it was (the bodies ease back on for a second after the melt itself has ended)
+      need(c && c.p === null && c.bodies === 1 && c.field === 0 && /\/$|index\.html$/.test(await js('location.pathname')), `${what}: the melt did not end on the wall, its bodies whole (${JSON.stringify(c)})`); };
+    await cornerTap(); await melting('a tap in the bottom right corner'); await nap(500);   // Escape part of the way: back, and still on this page
     await js(`dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true })), 1`);   // made in the page, as the taps are: a real Escape through the debugger hides a headless tab, and a hidden tab draws no frames
-    await settle('Escape during the fall into the corner');
-    // the back of the corner is the about page's field, drawn a second time by the piece (index.html aboutHole, the uBk pass): the two must put the hole and the dots in one place, at every window size.
+    { const m = await js('__basin.melt'); need(m.p !== null && m.v < 0, `Escape part of the way through the melt did not turn it round (${JSON.stringify(m)})`); }
+    await settle('Escape during the melt');
+    // the field the melt brings up is the about page's own, drawn a second time by the piece (index.html aboutHole, the uBk pass): the two must put the hole and the dots in one place, at every window size.
     // The piece sums the about page's title from its .hero rules; each size here stands on another branch of that sum
     const SIZES = [[W, H], [390, 844], [700, 800], [1280, 800], [560, 500], [320, 480]];   // this window; a phone (the lede in 3 lines); the middle layout; the wide one; narrow and short (the lede in 2 lines, once summed as 3); small enough that the hole rests on its floor
     const atSize = async ([w, h], read) => { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:false }); let v = null; for (let i = 0; i < 30 && !v; i++) { await nap(150); v = await js(`innerWidth === ${w} && innerHeight === ${h} ? (${read}) : null`).catch(() => null); } return v; };
-    const holes = []; for (const s of SIZES) holes.push(await atSize(s, 'window.__basin && __basin.corner.hole'));
+    const holes = []; for (const s of SIZES) holes.push(await atSize(s, 'window.__basin && __basin.melt.hole'));
     await send('Emulation.clearDeviceMetricsOverride'); await nap(900); await settle('back at the first window size');
-    await cornerTap(); await falling('a tap in the bottom right corner'); await there('a tap in the bottom right corner');
+    // asked for less motion: straight there, no melt (the page changes well inside the melt's own 1.8 s)
+    { await send('Emulation.setEmulatedMedia', { features:[{ name:'prefers-reduced-motion', value:'reduce' }] }); const t0 = Date.now(); await enter(); let at = '', saw = 0; while (Date.now() - t0 < 4000 && !/about\.html$/.test(at)) { const m = await js('window.__basin ? __basin.melt.p : null').catch(() => null); if (m > 0) saw = m; await nap(50); at = await js('location.pathname').catch(() => ''); }
+      need(/about\.html$/.test(at) && saw === 0, `asked for less motion, Enter on the about link did not go straight there (at ${at}, a melt seen at ${saw})`); await send('Emulation.setEmulatedMedia', { features:[] }); await nap(300); await wall(); }
+    await cornerTap(); await melting('a tap in the bottom right corner'); await there('a tap in the bottom right corner');
+    for (let i = 0, l = 1; i < 100 && l !== 0; i++) { await nap(100); l = await js('window.__field ? __field.left : 1').catch(() => 1); }   // the body grown and home: the settled field is what the six sizes compare
     for (const [i, s] of SIZES.entries()) { const hole = holes[i], fld = await atSize(s, 'scrollY === 0 && window.__field && __field.sized === innerWidth + "x" + innerHeight ? __field : null'); console.log('field   ', s.join('x'), JSON.stringify({ piece:hole, about:fld }));
-      need(hole && fld && ['x', 'y', 'r', 'E', 'P'].every((k) => Math.abs(hole[k] - fld[k]) <= (k === 'x' || k === 'y' ? 1 : 0)), `at ${s.join(' x ')} the corner's back and the about page's field do not agree: the piece draws ${JSON.stringify(hole)}, the about page ${JSON.stringify(fld)} (index.html aboutHole against about.html field())`); }
+      need(hole && fld && ['x', 'y', 'r', 'E', 'P'].every((k) => Math.abs(hole[k] - fld[k]) <= (k === 'x' || k === 'y' ? 1 : 0)), `at ${s.join(' x ')} the melt's field and the about page's do not agree: the piece draws ${JSON.stringify(hole)}, the about page ${JSON.stringify(fld)} (index.html aboutHole against about.html field())`); }
     await send('Emulation.clearDeviceMetricsOverride'); await nap(600);
-    // the way back: the about page's own link (pointed at this build, where it names the live one), its words sinking into its dots, and the wall opening out of its corner
+    // the way back: the about page's own link (pointed at this build, where it names the live one), its words sinking into its dots, and the wall's bodies coming up out of that field: the melt, reversed
     feedFrom = errors.length;                                    // from here the about page's live frame may ask the real spring
     let home = false; for (let i = 0; i < 40 && !home; i++) { await js('scrollTo(0, document.documentElement.scrollHeight), 1'); await nap(150); home = await js(`!!document.querySelector('a[data-piece="home"]')`); }   // the page furnishes itself on a scroll: its links are there after one
     need(home, 'the about page has no way back to the piece');
     if (home) await js(`document.querySelectorAll('a[data-piece="home"]').forEach((a) => { a.href = ${JSON.stringify(url)}; }), document.querySelector('a[data-piece="home"]').click(), 1`);
-    let back = null; for (let i = 0; i < 80 && !(back && back.p > 0); i++) { await nap(100); back = await js('window.__basin ? __basin.corner : null').catch(() => null); }
-    need(back && back.p > 0.3, `back from the about page the wall did not open out of the corner (${JSON.stringify(back)})`);
+    let back = null; for (let i = 0; i < 80 && !(back && back.p > 0); i++) { await nap(100); back = await js('window.__basin ? __basin.melt : null').catch(() => null); }
+    need(back && back.p > 0.3 && back.v < 0 && back.field > 0.1 && back.bodies < 0.9, `back from the about page the wall did not open on that page's field with its bodies still to come up (${JSON.stringify(back)})`);
     await settle('the way back from the about page');
   } else { await enter(); await there('Enter on the about link'); }
   if (png) { const { data } = await send('Page.captureScreenshot', { format:'png' }); fs.writeFileSync(png, Buffer.from(data, 'base64')); console.log('wrote', png); }
   const bad = errors.filter((e, i) => !/\/nofeed\//.test(e) && !(i >= feedFrom && /\/feed\/now\.json/.test(e)));   // and once the about page is scrolled its live frame asks the real spring, which may be down: not this build's error, and excused only from then on          // ?spring=nofeed/ is a spring that is not there on purpose: its 404 is the test, not an error
   need(bad.length === 0, `${bad.length} errors logged: ${bad.slice(0, 3).join(' | ')}`);
-  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : isGrid ? 'PASS: water, the grid: in, through, back, a hold, out, alone, two fingers; every dot drawn once; hearts in and out of step; the corner and the about link both reach the about page, Escape backs out of the corner, and the way back opens out of it; no errors' : 'PASS: water, the default look, the hand, the rim, the about link by a key, no errors');
+  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : isGrid ? 'PASS: water, the grid: in, through, back, a hold, out, alone, two fingers; every dot drawn once; hearts in and out of step; one change of look in a fall and no lean inside; nothing bent at rest; the corner and the about link both leave the wall one body at a time for the about page, which opens on the one that stayed and grows it; Escape turns that round, less motion goes straight there, and the way back comes up out of its field; no errors' : 'PASS: water, the default look, the hand, the rim, the about link by a key, no errors');
 } finally { ws.close(); }
 process.exit(fails.length ? 1 : 0);

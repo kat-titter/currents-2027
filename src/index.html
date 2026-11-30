@@ -29,7 +29,7 @@
   body.doc #code { display:none; }                               /* the document shows the prompt beside the mirror */
   #about { position:fixed; right:28px; bottom:22px; font-size:11.5px; color:rgba(138,141,147,.2); text-decoration:none; padding:8px 0 8px 13px; text-shadow:0 0 6px var(--ink), 0 0 2px var(--ink); transition:color .5s; }   /* the one way out of the water, barely there: the page about the piece */
   #about:hover, #about:focus-visible { color:var(--bone); transition-duration:.2s; }   /* found by a hand or a key, it reads; a tap goes straight through */
-  body.wall #about { opacity:0; pointer-events:none; }   /* on the wall the way to the about page is the heavy corner itself (cornerLens); the link stays for a key or a screen reader, unseen until it has focus */
+  body.wall #about { opacity:0; pointer-events:none; }   /* on the wall the way to the about page is a tap in the bottom right corner (meltGo); the link stays for a key or a screen reader, unseen until it has focus */
   body.wall #about:focus-visible { opacity:1; }
   body.sink #about, body.doc #about, body.framed #about { display:none; }   /* in the stone, in a document, or framed by another page: only the water */
   @media (max-width:600px) { h1 { left:16px; top:16px; font-size:16px; } #about { right:16px; bottom:13px; } }
@@ -58,7 +58,7 @@ for (const [name, value] of new URLSearchParams(location.search)) { if (value ==
 if (window.top !== window.self) document.body.classList.add('framed');
 if (params.has('sink')) document.body.classList.add('sink');
 if (params.has('doc')) document.body.classList.add('doc');
-const WAY_OUT = !['framed', 'sink', 'doc'].some((c) => document.body.classList.contains(c));   // in the stone, in a document, or framed by another page there is only the water: no about link (the CSS hides it by these same classes) and no heavy corner to fall through
+const WAY_OUT = !['framed', 'sink', 'doc'].some((c) => document.body.classList.contains(c));   // in the stone, in a document, or framed by another page there is only the water: no about link (the CSS hides it by these same classes) and no way to it from the wall's corner
 const SPRING_HOME = '', POINTER_HOME = 'https://kat-titter.github.io/vanitas-veritas/verse/spring.json';                           // the spring's public address, once it has one; until then, on the web, the water is off
 let SPRING = params.has('spring') ? (params.get('spring') || 'feed/') : SPRING_HOME;
 if (!SPRING && !params.get('img')) fetch(POINTER_HOME + '?t=' + Date.now(), { cache:'no-store' }).then((r) => r.json()).then((j) => { if (j && j.feed) SPRING = j.feed; }).catch(() => {});   // on either public address: where the spring is now (one pointer, which sink.py rewrites)
@@ -85,7 +85,7 @@ const TAP = [0.5, 0.5 + 0.27];
 // ?kx=<digits> keeps only those moves (kx=25: the hole and the lost line).
 const K = Math.max(0, Math.min(1, parseFloat(params.get('k')) || 0)), KX = params.get('kx') || '123456789', kOn = (n) => K > 0 && KX.includes(n);
 const kNum = (name, def) => params.has(name) ? Math.max(0, Math.min(1, parseFloat(params.get(name)) || 0)) : def;   // a strength of its own, 0 to 1
-const KD = kOn('9') ? kNum('kd', 1) : 0, KN = kNum('kn', K), KLEAN = K > 0 && params.has('kn'), KF = kNum('kf', K), KFACE = K > 0 && params.has('kf');
+const KD = kOn('9') ? kNum('kd', 1) : 0, KN = kNum('kn', K), KF = kNum('kf', K), KFACE = K > 0 && params.has('kf');
 const KE = K > 0 ? kNum('kb', 0) : 0, KC = K > 0 && params.has('kc') ? (params.get('kc') === 'rim' ? 'rim' : 'none') : '';
 const KM = K > 0 ? kNum('km', 0) : 0;   // memory: how much longer the slow patches hold a dream
 const KV = K > 0 ? kNum('kv', 0) : 0;   // the fold: how far the basin folds over itself
@@ -103,7 +103,7 @@ const HEART_ON = (new URLSearchParams(location.search).get('r') || 'grid') === '
    DIA: a ball's width in copy heights; FILL: the share of its atlas frame the ball fills; NF frames, AN to a side, PX each; LOOP seconds a turn at a beat of BL seconds;
    DIM: the most of its light a wholly dry body would lose; PACE: how fast the wall plays the clip (half: the clip swells five times a loop, once a second, which read as blinking; at half, a swell every two seconds);
    the palpitation, one body at a time: SLIP, HURRY: how far under and over its own pace that body runs, each for PAL_S seconds, eased over SLIP_S seconds; GLOW: how much lighter it is meanwhile, SHADE: how much of their light the eight bodies round it give up, so it stands in a pool of shade and is found at a glance;
-   REST: seconds the wall keeps before another body may take one; F0: the frame the about page's first body stands on as it opens (the corner's back draws it there too) */
+   REST: seconds the wall keeps before another body may take one; F0: the frame the about page's first body stands on as it opens (the melt to that page draws it there too) */
 const HEART_DIA = 1.38, HEART_FILL = 0.9, HEART_NF = 64, HEART_AN = 8, HEART_PX = 416, HEART_LOOP = 5.2, HEART_BL = 1.07, HEART_DIM = 0.45, HEART_PACE = 0.5, HEART_SLIP = 1.6, HEART_HURRY = 0.8, HEART_SLIP_S = 1.2, HEART_PAL_S = 3, HEART_GLOW = 0.5, HEART_SHADE = 0.25, HEART_REST = 4, HEART_F0 = 1.66, HEART_BODY = 4.2;
 const heart = { tex:null, a:0, at:0 };
 const WALL_CODE = 0.5;     // on the wall, how far the dots round a drain may turn to code: the share that turns out in the field (all the way was a black disc)
@@ -314,7 +314,7 @@ display: `
 uniform sampler2D uDye;
 uniform vec2 uCenter, uRes, uCursor, uTapQ;
 uniform float uS, uTime, uCursorOn, uHold, uGrip, uWater, uPlug, uDrip, uGlass;
-uniform float uOwn, uTw, uKAll, uCLit; uniform vec4 uBk, uBk2, uFar, uFar2; uniform vec2 uLatN; uniform vec4 uLens, uLens2, uWrap, uPt, uLat;    // the fall into a hole: the lens (its centre in pixels, its strength Re^2 in pixels^2, minus for the white hole, 1 when on); uCLit: how much of the corner's light and dimming shows (cornerLens's lit, 0 to 1); the wall's period in pixels and this copy's cell, half size in basin units, where it is cut; the one point (centre, radius, how bright). All 0: none
+uniform float uOwn, uTw, uKAll, uCLit; uniform vec4 uBk, uBk2, uFar, uFar2; uniform vec2 uLatN; uniform vec4 uLens, uLens2, uWrap, uPt, uLat;    // the fall into a hole: the lens (its centre in pixels, its strength Re^2 in pixels^2, minus for the white hole, 1 when on); uLens2, uTw, uCLit: the heavy corner's lens, which the piece had until 2026-11-30 (a mass off the bottom right corner). Nothing sets it as a lens now: the melt to the about page sets uLens2 once, with a mass past everything, so that the field pass below (uBk) covers the whole screen, unturned. The corner's branches further down are left as they were, unused; the wall's period in pixels and this copy's cell, half size in basin units, where it is cut; the one point (centre, radius, how bright). All 0: none
 uniform vec4 uRQ[4]; uniform float uRN;          // other hands: where (basin units), grip, and 1 if the hand is at the sink
 uniform vec4 uBub[16]; uniform float uBs[16];       // uBs: each bubble's own seed, for its wobble and the way it tears                              // soap bubbles on the water: centre, radius, how present (they swell slowly, then pop)
 const vec3 BONE = vec3(0.84, 0.885, 0.93);   /* one light for the whole piece: the cool white of the stainless sink, the wall's HSTEEL (2026-11-30: no film colours after the redesign) */
@@ -736,12 +736,12 @@ float hframe(vec2 uv, float f){ return textureLod(uHA, (vec2(mod(f, ${HEART_AN}.
 float hbody(vec2 uv, float ph){ float x = ph*${HEART_NF}., f0 = floor(x), f1 = mod(f0 + 1., ${HEART_NF}.); return mix(hframe(uv, f0), hframe(uv, f1), x - f0); }
 `, 'before');
         put('display', 'vec2 fc = gl_FragCoord.xy; float lpx = 1.', 'vec3 hcol = vec3(0.); float hmix = 0.; ', 'before');
-        /* the back of the corner: the about page opens on one body of the clip where its hole was (about.html field()), ${HEART_BODY} dark radii wide each way, on frame ${HEART_F0}; the dots give way to it */
+        /* the about page's field as the melt draws it: that page opens on one body of the clip where its hole was (about.html field()), ${HEART_BODY} dark radii wide each way, on frame ${HEART_F0}; the dots give way to it */
         put('display', 'float r = P*(0.085 + 0.19*v)*mag*0.85;', `float r = P*(0.085 + 0.19*v)*mag*0.85*smoothstep(0.85, 1.05, at/(${HEART_BODY}*RH));`, 'swap');
         put('display', 'c += kiri(pa/6.28318 + 1.)*0.8*smoothstep(1.0, 0.0, d1)', `{ vec2 buv = p/(2.*${HEART_BODY}*RH/${HEART_FILL}) + 0.5; if (buv.x > 0. && buv.y > 0. && buv.x < 1. && buv.y < 1.) { float f0 = floor(${HEART_F0}), f1 = f0 + 1.;
       vec2 a0 = (vec2(mod(f0, ${HEART_AN}.), floor(f0/${HEART_AN}.)) + clamp(buv, 0.004, 0.996))/${HEART_AN}., a1 = (vec2(mod(f1, ${HEART_AN}.), floor(f1/${HEART_AN}.)) + clamp(buv, 0.004, 0.996))/${HEART_AN}.;
       c = max(c, HSTEEL*smoothstep(0.05, 0.92, mix(textureLod(uHA, a0, 0.).r, textureLod(uHA, a1, 0.).r, ${HEART_F0} - f0))*uBk2.w); } }
-    if (uBk2.w <= 0.) `, 'before');   /* the old ring of light only until the clip is in */
+    if (uBk2.w == 0.) `, 'before');   /* the old ring of light only until the clip is in (under 0: no body and no ring, the wall's own body stands there) */
         put('display', 'float rc = max(min(uCW.x, uCW.y) - uCW.z, 0.11);', `if (uHB.x > 0.) { vec2 hq = q; float hb = 0., hsz = uHB.y*2.*uCW.y;
       if (uHG.z > 0.) { vec2 hd = hq - uHG.xy; hq -= hd*2.5*uHG.z*uHG.z/(dot(hd, hd) + uHG.w*uHG.w); }
       for (int j = 0; j < 9; j++) { vec2 huv = (hq - vec2(float(j % 3 - 1)*2.*uCW.x, -float(j/3 - 1)*2.*uCW.y))/hsz; huv.y = -huv.y; huv += 0.5;
@@ -1098,7 +1098,7 @@ function kTick(dt, now){                              // once a frame: the clock
   kq.dr = lastWaterOn ? 0 : 1 - water;                  // 9: how far the basin has drained: 0 while the tap runs, 1 when the water is gone
   kq.dw += (1 + (kDrain(kq.dr, KD*(1 - kq.clear)) - 1)*Math.min(1, 8*left) - kq.dw)*(1 - Math.exp(-dt/0.3));   // the drain's own clock; true again once nothing is left
   kq.w = (1 + ((kOn('1') ? 1 - 2*Math.min(1, 1.5*KN)*kBack(simTime) : 1)*(kOn('6') ? kSkip(simTime) : 1) - 1)*wild)*kq.dw;
-  kq.lean += ((KLEAN ? 0.05*Math.max(-1.8, Math.min(2.5, kq.w - 1)) : 0) - kq.lean)*(1 - Math.exp(-dt/0.25));   // ?kn: the clock, drawn as a lean to the hole
+  /* the clock is no longer drawn as a lean to the hole (kq.lean stays 0, uKT with it): each time a heart skipped and its clock stumbled, the whole picture inside a copy swelled by up to 7.5% and came back over two seconds, a zoom in and out */
   if (KV > 0) { const T = 46, n = Math.floor(simTime/T), x = simTime - n*T, at = 12 + 10*kh(n + 0.2);   // ?kv: once in every 46 s the basin folds over (7 s), lies mirrored (6 s) and opens (7 s); never in the clear breath
     kq.fold += (KV*kss(at, at + 7, x)*(1 - kss(at + 13, at + 20, x))*(1 - kq.clear) - kq.fold)*(1 - Math.exp(-dt/0.2)); }
   const lag = kOn('6') ? 0.9*KN : 0;                    // 6: the picture runs up to 0.9 s behind its current
@@ -1160,7 +1160,7 @@ const GRID_RS = [2.9, 3.2, 3.45, 3.56, 3.71, 3.83, 3.92, 4.0];
 const GRID_MARGIN = 0.3;                              // how far a copy reaches past its cell, as a share of the cell's smaller half: there its dots and its neighbour's interleave. Wider, and each copy is cropped more
 const GRID_EPS = 0.5;                                 // the most a neighbour's beat can pull a heart's next beat nearer (times f squared, f how far through its own beat it is)
 const gridR = (f) => { const x = f*(GRID_RS.length - 1), i = Math.min(GRID_RS.length - 2, Math.floor(x)); return GRID_RS[i] + (GRID_RS[i + 1] - GRID_RS[i])*(x - i); };
-const grid = RCON === 'grid' ? { cn:{ a:0, b:0, pa:1, pb:1, fall:null },   /* the heavy corner: the hand's pull and the mass's presence, each eased twice; its fall */ hearts:[...Array(GRID_N)].map((_, i) => hNew(3.71, i*0.618, { wv:[], bt:1.1*kh(i + 0.6), lx:0.2 + 0.6*kh(i*1.31 + 0.2) })),   /* every heart starts at its own place in its beat */ z:0, zt:0, zc:0, climb:null, drag:null, sel:0, depth:0, idle:0, slow:0, fall:null, fallHold:false, climbHold:false, home:null, P:null, Z:1, hover:-1,   /* z: how far into copy sel (0 wall, 1 in), zt: where it is heading, slow: floating up; zc: the pull's stretch, eased; climb: the pull as the hand has it; drag: where it began; depth: falls through this drain; idle: seconds alone; fall: {s, v, x, y}; home: sel's own tile; P: the wall's period on screen; Z: its scale */ tiles:[], cr:0, label:null, ox:0, oy:0, vx:0, vy:0, hx:null, hy:null, gh:0 } : null;
+const grid = RCON === 'grid' ? { melt:null,   /* the melt to the about page or back from it: { p, v, hold }, p 0 on the wall and 1 on that page's field */ hearts:[...Array(GRID_N)].map((_, i) => hNew(3.71, i*0.618, { wv:[], bt:1.1*kh(i + 0.6), lx:0.2 + 0.6*kh(i*1.31 + 0.2) })),   /* every heart starts at its own place in its beat */ z:0, zt:0, zc:0, climb:null, drag:null, sel:0, depth:0, idle:0, slow:0, fall:null, fallHold:false, climbHold:false, home:null, P:null, Z:1, hover:-1,   /* z: how far into copy sel (0 wall, 1 in), zt: where it is heading, slow: floating up; zc: the pull's stretch, eased; climb: the pull as the hand has it; drag: where it began; depth: falls through this drain; idle: seconds alone; fall: {s, v, x, y}; home: sel's own tile; P: the wall's period on screen; Z: its scale */ tiles:[], cr:0, label:null, ox:0, oy:0, vx:0, vy:0, hx:null, hy:null, gh:0 } : null;
 // ?nav=lost (with the grid; Kat 2026-11-21, "bumpy, hard to navigate multiverse. lost"): the copies sit on a loop that wraps past every edge. The hand's motion pushes the field, friction slows it,
 // and every cell's edge is a small bump it sticks on; a stranger beat of the drain's heart kicks it a cell aside; alone, it drifts. With no words, you cannot tell which universe you are in
 const NAV = !!grid && params.get('nav') === 'lost';
@@ -1233,7 +1233,7 @@ function gridLayout(){                                // as many columns as make
 // that point, folded along a ring that closes in on the drain you fell into, and you are where you began, one more pearl ring round the drain. The way out is through, and through again:
 // (Kat, the same night: "if you fall into one hole, it then takes like the whole sink basin ... almost you have to struggle to find your way out. You could keep falling back through the hole")
 // to leave, pull from the drain out to the rim against its pull; let go short and you slide back in. Esc, two fingers, or half a minute alone float you back up to the wall
-const FALL = 5.2, F1 = 0.46, F2 = 0.54;               // seconds, the whole loop (3.6 until Kat, 2026-11-22: "a little bit too fast"); the singularity lies between F1 and F2 of it
+const FALL = 7.8, F1 = 0.46, F2 = 0.54;               // seconds, the whole loop: a breath and a half of the clip's 5.2 s (3.6 until 2026-11-22, "a little bit too fast"; 5.2 until 2026-11-30, "more smooth, cohesive, maybe even slower"); the singularity lies between F1 and F2 of it
 const SLIDE0 = 0.3, SLIDE1 = 0.6;                     // of the fall: between these its point drifts from the drain it began in to the far side's. Chosen to span the time no copy's dots can be told apart (measured on main: dark from 0.32 to 0.57), so the drift is never seen against a copy
 const FAR0 = 0.36, FAR1 = 0.64;                       // of the fall: between these the far field's mass leaves the copies' (which goes through infinity from F1 to F2) and bridges it. They must lie outside F1 and F2 and either side of 0.5, where the copies' mass is finite on both
 const FAR_FROM = 0.98*(2**FAR_K0 - 1);                // the lens's pull m where the far field's dots begin: FAR_K0 doublings is a squeeze of 2^FAR_K0 = 1 + m; a hair under, so the cut never clips a dot
@@ -1272,24 +1272,24 @@ function fallLens(F){                                 // where the fall has got 
     fm = (f < 0.5 ? 1 : -1)*Math.exp(hermite((f - FAR0)/span, y0, d0, y1, d1)); fk = Math.cos(Math.PI*kss(F1, F2, f))**2; }
   return { x, y, f, m:c.m, fm, fk, round:kss(0, 0.2, f)*kss(1, 0.8, f), pt:kss(c.top - 1.2, c.top - 0.1, c.L), gone:c.gone };
 }
+const fallWet = () => { const F = grid.fall; if (!F) return null; const w = ease5((F.s/FALL - FAR0)/(FAR1 - FAR0)); return F.to === 1 ? w : F.to === 0 ? 1 - w : 1; };   /* how much of the dotted water shows in place of the bodies, on every copy, in a fall (gridDraw says why); null: no fall */
 function gridLens(){                                  // the lens this frame, if any: the fall's; or, going in or pulling out, the drain bending the space round it
   if (grid.fall) return fallLens(grid.fall);
   const t = grid.home, h = drainPx(t.S), m = (h*(1.5*Math.sin(Math.PI*kss(0, 1, grid.z)) + 2.6*grid.zc))**2;
   return m > 0.05 ? { x:t.cx, y:t.cy, m, round:Math.min(1, Math.sqrt(m)/(0.4*h)), pt:0 } : null;
 }
-// the heavy corner (Kat 2026-11-22: "at the bottom right corner, imagine like a peeling of the corner of the screen ... like maybe it feels like gravity's a little bit stronger there. It's dark ...
-// and then you could slip down it, and oh, all of a sudden you flip on the backside, and it's documentation"). A second, small mass lies just off the wall's bottom right corner, the same
-// point lens as a drain's: at rest the lattice near the corner is bent toward it and dims. A hand near it and it pulls harder. A tap there, or a drag into it, and the mass grows as a
-// drain's does in a fall, its ring sweeping out over the wall. Inside the ring is the back of the same fabric, the field of dots the page about the piece opens on, so when the ring has left the screen that page is already there: the far side, with no dark between. No word and no mark on the wall says so.
+// the way to the page about the piece: the last heart (2026-11-30). Until then a small mass lay off the wall's bottom right corner, a point lens whose ring swept the wall and showed the about page as its back: at rest it bent
+// the bodies near it out of round and warped the grid. Now nothing on the wall bends or dims at rest. A tap in the bottom right corner, a drag into it, or the unseen about link by a key, and the wall's bodies go out one by one, each on
+// its own beat, while a flat field of dots comes up (the uBk pass, once over the whole screen). One body stays lit, exactly where it stood in the grid: the one nearest where the about page keeps its own (keepTile). The page changes between
+// two frames that agree, and there that body grows to the about page's size and drifts to its place (about.html FROM). Back from that page: its field with its own body, and the wall's bodies come up together out of it (a plain melt).
 const CROSS = '<style id="cross">@view-transition { navigation:auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration:1.5s; animation-timing-function:cubic-bezier(.45,0,.25,1); }</style>';
-const crossing = (on) => { const s = document.getElementById('cross'); if (on && !s) document.head.insertAdjacentHTML('beforeend', CROSS); if (!on && s) s.remove(); };   // the page change at the end of the fall is a crossing: the two pages' frames melt into each other (a cross-document view transition, where the browser has them; elsewhere a plain change between two frames that already agree). The rule goes in as the fall begins: put in at the moment of leaving, Chrome 158 waited 4 s and then cut. A fall backed out of takes it away again. Only this way: from the about page the same rule stalled every page change by 4 s (Chrome 156 and 158, cause not found), so the way back is a plain change between two frames made to agree (about.html LEAVE, cornerBack)
-const CORNER_T = 2.8;                                 // seconds, from the tap to the far side
+const crossing = (on) => { const s = document.getElementById('cross'); if (on && !s) document.head.insertAdjacentHTML('beforeend', CROSS); if (!on && s) s.remove(); };   // the page change at the end of the fall is a crossing: the two pages' frames melt into each other (a cross-document view transition, where the browser has them; elsewhere a plain change between two frames that already agree). The rule goes in as the fall begins: put in at the moment of leaving, Chrome 158 waited 4 s and then cut. A fall backed out of takes it away again. Only this way: from the about page the same rule stalled every page change by 4 s (Chrome 156 and 158, cause not found), so the way back is a plain change between two frames made to agree (about.html LEAVE, meltBack)
+const MELT_T = 2.8, MELT_BACK = 1.8, MELT_ALL = 0.55;  // seconds from the tap to the about page's first frame, long enough for every heart to beat twice; seconds for the way back; and the part of the way by which any body still lit goes out without waiting for its beat
+const keepTile = () => { const o = aboutHole(view.w, view.h); let best = null, bd = 1e9; for (const t of grid.tiles) { if (!t.own || t.cx < 0 || t.cy < 0 || t.cx > view.w || t.cy > view.h) continue; const d = Math.hypot(t.cx - o.x, t.cy - o.y); if (d < bd - 0.5) { bd = d; best = t; } } return best; };   /* the body that stays: the one nearest where the about page keeps its own */
+const keepHole = (t) => { const r = HEART_DIA*t.hh/HEART_BODY; return { x:t.cx, y:t.cy, r, E:2.5*r, P:aboutHole(view.w, view.h).P }; };   /* that body as the about page's field holds one: its dark radius, and the dots bent round it as far as that page bends them (E 2.5 dark radii) */
 const ease5 = (x) => { x = Math.max(0, Math.min(1, x)); return x*x*x*(x*(6*x - 15) + 10); };   // slow in, slow out
-const cornerReach = () => Math.max(72, 0.2*Math.min(view.w, view.h));   // how far from the corner a tap still falls into it: about as far as its film shows
-const cornerZone = (x, y) => WAY_OUT && !grid.zt && !grid.fall && Math.hypot(view.w - x, view.h - y) < cornerReach();   // on the wall: is this in the heavy corner?
-const CORNER_OFF = 0.07, CORNER_REST = 0.12, CORNER_WAKE = 0.02, CORNER_HAND = 0.06;   // of the screen's short side: how far past the corner the mass lies (each way), its ring's radius at rest, how much it grows as it wakes (a hand near, or the fall begun), and how much further a hand brings it on
-const CORNER_QUIET = 0.4, CORNER_TURN = 0.1;          // at rest (Kat 2026-11-29: "make the corner more subtle"): how much of its light and of its dimming is there, and its turn in radians at the ring (0.25 awake). Awake, all of it, as before
-const BACK_PAST_REST = 1.00005;                       // the fabric's back is drawn inside the ring once the ring is this much larger than at rest. At rest it is not: the little of the ring's inside that is on screen stays dark but for the ring's own light. The hair over 1 keeps it so while a hand's pull dies away (cornerTick eases it toward 0 and never sets it there)
+const cornerReach = () => Math.max(72, 0.2*Math.min(view.w, view.h));   // how far from the bottom right corner a tap still goes to the about page
+const cornerZone = (x, y) => WAY_OUT && !grid.zt && !grid.fall && Math.hypot(view.w - x, view.h - y) < cornerReach();   // on the wall: is this in the corner that leads to the about page?
 function aboutHole(W, H){                             // the about page's field (about.html field(), size()): its pitch and its hole, for a window W by H. That page measures its title; here the title's top is summed from its .hero rules, each a named value below.
   // Change a rule there and src/check.mjs says so: it reads the hole from both pages at six window sizes and fails when they part
   const small = W < 760, E = small ? 56 : 80;
@@ -1308,36 +1308,17 @@ function aboutHole(W, H){                             // the about page's field 
   const holeY = Math.max(E*1.7 + 40, Math.min(H*(small ? 0.31 : 0.40), titleTop - E*2.1));   // above the title, never behind it
   return { x:small ? W*0.5 : W*0.72, y:holeY, r:small ? 22 : 32, E, P:W < 600 ? 9 : 10 };
 }
-function cornerLens(){                                // the corner's lens this frame, if any: where its mass is (page pixels, off the screen) and its strength Re^2
-  if (!WAY_OUT) return null;                         // no way out of this page: no mass, so nothing bends (cornerZone, cornerFall and cornerBack each ask WAY_OUT too)
-  const c = grid.cn, u = Math.min(view.w, view.h), x = view.w + CORNER_OFF*u, y = view.h + CORNER_OFF*u, far = Math.hypot(x, y), rest = CORNER_REST*u;
-  const fp = c.fall ? ease5(c.fall.p) : 0, wake = Math.max(c.b, kss(0, 0.3, fp));   // 0 at rest, 1 under a hand or once the fall is under way
-  let R = u*(CORNER_REST + CORNER_WAKE*wake + CORNER_HAND*c.b)*c.pb;      // at rest its ring shows a little in the corner, so there is something to find; under a hand it comes further on
-  if (c.fall) R = Math.exp(Math.log(Math.max(1, R)) + (Math.log(1.9*far) - Math.log(Math.max(1, R)))*fp);   // falling, it grows in equal ratios, to well past the far corner: the ring sweeps the whole wall and leaves its back behind it
-  const tw = (CORNER_TURN + (0.25 - CORNER_TURN)*wake)*c.pb*(1 - fp) + 0.55*Math.sin(Math.PI*fp);   // the turn, radians at the ring: slight at rest; falling, the fabric turns over as the ring passes and has come to rest by the time the ring is gone, so the back lies as the about page lays it. No winding (Kat 2026-11-28: the whirlpool "is not working ... more like flipping, folding, inverting")
-  return R > 0.5 ? { x, y, m:R*R, R, tw, fp, lit:CORNER_QUIET + (1 - CORNER_QUIET)*wake, hole:aboutHole(view.w, view.h), showsBack:R > BACK_PAST_REST*rest, past:R > 1.07*far, busy:!!c.fall || c.pb < 0.999 } : null;   // showsBack: gridDraw draws the fabric's back inside the ring (the uBk pass). past: the ring has left the screen, and every pixel shows the back (it took the place of the lens's old 'gone'; f.gone on the fall is another thing: the page change has begun)
+function meltGo(){                                    // to the about page: the wall's bodies go out one by one and a field of dots comes up flat round the one that stays; nothing moves and nothing bends
+  if (!WAY_OUT || grid.melt || grid.zt || grid.fall) return false;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { location.href = document.getElementById('about').href; return true; }   // asked for less motion: straight there, whether by a tap, a drag or a key
+  const f = grid.melt = { p:0, v:1, keep:keepTile() }; crossing(true); gridCursor(); setTimeout(() => { if (grid.melt === f) meltThrough(); }, 1000*MELT_T + 1500); return true;   // the timer: a tab that stops drawing still arrives. It ends only the melt that set it: one backed out of and begun again is not cut short by the first one's timer
 }
-function cornerFall(){                                // into the corner: its ring sweeps out over the wall, the fabric turns over at the ring, and its back is the about page's field of dots: no dark between (Kat 2026-11-28: "avoid having it go entirely to black and have something connecting, like more dots")
-  const c = grid.cn; if (!WAY_OUT || c.fall || grid.zt || grid.fall) return false;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { location.href = document.getElementById('about').href; return true; }   // asked for less motion: no fall, straight there, whether by a tap, a drag or a key
-  const f = c.fall = { p:0, v:1 }; crossing(true); gridCursor(); setTimeout(() => { if (grid.cn.fall === f) cornerThrough(); }, 1000*CORNER_T + 1500); return true;   // the timer: a tab that stops drawing still arrives. It ends only the fall that set it: a fall backed out of and begun again is not cut short by the first one's timer
-}
-function cornerThrough(){ const f = grid.cn.fall; if (!f || f.v < 0 || f.gone) return; f.gone = true; f.p = 1; try { sessionStorage.setItem('synkhole.turn', '1'); } catch (e) {} /* the word that tells the about page to join the crossing */ location.href = document.getElementById('about').href; }
-function cornerTick(dt){                              // once a frame: the hand's pull eased in and out, the mass there only on the wall, the fall
-  const c = grid.cn, k = 1 - Math.exp(-dt/0.45), on = !grid.zt && !grid.fall ? 1 : 0;
-  const near = hand.on && on ? kss(1, 0, Math.hypot(view.w - hand.x, view.h - hand.y)/(0.34*Math.min(view.w, view.h))) : 0;
-  c.a += (near - c.a)*k; c.b += (c.a - c.b)*k;         // eased twice: no start and no stop to see
-  c.pa += (on - c.pa)*k; c.pb += (c.pa - c.pb)*k; if (on && c.pb > 0.9995) c.pb = 1;
-  const f = c.fall; if (f) { if (f.hold > 0) f.hold -= dt; else f.p = Math.max(0, Math.min(1, f.p + dt*f.v/CORNER_T)); if (f.p >= 1 && f.v > 0) cornerThrough(); if (f.p <= 0 && f.v < 0) { c.fall = null; crossing(false); gridCursor(); } }
-}
-function cornerBox(l, t){                             // where on the screen the corner's lens shows tile t (outside the ring; inside it is the fabric's back): its edge, each point pushed straight out from the mass
-  const hw = (t.x1 - t.x0)/2 + t.m, hh = (t.y1 - t.y0)/2 + t.m, cx = t.cx, cy = t.cy;
-  const R = Math.sqrt(l.m), b = Math.abs(l.x - cx) < hw && Math.abs(l.y - cy) < hh ? [Math.min(cx - hw, l.x - R), Math.min(cy - hh, l.y - R), Math.max(cx + hw, l.x + R), Math.max(cy + hh, l.y + R)] : [1e9, 1e9, -1e9, -1e9];   // the mass lies in this tile: its picture runs from the ring out
-  for (let k = 0; k < 64; k++) { const e = k >> 4, q = (k & 15)/15*2 - 1, x = cx + (e === 0 ? -hw : e === 1 ? hw : q*hw), y = cy + (e === 2 ? -hh : e === 3 ? hh : q*hh), dx = x - l.x, dy = y - l.y, B = Math.hypot(dx, dy) || 1e-3;
-    const th = (B + Math.sqrt(B*B + 4*l.m))/2, a = l.tw*l.m/(th*th), ca = Math.cos(a), sa = Math.sin(a), sx = l.x + (ca*dx - sa*dy)/B*th, sy = l.y + (sa*dx + ca*dy)/B*th;   // a point at B from the mass is seen at th, turned back by the twist there
-    b[0] = Math.min(b[0], sx); b[2] = Math.max(b[2], sx); b[1] = Math.min(b[1], sy); b[3] = Math.max(b[3], sy); }
-  b[0] = Math.max(0, b[0] - 3); b[1] = Math.max(0, b[1] - 3); b[2] = Math.min(view.w, b[2] + 3); b[3] = Math.min(view.h, b[3] + 3);
-  return b[2] > b[0] && b[3] > b[1] ? b : null;
+function meltThrough(){ const f = grid.melt; if (!f || f.v < 0 || f.gone) return; f.gone = true; f.p = 1; try { sessionStorage.setItem('synkhole.turn', '1'); if (f.keep) { const h = grid.hearts[f.keep.hi], o = keepHole(f.keep); sessionStorage.setItem('synkhole.body', JSON.stringify({ x:o.x, y:o.y, r:o.r, E:o.E, f:(((h.hb % 1) + 1) % 1)*HEART_NF })); } } catch (e) {} /* the word that tells the about page to join the crossing, and the body that stayed: where, how large, on which frame of the clip */ location.href = document.getElementById('about').href; }
+function meltTick(dt){                                // once a frame: the melt, there or back
+  const f = grid.melt; if (!f) return;
+  if (f.hold > 0) { if (!HEART_ON || heart.a > 0.9 || (f.wait = (f.wait ?? 0) + dt) > 4) f.hold -= dt; }   /* back from the about page: a breath on its field first, and not before the clip is in, so the bodies have something to come up as */
+  else f.p = Math.max(0, Math.min(1, f.p + dt*f.v/(f.keep ? MELT_T : MELT_BACK)));
+  if (f.p >= 1 && f.v > 0) meltThrough(); if (f.p <= 0 && f.v < 0) { grid.melt = null; crossing(false); gridCursor(); }
 }
 function lensSee(l, x, y){                            // the wall point seen at screen x, y through lens l, wrapped back near the copy you are in; the display shader's pre-map in main() does the same per pixel
   const dx = x - l.x, dy = y - l.y, k = 1 - l.m/Math.max(1e-3, dx*dx + dy*dy), c = grid.home, [PX, PY] = grid.P;
@@ -1357,29 +1338,28 @@ function lensBox(l, t){                              // where on the screen the 
 function gridAt(x, y){ let best = 0, bd = 1e9; grid.tiles.forEach((t, i) => { const d = Math.hypot(Math.max(t.x0 - x, 0, x - t.x1), Math.max(t.y0 - y, 0, y - t.y1)); if (d < bd) { bd = d; best = i; } }); return best; }
 function gridSim(x, y){                               // a hand on the screen reaches into the copy it sees there, through the lens if there is one
   if (!grid.tiles.length) gridLayout(); if (!grid.tiles.length) return [0.5, 0.5];
-  const l = gridLens(), cl = cornerLens();
-  if (cl) { const dx = x - cl.x, dy = y - cl.y, m = cl.m/Math.max(1e-3, dx*dx + dy*dy), k = 1 - m, a = cl.tw*m, ca = Math.cos(a), sa = Math.sin(a); x = cl.x + (ca*dx + sa*dy)*k; y = cl.y + (-sa*dx + ca*dy)*k; }   // through the corner's lens first, as the shader does
+  const l = gridLens();
   if (l) { const p = lensSee(l, x, y); if (!p) return [0.5, 0.5]; [x, y] = p; }
   const t = grid.tiles[gridAt(x, y)]; grid.hover = t.hi; return [0.5 + (x - t.cx)/t.S, 0.5 + (t.cy - y)/t.S];
 }
 const gridDrain = (x, y) => grid.zt && grid.z > 0.99 && !grid.fall && grid.zc < 0.02 && Math.hypot(x - grid.home.cx, y - grid.home.cy)/grid.home.S < 0.16;   // inside a copy: is this on its drain?
-function gridTap(x, y){                               // on the wall a tap goes into that copy (in the heavy corner, into the corner); inside, a tap on the drain falls through it, and back into this basin
-  if (grid.fall || grid.cn.fall) return;
-  if (cornerZone(x, y)) { cornerFall(); return; }
+function gridTap(x, y){                               // on the wall a tap goes into that copy (in the bottom right corner, to the about page); inside, a tap on the drain falls through it, and back into this basin
+  if (grid.fall || grid.melt) return;
+  if (cornerZone(x, y)) { meltGo(); return; }
   grid.idle = 0;
   if (!grid.zt) { const t = grid.tiles[gridAt(x, y)]; grid.sel = t.hi; grid.depth = 0; grid.slow = 0; grid.fall = fallBegin(t.cx, t.cy, 1); }   // you fall into that copy's drain, there on the wall, and come out inside it (to: where the fall lets you out, 1 in the copy, 0 on the wall)
   else if (gridDrain(x, y)) grid.fall = fallBegin(grid.home.cx, grid.home.cy);
   gridCursor(x, y);
 }
 function gridOut(slow){                               // back up to the wall; a fall under way turns round first
-  if (grid.cn.fall) { if (!grid.cn.fall.gone) grid.cn.fall.v = -1.5; return; }   // falling into the corner: back out, unless already through
+  if (grid.melt) { if (!grid.melt.gone) grid.melt.v = -1.5; return; }   // melting toward the about page: back to the wall, unless already through
   if (grid.fall) { if (grid.fall.to === 0) return; grid.fall.v = grid.fall.s < 0.5*FALL ? -3 : 3; grid.fall.out = 1; return; }   // already on the way out; else back up the way it came, or on out, whichever is nearer
   if (!grid.zt) return;
   if (grid.climb == null && grid.zc < 0.05) { grid.fall = fallBegin(grid.home.cx, grid.home.cy, 0); gridCursor(); return; }   // out the way you came in: through the drain, and the far side is the wall. Only a pull to the rim still rises (the hand's own climb)
   grid.climb = null; grid.drag = null;               // a pull under way ends; its stretch eases off by itself as you rise, so the camera and the lens both stay continuous
   grid.zt = 0; grid.depth = 0; grid.slow = slow ? 1 : 0; gridCursor();
 }
-function gridCursor(x, y){ canvas.style.cursor = grid.fall || grid.cn.fall ? 'none' : x !== undefined && cornerZone(x, y) ? 'pointer' : grid.climb != null ? 'grabbing' : !grid.zt || (x !== undefined && gridDrain(x, y)) ? 'zoom-in' : 'default'; }
+function gridCursor(x, y){ canvas.style.cursor = grid.fall || grid.melt ? 'none' : x !== undefined && cornerZone(x, y) ? 'pointer' : grid.climb != null ? 'grabbing' : !grid.zt || (x !== undefined && gridDrain(x, y)) ? 'zoom-in' : 'default'; }
 if (grid) {                                           // on the wall a tap goes in; inside, a tap on the drain falls through, a pull from the drain to the rim climbs out (Esc or two fingers too); a press held elsewhere reaches into the water every copy shares
   canvas.style.cursor = 'zoom-in'; let dn = null; const downs = new Map();
   canvas.setAttribute('aria-label', 'Forty-eight basins seen from above, one water and one dream, each beating to a heart a step further from order. Tap one to go in. Inside, tap the drain to fall through it: space folds inside out round you, down to one point, and opens again on the same basin. To climb out, pull from the drain to the rim, or press Escape. Press and hold to reach into the water they share.');
@@ -1391,17 +1371,17 @@ if (grid) {                                           // on the wall a tap goes 
     const D = grid.drag; if (D && grid.zt && !grid.fall) { const d = Math.hypot(ev.clientX - view.w/2, ev.clientY - view.h/2), R = rim(ev.clientX, ev.clientY);
       if (grid.climb != null || Math.hypot(ev.clientX - D.x, ev.clientY - D.y) > 10) { grid.climb = Math.max(0, Math.min(1, (d - D.d0)/Math.max(20, R - D.d0)));
         if (grid.climb >= 0.98) { dn = null; gridOut(); } } }   // the rim: out
-    if (dn && Math.hypot(ev.clientX - dn.x, ev.clientY - dn.y) > 24 && Math.hypot(view.w - ev.clientX, view.h - ev.clientY) < 0.6*cornerReach() && cornerFall()) dn = null;   // a drag into the heavy corner slips down it
+    if (dn && Math.hypot(ev.clientX - dn.x, ev.clientY - dn.y) > 24 && Math.hypot(view.w - ev.clientX, view.h - ev.clientY) < 0.6*cornerReach() && meltGo()) dn = null;   // a drag into the bottom right corner goes there too
     gridCursor(ev.clientX, ev.clientY); });
   const up = (ev) => { downs.delete(ev.pointerId); const d = dn; dn = null; grid.drag = null; if (grid.climb != null) { grid.climb = null; gridCursor(ev.clientX, ev.clientY); return; }   // let go short: back in
     if (d && performance.now() - d.t < 300 && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 10) gridTap(ev.clientX, ev.clientY); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', (ev) => { downs.delete(ev.pointerId); dn = null; grid.drag = null; grid.climb = null; });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { grid.idle = 0; gridOut(); } });
-  document.body.classList.add('wall');                // the about link: unseen, for a key or a screen reader; on the wall Enter falls through the corner as a tap does
-  document.getElementById('about').addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; if (cornerFall() || (grid.cn.fall && !grid.cn.fall.gone)) e.preventDefault(); });
-  const cornerBack = () => { const c = grid.cn; if (!WAY_OUT) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { c.fall = null; gridCursor(); return; }   /* less motion asked for: the wall as it is at rest, no unwinding */ c.pa = c.pb = 1; c.fall = { p:1, v:-1, hold:0.5 }; };   /* hold: a breath on the back of the fabric, the about page's last frame, before the ring comes home */   // back from the far side: out of the corner, the way you went in
-  try { if (WAY_OUT && sessionStorage.getItem('synkhole.back')) { sessionStorage.removeItem('synkhole.back'); cornerBack(); } } catch (err) {}   /* WAY_OUT: the about page's own live frame is this page too, and must leave the word for the page it was meant for */   // by the about page's own way back: read before the first frame, so the wall is never seen unbent first
-  addEventListener('pageshow', (e) => { if (e.persisted) cornerBack(); });   // by the browser's back button, the page kept as it was left: past the ring, showing its back
+  document.body.classList.add('wall');                // the about link: unseen, for a key or a screen reader; on the wall Enter melts to the about page as a tap in the corner does
+  document.getElementById('about').addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; if (meltGo() || (grid.melt && !grid.melt.gone)) e.preventDefault(); });
+  const meltBack = () => { if (!WAY_OUT) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { grid.melt = null; gridCursor(); return; }   /* less motion asked for: the wall as it is at rest */ grid.melt = { p:1, v:-1, hold:0.5 }; heart.quick = true; gridCursor(); };   /* no keep: on the way back the field is the about page's own, with its body where that page has it */   /* back from the about page: its field, the last thing that page showed, and the wall's bodies come up out of it */
+  try { if (WAY_OUT && sessionStorage.getItem('synkhole.back')) { sessionStorage.removeItem('synkhole.back'); meltBack(); } } catch (err) {}   /* WAY_OUT: the about page's own live frame is this page too, and must leave the word for the page it was meant for */   // by the about page's own way back: read before the first frame, so the wall is never seen lit first
+  addEventListener('pageshow', (e) => { if (e.persisted) meltBack(); });   // by the browser's back button, the page kept as it was left: melted, showing the field
 }
 const INKN = new Float32Array(9), INK_SEED = 17.3;   // INK_SEED: where the noise that shapes the patches inside a thinning copy is laid on the wall. It never changes: with no day there is no dawn to redraw it at, and a redraw would jump every thinned copy's dots in one frame
 function inkUp(u, t){                                 // a copy's cell and how dry it and its eight neighbours are (the wall is a torus, so the edge copies' neighbours are on the far side)
@@ -1462,21 +1442,22 @@ function sameWater(u, wall){                          // for the checks (__basin
 }
 function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once per copy, each over its cell and a margin beyond it, with its own heart; in the margin a copy keeps only the dots that are its own, on one lattice of dots about 5.5 screen pixels apart
   const d = view.dpr; gridLayout(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
-  const fl = gridLens(), cl = cornerLens(), bent = fl || cl, g = grid.g, Z = grid.Z, kin = kss(0.25, 0.85, grid.e)*(grid.fall && fl ? 1 - fl.round : 1);
-  const cornerAtRest = cl ? !cl.busy : !WAY_OUT;      // the corner's lens fully there, or a page that has none
-  const probeNow = grid.probe && (grid.probe.mid ? kin > 0.2 && kin < 0.8 : kin === 0 && !fl && cornerAtRest), probe = probeNow ? grid.probe : null;   // on the wall the corner's lens is in the probe frame, at rest   // src/check.mjs asks: is every dot drawn exactly once? One frame in half grey, the copies added
+  const fl = gridLens(), bent = fl, g = grid.g, Z = grid.Z, kin = kss(0.25, 0.85, grid.e)*(grid.fall && fl ? 1 - fl.round : 1);
+  /* the look changes once in a fall, at its point (2026-11-30: the fall was "switching between too many styles"): bodies on the wall's side of it, dotted water on the copy's side, every copy on the screen alike, and the one
+     gives way to the other between FAR0 and FAR1, while no copy is large enough to tell. Before, the far side opened on one giant body, which then broke up into the water in the fall's last second. A fall through a copy's own drain is water all the way */
+  const wet = fallWet();
+  const probeNow = grid.probe && (grid.probe.mid ? kin > 0.2 && kin < 0.8 : kin === 0 && !fl && !grid.melt), probe = probeNow ? grid.probe : null;   // src/check.mjs asks: is every dot drawn exactly once? One frame in half grey, the copies added
   if (probe) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); } gl.uniform1f(u.uOwn, probe ? 1 : 0);   // kin: how far in you are: 1, the copy you are in is the whole screen; a fall bends the others back into view
   if (fl) { gl.uniform4f(u.uLens, fl.x*d, (view.h - fl.y)*d, fl.m*d*d, 1); gl.uniform1f(u.uRound, fl.round); }
-  if (cl) { gl.uniform4f(u.uLens2, cl.x*d, (view.h - cl.y)*d, cl.m*d*d, 1); gl.uniform1f(u.uTw, cl.tw); gl.uniform1f(u.uCLit, cl.lit); }   // the corner's mass: seen through first   // bent: each copy drawn once over the whole screen, wherever the lens shows it
-  let lat = null; const wrapIt = fl || (cl && cl.busy), tiles = wrapIt ? grid.tiles.filter((t) => t.own) : grid.tiles;   // a fall's lens (a drain's, or the corner's as it winds the wall in from every side) finds a copy's torus repeats itself (uWrap); the corner at rest leaves them as tiles of their own
-  if (!(cl && cl.past) && (!fl || (Number.isFinite(fl.m) && !fl.gone))) for (const t of tiles) {   // at the singularity, no copy at all
+  let lat = null; const wrapIt = fl, tiles = wrapIt ? grid.tiles.filter((t) => t.own) : grid.tiles;   // a fall's lens finds a copy's torus repeats itself (uWrap)
+  if ((!fl || (Number.isFinite(fl.m) && !fl.gone)) && !(grid.melt && !grid.melt.keep && grid.melt.p >= 1)) for (const t of tiles) {   /* melted all the way: only the field (and, back from the about page before the clip is in, never the wall's old water) */   // at the singularity, no copy at all
     const sel = t.own && t.hi === grid.sel, whole = sel && kin > 0, M = t.m;
     if (!sel && kin >= 1) continue;
     if (!bent && !whole && (t.x1 + M < 0 || t.x0 - M > view.w || t.y1 + M < 0 || t.y0 - M > view.h)) continue;
-    const box = !bent ? null : wrapIt ? (cl ? [0, 0, view.w, view.h] : lensBox(fl, t)) : cornerBox(cl, t); if (bent && !box) continue;
+    const takes = bent && sel && kin > 0, box = !bent ? null : takes ? [0, 0, view.w, view.h] : lensBox(fl, t); if (bent && !box) continue;   /* takes: at the end of a fall the copy you land in takes the others' dots one by one, and must be drawn wherever they were: past its own cell, over the whole screen. Cut at its cell, each dot it took went dark, a black strip that grew at the screen's edge and was gone in one frame when the fall ended */
     const h = grid.hearts[t.hi], pit = Math.max(5.5, 2*BX*t.S*d/QN), Nx = Math.max(2, Math.round(2*t.hw*d/pit)), Ny = Math.max(2, Math.round(2*t.hh*d/pit)), gsx = Nx*BX*t.S/t.hw, gsy = Ny*BY*t.S/t.hh;   // a whole number of dots to a cell, each way: the lattice runs on unbroken from copy to copy
     const cut = (box) => { const x0 = Math.max(0, Math.floor(box[0]*d)), y0 = Math.max(0, Math.floor((view.h - box[3])*d)); gl.scissor(x0, y0, Math.min(canvas.width, Math.ceil(box[2]*d)) - x0, Math.min(canvas.height, Math.ceil((view.h - box[1])*d)) - y0); };
-    if (bent) { cut(box); gl.uniform4f(u.uWrap, wrapIt ? view.w*Z*d : 1e9, wrapIt ? view.h*Z*d : 1e9, (t.hw + M)/t.S, (t.hh + M)/t.S); }
+    if (bent) { cut(box); gl.uniform4f(u.uWrap, wrapIt ? view.w*Z*d : 1e9, wrapIt ? view.h*Z*d : 1e9, takes ? 1e3 : (t.hw + M)/t.S, takes ? 1e3 : (t.hh + M)/t.S); }
     else if (whole) gl.scissor(0, 0, canvas.width, canvas.height);
     else { const x0 = Math.max(0, Math.floor((t.x0 - M)*d)), y0 = Math.max(0, Math.floor((view.h - t.y1 - M)*d));
       const sw = Math.min(canvas.width, Math.ceil((t.x1 + M)*d)) - x0, sh = Math.min(canvas.height, Math.ceil((view.h - t.y0 + M)*d)) - y0; if (sw <= 0 || sh <= 0) continue;   // a copy with no pixels on screen
@@ -1485,17 +1466,17 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
     gl.uniform4f(u.uCW, t.hw/t.S, t.hh/t.S, M/t.S, sel ? kin : -kin); gl.uniform2f(u.uGW, Nx*g.c, Ny*g.r); const offX = Nx*(t.u + 0.5) - gsx/2 + LATTICE_OFF_PX*Nx/(2*t.hw*d), offY = Ny*(0.5 - t.v) - gsy/2 + LATTICE_OFF_PX*Ny/(2*t.hh*d); gl.uniform4f(u.uGS, gsx, gsy, offX, offY);   // the lattice sits a quarter pixel off the cells' edges: an edge that falls on a row of pixel centres (a screen an odd number of pixels high) left that row to rounding, some of its pixels drawn by two copies and some by none
     if (wrapIt) gl.uniform4f(u.uLat, 0, 0, 0, 0);   // which dot of the lattice a pixel lies in is asked once for the whole wall (uLat, from the first copy drawn) and each copy only counts on from there in whole dots (uLatN):
     else { const ax = gsx/(2*BX*t.S*d), ay = gsy/(2*BY*t.S*d), bx = (BX - t.cx/t.S)/(2*BX)*gsx + offX, by = (BY - (view.h - t.cy)/t.S)/(2*BY)*gsy + offY;
-      if (!lat) lat = [ax, ay, bx, by];              // each copy working it out from its own centre could round a pixel on a dot's edge two ways, and through the corner's lens a pixel was then drawn by two copies
+      if (!lat) lat = [ax, ay, bx, by];              // each copy working it out from its own centre could round a pixel on a dot's edge two ways, and a pixel was then drawn by two copies
       gl.uniform4f(u.uLat, lat[0], lat[1], lat[2], lat[3]); gl.uniform2f(u.uLatN, Math.round(bx - lat[2]), Math.round(by - lat[3])); }
     gl.uniform4f(u.uKH, kh0, kh1, mips ? Math.log2(dye.read.w/(t.S*d)) : -99, kh3);
     gl.uniform4f(u.uKB, h.ph, kq.amp, simTime, K*kq.clear); gl.uniform3f(u.uKP, h.dub, 0, 0); ripUp(u, NORIP); inkUp(u, t);   // the wall's beats are kwave's crests: the one basin's ripple rings are not drawn here
-    heartUp(u, t, sel ? kin : 0);
+    heartUp(u, t, wet ?? (sel ? kin : 0));
     if (QD > 0 || BH > 0) { gl.uniform4f(u.uQD, gsx, Math.max(0, Math.log2(dye.read.w*2*BX/gsx)), h.steps, QD); gl.uniform1f(u.uKStep, simTime - h.stepAt); gl.uniform1f(u.uDepth, grid.zt && t.hi === grid.sel ? grid.depth : 0);
       gl.uniform4f(u.uBH, HOLE*BH*(1 - plugAmt), 0.082*BH*(1 - plugAmt), BH*(0.9 + (0.15 + 0.3*kh(Math.floor(h.nb/32) + 0.5))*Math.sin(6.28318*((h.nb % 32) + h.bt/h.bl)/32)), 0.11*QD);
       if (QD > 0) gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/gsx*t.S*d))), 0.9*drainAmt, Math.floor(h.nb/32) % 991); }   // on the wall the rows of letters re-read once a phrase: every second beat was a jump
     draw(null); }
-  if (cl && !probe && cl.showsBack) { const o = cl.hole, x0 = Math.max(0, Math.floor((cl.x - cl.R)*d)), y1 = Math.min(canvas.height, Math.ceil((view.h - cl.y + cl.R)*d));   // the back of the fabric, once, over the inside of the ring (added: the copies leave it black but for the ring's last light)
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.scissor(x0, 0, canvas.width - x0, y1); gl.uniform4f(u.uBk, 0.6 + 0.4*cl.fp, o.P*d, d, o.E*d); gl.uniform4f(u.uBk2, o.x*d, o.y*d, o.r*d, HEART_ON ? heart.a : 0); draw(null); gl.uniform4f(u.uBk, 0, 0, 0, 0); gl.disable(gl.BLEND); }
+  if (grid.melt && !probe) { const k = grid.melt.keep, o = k ? keepHole(k) : aboutHole(view.w, view.h), a = ease5(grid.melt.p);   // the field of dots, flat, once over the whole wall, coming up as the bodies go (added to them): round the body that stays (which is the wall's own: uBk2.w under 0, the field draws none), or, on the way back, the about page's own field with its body. uLens2 with a mass past everything: the shader's field pass draws all of it, unturned
+    if (a > 0.003) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.scissor(0, 0, canvas.width, canvas.height); gl.uniform4f(u.uLens2, 0, 0, 1e12, 1); gl.uniform1f(u.uTw, 0); gl.uniform4f(u.uBk, a, o.P*d, d, o.E*d); gl.uniform4f(u.uBk2, o.x*d, o.y*d, o.r*d, k ? -1 : HEART_ON ? heart.a : 0); draw(null); gl.uniform4f(u.uBk, 0, 0, 0, 0); gl.uniform4f(u.uLens2, 0, 0, 0, 0); gl.disable(gl.BLEND); } }
   if (fl && fl.fm && !probe) { const R = Math.sqrt(Math.abs(fl.fm)/FAR_FROM), x0 = Math.max(0, Math.floor((fl.x - R)*d)), y0 = Math.max(0, Math.floor((view.h - fl.y - R)*d));   // only where the lens packs the lattice at all (m over FAR_FROM: nearer the point than R)
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.scissor(x0, y0, Math.max(1, Math.min(canvas.width, Math.ceil((fl.x + R)*d)) - x0), Math.max(1, Math.min(canvas.height, Math.ceil((view.h - fl.y + R)*d)) - y0));   // the far field: the light of every copy too small to draw, as dots (FS.display, uFar)
     gl.uniform4f(u.uFar, fl.x*d, (view.h - fl.y)*d, fl.fm*d*d, 1); gl.uniform4f(u.uFar2, fl.fk, FAR_PITCH, 0, 0); draw(null); gl.uniform4f(u.uFar, 0, 0, 0, 0); gl.disable(gl.BLEND); }
@@ -1505,7 +1486,7 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
   gl.disable(gl.SCISSOR_TEST);
   // the probe's answer: the darkest and brightest pixel; gaps, twice: how many pixels no copy drew, or two did, and the box they lie in (device pixels, from the bottom left)
   if (probe) { const px = new Uint8Array(4*canvas.width*canvas.height); gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, px); let lo = 255, hi = 0, gaps = 0, twice = 0, bx = [1e9, 1e9, -1, -1]; for (let i = 0; i < px.length; i += 4) { const v = px[i]; if (v < lo) lo = v; if (v > hi) hi = v; if (v < 100 || v > 160) { v < 100 ? gaps++ : twice++; const k = i/4, x = k % canvas.width, y = Math.floor(k/canvas.width); bx = [Math.min(bx[0], x), Math.min(bx[1], y), Math.max(bx[2], x), Math.max(bx[3], y)]; } }
-    gl.disable(gl.BLEND); gl.uniform1f(u.uOwn, 0); grid.probe = null; probe.done({ lo, hi, gaps, twice, of:px.length/4, box:gaps + twice ? bx : null, kin:+kin.toFixed(2), lens:!!fl, corner:!!cl }); }
+    gl.disable(gl.BLEND); gl.uniform1f(u.uOwn, 0); grid.probe = null; probe.done({ lo, hi, gaps, twice, of:px.length/4, box:gaps + twice ? bx : null, kin:+kin.toFixed(2), lens:!!fl }); }
 }
 // ?r=sync: seven hearts in one basin, after the heart cells in a dish that beat alone, then, touching, as one (Mukherjee, The Song of the Cell). Six cells round the drain, each its own r and pace; the drain's own heart is the seventh.
 // A ring that reaches a heart late in its beat pulls the next beat early (a pulse-coupled oscillator, after Peskin, Mirollo and Strogatz). How strongly wanders by itself, never on a timer: they drift, lock, slip, lock again. A tap is a beat too
@@ -1539,7 +1520,7 @@ function latStep(){
   draw(lat.write); lat.swap(); lat.init = 0; lat.steps = kq.steps;
 }
 function gridTick(dt){                                // the camera's state, once a frame: the fall, in and out, the pull, the time alone
-  const F = grid.fall; cornerTick(dt);
+  const F = grid.fall; meltTick(dt);
   if (F && !grid.fallHold) {
     fallSeek(F, F.s + dt*F.v);
     const through = F.s >= FALL, backed = F.s <= 0;   // came out the far side (forward, or sped on by Esc), or went back up the way it came
@@ -1560,7 +1541,7 @@ function gridHearts(dt){
   grid.hearts.forEach((h, i) => { const x = c ? i % c : 0, y = c ? Math.floor(i/c) : 0;
     h.r = h.r0 + 0.006*(2*kNoise(simTime/23 + h.seed*7.1) - 1);   // a grid copy's r wanders a hair round its place
     h.eps = GRID_EPS*kss(0.42, 0.62, 0.5*kNoise(0.37*x + 0.21*y + simTime/29) + 0.5*kNoise(0.41*y - 0.17*x + simTime/37 + 5.3));
-    if (hBeat(h, dt, h.rip, 0, 0, true)) { h.inkT = dryAt(i);   // a copy drinks on its beat
+    if (hBeat(h, dt, h.rip, 0, 0, true)) { h.inkT = dryAt(i); if (grid.melt && grid.melt.keep && grid.melt.v > 0) h.left = true;   /* leaving for the about page: this body goes out on this beat */   // a copy drinks on its beat
       if (c) for (const [dx, dy] of NB4) { const n = grid.hearts[((y + dy + rows) % rows)*c + (x + dx + c) % c], f = n.bt/n.bl; if (f > 0.2 && f < 1) n.bt = Math.min(1, f + n.eps*f*f)*n.bl; } }
     h.ink += ((h.inkT ?? 0) - (h.ink ?? 0))*(1 - Math.exp(-dt/1.2)); });   /* a drink shows over a second and more (it was 0.14 s: a blink) */
   /* each body's place in the clip's loop: its pace follows its heart's own beat length (a short beat, a faster loop), eased over two seconds, so a pulled or skipped beat is a drift and never a jump */
@@ -1576,6 +1557,10 @@ function gridHearts(dt){
   /* each body's light: more for the one with the palpitation, less for the eight round it (the wall is a torus) */
   { const p = grid.hearts.findIndex((h) => h.hl > 0.003); grid.hearts.forEach((h, i) => { let sh = 0; if (p >= 0 && c) for (const [j, n] of grid.hearts.entries()) if (j !== i && n.hl > 0.003) { const dx = Math.abs(i % c - j % c), dy = Math.abs(Math.floor(i/c) - Math.floor(j/c)); if (Math.min(dx, c - dx) <= 1 && Math.min(dy, rows - dy) <= 1) sh = Math.max(sh, n.hl); }
     h.lt = (1 + HEART_GLOW*h.hl)*(1 - HEART_SHADE*sh); }); }
+  /* leaving for the about page, the bodies go out one by one, each on its own beat (h.left), and past MELT_ALL of the way whichever are still lit; one stays. Turned round by Escape they all come back. h.go: how far out, eased over half a second, never a blink.
+     On the way back from that page (no keep) they come up together, with the melt */
+  { const f = grid.melt, k = f && f.keep; grid.hearts.forEach((h, i) => { const want = !k || f.v < 0 || i === k.hi ? 0 : h.left || f.p > MELT_ALL ? 1 : 0; if (!k || f.v < 0) h.left = false;
+      h.go = (h.go ?? 0) + (want - (h.go ?? 0))*(1 - Math.exp(-dt/0.5)); if (h.go < 0.0005) h.go = 0; h.out = Math.max(kss(0, 1, h.go), f && !k ? ease5(f.p) : 0); h.lt *= 1 - h.out; }); }
 }
 function gridSync(){                                  // how many neighbours are in step right now: the share of side-by-side pairs within a tenth of a beat of each other (0.2 by chance)
   const c = grid.cr, rows = GRID_N/c, f = grid.hearts.map((h) => h.bt/h.bl); let n = 0;
@@ -1723,7 +1708,7 @@ function render(){
       const nowH = performance.now(), dtH = Math.min(0.1, (nowH - (hg.t || nowH))/1000); hg.t = nowH;   // the hand's pull eases in and out: a little while it hovers, more while it is in the water
       hg.a += ((hand.on ? 0.35 + 0.65*holdAmt : 0) - hg.a)*(1 - Math.exp(-dtH/0.3));
       gl.uniform4f(u.uHG, hand.u - 0.5, hand.v - 0.5, 0.030*BH*hg.a, 0.022);
-      if (HEART_ON && u.uHA) { if (!heart.tex) heartLoad(); heart.a = heart.at ? kss(0, 1, (performance.now() - heart.at)/2500) : 0; bind(u.uHA, heart.tex); }
+      if (HEART_ON && u.uHA) { if (!heart.tex) heartLoad(); heart.a = heart.at ? (heart.quick ? 1 : kss(0, 1, (performance.now() - heart.at)/2500)) : 0;   /* quick: back from the about page (meltBack) the clip is there at once, not faded in over 2.5 s: that page's body was whole a frame ago, and here it dipped and came back */ bind(u.uHA, heart.tex); }
       if (QD > 0) { if (!gx.tex) gx.tex = gxAtlas(); gxLine(); bind(u.uGA, gx.tex); gl.uniform4fv(u['uGC[0]'], gx.codes);   // the glyphs: the atlas read at the size of one cell on screen; the rows re-rolled every other beat, on the heart
         gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/QN*view.S*view.dpr))), 0.9*drainAmt, Math.floor(kq.nb/2) % 991); } } }   // 8: up for a few seconds in every 22
   if (lat) bind(u.uL, lat.read.tex);
@@ -1767,16 +1752,16 @@ window.__basin = { get t(){ return simTime; }, get heart(){ return heart.at > 0;
   get res(){ return RES ? { on:res.on, runs:res.runs ? res.runs.length : 0, order:res.order.join(' '), run:res.order[res.i], frame:res.j } : null; } };
 if (RCON) Object.defineProperty(window.__basin, 'hearts', { get: () => ({ grid, sync, lat }) });
 if (grid) Object.defineProperties(window.__basin, { tap:{ value:(x, y) => gridTap(x, y) }, fallHold:{ value:(f) => { grid.fallHold = f !== undefined; if (grid.fall && f !== undefined) fallSeek(grid.fall, f*FALL); } },   // held past the middle, the far side is where you are, as in a fall left to run
-  fallSpan:{ value:[F1, F2] },   // for the checks: the part of a fall, 0 to 1, in which the copies' mass is infinite and only the far field is drawn
+  fallSpan:{ value:[F1, F2] }, farSpan:{ value:[FAR0, FAR1] }, fallSecs:{ value:FALL },   /* farSpan: the part of a fall in which the look changes, bodies to dotted water */   // for the checks: the part of a fall, 0 to 1, in which the copies' mass is infinite and only the far field is drawn
   idle:{ value:(sec) => { grid.idle = sec; } },   // for the checks: as if left alone this long
  wave:{ get: () => { if (!wave.a) return null; const px = new Float32Array(wave.w*wave.h*4); gl.bindFramebuffer(gl.FRAMEBUFFER, wave.a.fbo); gl.readPixels(0, 0, wave.w, wave.h, gl.RGBA, gl.FLOAT, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); let lo = 0, hi = 0, e = 0, m = 0; for (let i = 0; i < px.length; i += 4) { lo = Math.min(lo, px[i]); hi = Math.max(hi, px[i]); e += px[i]*px[i]; m += px[i]; } return { w:wave.w, h:wave.h, lo:+lo.toFixed(3), hi:+hi.toFixed(3), mean:+(4*m/px.length).toFixed(4), rms:+Math.sqrt(4*e/px.length).toFixed(4) }; } },   // for the checks: the wall's sheet of water, its lowest and highest point now, its level, how rough it is
- corner:{ get: () => { const c = grid.cn, l = cornerLens(); return { p:c.fall ? +c.fall.p.toFixed(3) : null, v:c.fall ? c.fall.v : 0, near:+c.b.toFixed(3), on:+c.pb.toFixed(3), lit:l ? +l.lit.toFixed(3) : 0, quiet:CORNER_QUIET, re:l ? Math.round(Math.sqrt(l.m)) : 0, hole:l ? l.hole : null }; } },   // for the checks: the corner's fall, the hand's pull, lit (how much of its light shows now) and quiet (the share it rests at), its ring's radius in pixels, and the about page's hole as the corner's back draws it
+ melt:{ get: () => { const f = grid.melt, a = f ? ease5(f.p) : 0, k = f && f.keep, out = grid.hearts.map((h) => h.out ?? 0); return { p:f ? +f.p.toFixed(3) : null, v:f ? f.v : 0, bodies:+(1 - out.reduce((x, y) => x + y, 0)/out.length).toFixed(3), lit:out.filter((o) => o < 0.5).length, field:+a.toFixed(3), bent:!!gridLens(), keep:k ? { i:k.hi, lit:+(1 - out[k.hi]).toFixed(3), ...keepHole(k) } : null, hole:WAY_OUT ? aboutHole(view.w, view.h) : null }; } },   // for the checks: the melt to the about page (p: 0 the wall, 1 the field; null, none), the bodies' mean light and how many are over half lit, how much of the field shows, whether any lens bends the wall, the body that stays (which, its light, and its hole as the field holds it), and the about page's own hole as the piece draws it on the way back
   sync:{ get: () => gridSync() }, own:{ value:(mid) => new Promise((done) => { grid.probe = { mid:!!mid, done }; }) },   // own, for the checks: the darkest and brightest pixel of one probe frame (128 and 128 when every dot is drawn once); mid: on the way into a copy
   same:{ value:() => new Promise((done) => { grid.same = { done }; }) },   // for the checks: is the water left out only where no dot shows it? (sameWater)
   beats:{ value:(secs, dt = 1/60) => { const out = []; for (let s = 0, k = 0; s < secs; s += dt, k++) { simTime += dt; gridHearts(dt); if (k % 30 === 0) out.push(+gridSync().toFixed(2)); } return out; } },   // for the checks: the hearts alone, run ahead; how in step they were, twice a second. It moves the page's clock on with them, so a check calls it last
 
   climbHold:{ value:(p) => { grid.climbHold = p !== undefined; if (p !== undefined) grid.zc = Math.pow(p, 1.5); } },
-  fall:{ get: () => { const at = { in:grid.zt ? grid.sel : null, z:+grid.z.toFixed(2), depth:grid.depth, climb:+grid.zc.toFixed(2) }; if (!grid.fall) return { f:null, ...at }; const l = fallLens(grid.fall); return { f:+l.f.toFixed(3), v:grid.fall.v, re2:Number.isFinite(l.m) ? Math.round(l.m) : 'inf', pt:+l.pt.toFixed(2), ...at }; } } });   // for the documents: tap, hold the fall at a point, read where it is   // ?r=<concept>: the other hearts, for the documents and the checks
+  fall:{ get: () => { const at = { in:grid.zt ? grid.sel : null, z:+grid.z.toFixed(2), depth:grid.depth, climb:+grid.zc.toFixed(2) }; if (!grid.fall) return { f:null, ...at }; const l = fallLens(grid.fall); return { f:+l.f.toFixed(3), v:grid.fall.v, wet:+fallWet().toFixed(3), re2:Number.isFinite(l.m) ? Math.round(l.m) : 'inf', pt:+l.pt.toFixed(2), ...at }; } } });   // for the documents: tap, hold the fall at a point, read where it is   // ?r=<concept>: the other hearts, for the documents and the checks
 const nextFrame = params.has('snap') ? (f) => setTimeout(() => f(performance.now()), 16) : requestAnimationFrame;   // ?snap runs on timers, so stills render even off screen
 nextFrame(frame);
 netStart();
