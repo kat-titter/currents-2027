@@ -51,12 +51,12 @@
   * { box-sizing:border-box; }
   html, body { overflow-x:clip; }   /* nothing scrolls sideways: at some widths the page measured 16 px wider than its window (found by check.mjs --about at 960 px; the cause was never traced to one element) */
   html { background:var(--ink); scroll-behavior:smooth; }
-  /* the far side (index.html cornerLens): the piece's fabric turns over at its bottom right corner and its back is this page's field of dots, so a visitor who came that way (html.turned,
+  /* the melt from the piece (index.html meltGo): the wall's bodies dim as this page's field of dots comes up flat in their place, so a visitor who came that way (html.turned,
      set before the first frame) meets no dark at all: the two pages melt into each other. Opened on its own, the page's first frame is dark and the dark draws back into the bottom left. Light alone moves; nothing is scaled. */
   @property --far { syntax:'<percentage>'; inherits:false; initial-value:-70%; }
   html::before { content:''; position:fixed; inset:0; z-index:99; pointer-events:none; background:radial-gradient(circle at 0% 100%, #000 var(--far), transparent calc(var(--far) + 60%)); animation:farside 2.8s cubic-bezier(.5,0,.25,1) both; }
   html.turned::before { display:none; }
-  html.turned body > :not(#field) { animation:arrive 1.3s cubic-bezier(.45,0,.25,1) backwards; }   /* come through the corner: the words rise through the dots */
+  html.turned body > :not(#field) { animation:arrive 1.3s cubic-bezier(.45,0,.25,1) backwards; }   /* come by the melt: the words rise through the dots */
   @keyframes arrive { from { opacity:0; } }
   html.leaving body > :not(#field) { opacity:0 !important; transition:opacity .9s cubic-bezier(.45,0,.25,1) !important; }   /* the way back: the words sink, the dots stay (field(), LEAVE) */
   @keyframes farside { from { --far:170%; } to { --far:-70%; } }
@@ -381,7 +381,7 @@
     a[href^="http"]::after { content:" (" attr(href) ")"; font-size:.8em; color:#444; }
   }
 </style>
-<script>/* the crossing from the piece (index.html cornerThrough): its last frame is this page's field of dots, and the two melt into each other (a cross-document view transition where the browser has
+<script>/* the crossing from the piece (index.html meltThrough): its last frame is this page's field of dots, and the two melt into each other (a cross-document view transition where the browser has
    them; elsewhere the words rise through the dots, html.turned). The rule is taken away once arrived: left in, it stalled every page change from this page by 4 s (Chrome 156 and 158, cause not found) */
 try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStorage.removeItem('synkhole.turn'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('turned');
   document.head.insertAdjacentHTML('beforeend', '<style id="cross">@view-transition { navigation:auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration:1.5s; animation-timing-function:cubic-bezier(.45,0,.25,1); }</style>'); const rm = () => { const s = document.getElementById('cross'); if (s) s.remove(); };
@@ -724,8 +724,8 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 'use strict';
 const PIECE = { frame:'index.html', home:'https://kat-titter.github.io/currents-2027/synkhole/', code:'https://github.com/kat-titter/currents-2027' };
 document.querySelectorAll('[data-piece]').forEach((el) => { el[el.tagName === 'IFRAME' ? 'src' : 'href'] = PIECE[el.getAttribute('data-piece')]; });
-// the way back is the same crossing the other way: the words sink and the field of dots wells up as it lies on the opening screen (field(), LEAVE), which is the back of the piece's fabric
-// as the piece draws it; the page changes between those two frames, and there the ring comes home to its corner (index.html cornerBack). No dark between.
+// the way back is the same crossing the other way: the words sink and the field of dots wells up as it lies on the opening screen (field(), LEAVE), which is the field the piece's melt draws
+// as the piece draws it; the page changes between those two frames, and there the wall's bodies come up out of the field (index.html meltBack). No dark between.
 const LEAVE = { on:false, t0:0 };
 document.querySelectorAll('a[data-piece="home"]').forEach((a) => a.addEventListener('click', (e) => { const root = document.documentElement;
   if (e.metaKey || e.ctrlKey || e.shiftKey || root.classList.contains('still')) return;
@@ -771,7 +771,7 @@ const hframe = (x, f, dx, dy, s) => x.drawImage(HEART.im, (f % HEART.AN)*HEART.P
 // this page's heart. Its r is 3.71, as in the piece, until a hand takes the r axis in 06: then the page keeps that r for six seconds after the last move, and the monitor shows it
 const HB = { t:0, len:0.8, lx:0.37, dub:0.16, ect:0, pend:0, post:0, nb:0, xs:[] }, RT = { r:3.71, until:0 };
 /* one heart for the first screen's body and the trace under it (2026-11-30). SLOW: this page's heart beats at half its old pace, as the wall plays the clip at half (HEART.PACE);
-   SWELL: the clip swells five times a loop, so one beat is 64/5 of its frames; bodyF: the frame the body stands on now, F0 as the page opens (the piece's corner draws that frame as its back);
+   SWELL: the clip swells five times a loop, so one beat is 64/5 of its frames; bodyF: the frame the body stands on now, F0 as the page opens (the piece's melt draws that frame too);
    LIGHT: each frame's own mean light, measured from the clip once it is in, 0 to 1: the trace draws it after each spike, so the line is the body's pulse and not a picture of one */
 const SLOW = 2, SWELL = 12.8, LIGHT = new Float32Array(64);
 const bodyF = () => (((HB.nb - (HB.nb0 ?? HB.nb) + Math.min(1, HB.t/HB.len))*SWELL + HEART.F0) % HEART.N + HEART.N) % HEART.N;
@@ -858,7 +858,7 @@ const TITLE = document.querySelector('.hero h1'), NB = 12, NA = 4, paths = [], T
 const BODY = {}; let fieldOff = false; const TURNED = document.documentElement.classList.contains('turned'), T_IN = performance.now();
 function field(t){
   const lv = LEAVE.on ? kss(0, 0.9, (performance.now() - LEAVE.t0)/1000) : 0, sy = scrollY*(1 - lv), open = Math.max(lv, TURNED ? 1 - kss(0, 1.2, (performance.now() - T_IN)/1000) : 0);   // lv, sy: leaving for the piece, the field comes back and settles to where it lies on the opening screen
-  // open: the dots lie where the words are, as the words sink (leaving) or before they have risen (just come through the corner)
+  // open: the dots lie where the words are, as the words sink (leaving) or before they have risen (just come by the melt)
   const fq = Math.max(lv, 1 - kss(H*0.18, H*0.85, scrollY)); cv.style.opacity = fq.toFixed(3);
   if (fq <= 0.003) { if (!fieldOff) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); fieldOff = true; } return; }
   fieldOff = false;
@@ -866,7 +866,7 @@ function field(t){
   const small = W < 760, RH = small ? 22 : 32, E = small ? 56 : 80, top = TITLE.getBoundingClientRect().top + scrollY;
   const hx = small ? W*0.5 : W*0.72, hy = Math.max(E*1.7 + 40, Math.min(H*(small ? 0.31 : 0.40), top - E*2.1)) - sy;   // the hole sits above the title, never behind it
   const on = hy > -E*4 && hy < H + E*4;
-  window.__field = { x:hx, y:hy, r:RH, E, P, sized:W + 'x' + H };   // for the checks: the hole and the pitch this frame, and the window it was laid out for. The piece draws this same field as the back of its corner (index.html aboutHole), and check.mjs holds the two together at several window sizes
+  window.__field = { x:hx, y:hy, r:RH, E, P, sized:W + 'x' + H };   // for the checks: the hole and the pitch this frame, and the window it was laid out for. The piece draws this same field in its melt to this page (index.html aboutHole), and check.mjs holds the two together at several window sizes
   const tw = 0.9 + 0.35*Math.sin(t*0.043), calm = 1 - 0.55*Math.min(1, sy/(H*0.8));
   for (let i = 0; i < NB*NA; i++) paths[i] = new Path2D();
   const rs = [];                                                                // the words on screen: the dots part round them, as the water parts round a hand
