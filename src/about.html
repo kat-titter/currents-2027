@@ -247,7 +247,7 @@
     .frame i:nth-child(1), .frame i:nth-child(2) { top:10px; } .frame i:nth-child(3), .frame i:nth-child(4) { bottom:10px; }
     .hero { --hb:17vh; padding:0 20px var(--hb); } .bar .far, .bar .who { display:none; } .hero .cue { left:20px; right:20px; transform:none; text-align:right; white-space:normal; } .hero .cue::after { margin-right:0; }
     .hero .lede { font-size:19px; }
-    .say { font-size:22px; }
+    .say { font-size:17px; letter-spacing:-.04em; }   /* mono: 9.5 px a letter, so the longest of these lines (66 letters) holds to two lines at 375 px */
     .row { grid-template-columns:minmax(0, 1fr); gap:28px; } .row.two { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
     .steps li { grid-template-columns:2.6em minmax(0, 1fr); }
     .steps h3 { font-size:19.5px; } .steps p, .lin .takes, .supply dd { font-size:17.5px; }

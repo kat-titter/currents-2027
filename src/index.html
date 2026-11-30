@@ -1281,13 +1281,18 @@ const BACK_PAST_REST = 1.00005;                       // the fabric's back is dr
 function aboutHole(W, H){                             // the about page's field (about.html field(), size()): its pitch and its hole, for a window W by H. That page measures its title; here the title's top is summed from its .hero rules, each a named value below.
   // Change a rule there and src/check.mjs says so: it reads the hole from both pages at six window sizes and fails when they part
   const small = W < 760, E = small ? 56 : 80;
-  const titleSize = Math.max(42, Math.min(190, 0.104*W));                    // .hero h1: clamp(42px, 10.4vw, 190px), one line, 0.86 of it high
+  /* .hero h1: clamp(26px, 6.3vw, 116px), one line, 0.95 of it high; the lede's margin above it is still 0.3 of clamp(42px, 10.4vw, 190px) */
+  const titleSize = Math.max(26, Math.min(116, 0.063*W)), gapSize = Math.max(42, Math.min(190, 0.104*W));
   const heroFoot = (W <= 600 ? 0.17 : W <= 960 ? 0.15 : 0.13)*H;             // .hero --hb: the room under the lede
   const heroSide = W <= 600 ? 20 : W <= 960 ? 28 : 48, ledeSize = W <= 600 ? 19 : 21;   // .hero's padding left and right; .hero .lede's type
-  const LEDE_LINE = 18.775, LEDE_INDENT = 0.1;                               // in the lede's own type size: how wide its first sentence sets in Cormorant Garamond (356.7 px at 19 px, measured 2026-11-29), and its left margin
-  const ledeLines = W - 2*heroSide - LEDE_INDENT*ledeSize < LEDE_LINE*ledeSize ? 3 : 2;   // two sentences, two lines; under about 399 px wide the first one wraps
+  /* the lede sets in IBM Plex Mono, 0.6 of its size a letter, at most 24em wide: its two sentences wrap by whole words (their lengths below), so the line count is worked out, not measured */
+  const LEDE_WORDS = [[6, 4, 6, 3, 5, 2, 1, 9, 6], [4, 4, 6, 3, 5, 6]], LEDE_INDENT = 0.1, LEDE_EM = 24, MONO = 0.6;
+  const ledeCols = Math.floor(Math.min(LEDE_EM*ledeSize, W - 2*heroSide - LEDE_INDENT*ledeSize)/(MONO*ledeSize) + 1e-6);
+  const wrap = (ws) => { let n = 1, c = 0; for (const w of ws) { if (!c) c = w; else if (c + 1 + w <= ledeCols) c += 1 + w; else { n++; c = w; } } return n; };
+  const ledeLines = wrap(LEDE_WORDS[0]) + wrap(LEDE_WORDS[1]);
   const ledeHigh = ledeLines*1.62*ledeSize;                                  // body line-height 1.62
-  const titleTop = H - heroFoot - ledeHigh - (0.3 + 0.86)*titleSize;         // from the foot up: the room under the lede, the lede, its margin (0.3 of the title's size), the title's one line
+  /* from the foot up: the room under the lede, the lede, its margin, the title's one line */
+  const titleTop = H - heroFoot - ledeHigh - 0.3*gapSize - 0.95*titleSize;
   const holeY = Math.max(E*1.7 + 40, Math.min(H*(small ? 0.31 : 0.40), titleTop - E*2.1));   // above the title, never behind it
   return { x:small ? W*0.5 : W*0.72, y:holeY, r:small ? 22 : 32, E, P:W < 600 ? 9 : 10 };
 }
