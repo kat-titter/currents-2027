@@ -74,7 +74,7 @@
   /* the ground: a field of dots, fixed behind everything */
   #field { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
   /* four thin corner marks frame the screen, as a viewfinder would */
-  .frame i { position:fixed; width:22px; height:22px; z-index:3; pointer-events:none; border:0 solid rgba(228,223,210,.32); }
+  .frame i { position:fixed; width:22px; height:22px; z-index:3; pointer-events:none; border:0 solid rgba(223,229,236,.32); }
   .frame i:nth-child(1) { left:16px; top:16px; border-width:1px 0 0 1px; }  .frame i:nth-child(2) { right:16px; top:16px; border-width:1px 1px 0 0; }
   .frame i:nth-child(3) { left:16px; bottom:16px; border-width:0 0 1px 1px; } .frame i:nth-child(4) { right:16px; bottom:16px; border-width:0 1px 1px 0; }
   .bar { position:fixed; z-index:4; left:48px; right:48px; top:18px; display:flex; justify-content:space-between; pointer-events:none; }
@@ -112,7 +112,7 @@
   .hero h1 .br { opacity:calc(.2 + .16*var(--fl, 0)); }   /* a bracket, and the bar, never weigh more than a letter (Kat 2026-11-23): at most .36 beside letters at 1, and no more than the dimmest letter while a word is lit */
   .hero h1 .hid { -webkit-background-clip:text; background-clip:text; color:transparent; }
   .hero h1 .out { opacity:.26; } .hero h1 .br.out { opacity:.08; } .hero h1 .br.take { opacity:.26; } .hero h1 .br.on { opacity:.6; }   /* the word's letters stay full; brackets that take a letter out of it light; the rest steps back */
-  .hero h1 .on { text-shadow:0 0 .12em rgba(228,223,210,.55), 0 0 .42em rgba(207,196,251,.7), 0 0 .9em rgba(191,238,247,.3); }   /* the lit word glows pearl: plainly lit, where the rest sits at a quarter */
+  .hero h1 .on { text-shadow:0 0 .12em rgba(223,229,236,.55), 0 0 .42em rgba(159,176,194,.7), 0 0 .9em rgba(223,233,242,.3); }   /* the lit word glows pearl: plainly lit, where the rest sits at a quarter */
   @media print { .hero h1 .ch { opacity:1 !important; } .hero h1 .br { opacity:.4 !important; } }
   @media (prefers-reduced-motion:reduce) { .hero h1 .ch { transition:none; } }
   .hero h1 .k { font-family:"Cormorant Garamond", "Iowan Old Style", Georgia, serif; font-size:1.32em; line-height:0; font-style:italic; background:linear-gradient(100deg, #f1f5f9, #b4c0cd 50%, #dbe2ea); -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:.04em; }
@@ -134,7 +134,7 @@
   sup.fn { font:400 10.5px/0 var(--mono); color:#b4c0cd; margin-left:2px; vertical-align:super; }
   .note { grid-column:3; align-self:start; max-width:19rem; margin:.35em 0 0; font:400 12.5px/1.75 var(--mono); letter-spacing:.02em; color:var(--dim); }
   .note b { font-weight:400; color:#b4c0cd; margin-right:.6em; }
-  .note .note { margin:.9em 0 0 1.4em; padding-left:.9em; border-left:1px solid rgba(207,196,251,.3); }
+  .note .note { margin:.9em 0 0 1.4em; padding-left:.9em; border-left:1px solid rgba(159,176,194,.3); }
   s { text-decoration-color:var(--ro); text-decoration-thickness:1px; color:var(--dim); }
   .mirror { transform:scaleX(-1); opacity:.28; margin-top:-.7em; filter:blur(.3px); }
   .fall { margin:1.6em 0 2.4em; font-style:italic; font-weight:300; color:var(--bone); }
@@ -175,7 +175,7 @@
   .axis .tick::before { content:""; position:absolute; left:50%; top:-9px; width:1px; height:5px; background:var(--dim); }
   .axis .tick.end::before { left:100%; }
   .axis .tick.here { color:#b4c0cd; }
-  .axis .mark { position:absolute; top:-4px; left:0; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:var(--film); box-shadow:0 0 8px rgba(207,196,251,.6); }
+  .axis .mark { position:absolute; top:-4px; left:0; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:var(--film); box-shadow:0 0 8px rgba(159,176,194,.6); }
   .axis .val { color:var(--bone); text-align:right; }
   .axis .mark, .axis .tick, .axis .track::after { pointer-events:none; }   /* the hand reaches the range under them (the mark sat on top and swallowed the first press) */
   .wide { grid-column:2 / 4; max-width:46rem; }
@@ -183,16 +183,16 @@
 
   /* lists: steps, moves, works, supplies */
   ol, dl { list-style:none; margin:1.8em 0 2.2em; padding:0; }
-  .steps li { display:grid; grid-template-columns:3.2em minmax(0, 1fr); column-gap:10px; padding:14px 0; border-top:1px solid rgba(228,223,210,.10); }
-  .steps li:last-child { border-bottom:1px solid rgba(228,223,210,.10); }
+  .steps li { display:grid; grid-template-columns:3.2em minmax(0, 1fr); column-gap:10px; padding:14px 0; border-top:1px solid rgba(223,229,236,.10); }
+  .steps li:last-child { border-bottom:1px solid rgba(223,229,236,.10); }
   .steps .n { font:300 12px/2.3 var(--mono); color:var(--dim); }
   .steps h3 { display:inline; margin:0; font:400 21px/1.4 var(--serif); color:var(--bone); }
   .steps .ai { margin-left:.7em; font:300 11.5px/1 var(--mono); letter-spacing:.06em; color:var(--dim); }
   .steps .ai.on { color:#f1f5f9; }
   .steps p { grid-column:2; margin:.25em 0 0; font-size:18.5px; color:var(--dim); }
   .steps p code { font-size:12.5px; }
-  .lin li { display:grid; grid-template-columns:1.6em minmax(0, 1fr); column-gap:8px; padding:12px 0; border-top:1px solid rgba(228,223,210,.10); }
-  .lin li:last-child { border-bottom:1px solid rgba(228,223,210,.10); }
+  .lin li { display:grid; grid-template-columns:1.6em minmax(0, 1fr); column-gap:8px; padding:12px 0; border-top:1px solid rgba(223,229,236,.10); }
+  .lin li:last-child { border-bottom:1px solid rgba(223,229,236,.10); }
   .lin .who { color:var(--bone); }
   .lin .takes { grid-column:2; color:var(--dim); font-style:italic; font-size:18.5px; }
   .mk { width:9px; height:9px; margin-top:.55em; border-radius:50%; }
@@ -201,7 +201,7 @@
   .key { display:flex; gap:22px; align-items:center; margin:-1em 0 2em; }
   .key span { display:inline-flex; align-items:center; gap:8px; }
   .key .mk { margin:0; }
-  .supply div { display:grid; grid-template-columns:minmax(0, 11em) minmax(0, 1fr); column-gap:18px; padding:10px 0; border-top:1px solid rgba(228,223,210,.10); }
+  .supply div { display:grid; grid-template-columns:minmax(0, 11em) minmax(0, 1fr); column-gap:18px; padding:10px 0; border-top:1px solid rgba(223,229,236,.10); }
   .supply dt { color:var(--bone); } .supply dd { margin:0; color:var(--dim); font-size:18.5px; }
 
   /* the live piece */
@@ -227,7 +227,7 @@
   .gloss p { margin:1.4em 0 1.2em; font:300 12px/1.6 var(--mono); color:var(--dim); }
   .gloss p code { font-size:12px; }   /* the dry copies' line, at the page's smallest size, never under it */
   .gloss dl { margin:0; }
-  .gloss div { display:grid; grid-template-columns:minmax(0, 8.5em) minmax(0, 1fr); column-gap:18px; padding:9px 0; border-top:1px solid rgba(228,223,210,.08); }
+  .gloss div { display:grid; grid-template-columns:minmax(0, 8.5em) minmax(0, 1fr); column-gap:18px; padding:9px 0; border-top:1px solid rgba(223,229,236,.08); }
   .gloss dt { font:300 italic 22px/1.25 var(--serif); color:var(--bone); } .gloss dt .br { font-style:normal; color:var(--dim); }
   .gloss dd { margin:0; font-size:17px; color:var(--dim); }
   .foot { margin:30vh 0 0; padding-bottom:18vh; }
@@ -243,7 +243,7 @@
   @media (max-width:960px) {
     section { grid-template-columns:minmax(0, 1fr); padding:0 28px; margin-top:22vh; }
     section > *, .wide, .full, .kick, .note { grid-column:1; }
-    .note { margin:-.4em 0 1.6em 1.2em; padding-left:.9em; border-left:1px solid rgba(207,196,251,.3); max-width:none; }
+    .note { margin:-.4em 0 1.6em 1.2em; padding-left:.9em; border-left:1px solid rgba(159,176,194,.3); max-width:none; }
     .kick { position:static; justify-self:start; text-align:left; margin-bottom:1.6em; }
     .thesis { grid-template-columns:minmax(0, 1fr); }
     .bar { left:28px; right:28px; } #lost { left:28px; }
@@ -278,12 +278,12 @@
   .rs { display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); text-align:center; margin-top:8px; } .rs b { font-weight:400; color:var(--bone); text-align:left; grid-column:1 / -1; }
   .moves { width:100%; border-collapse:collapse; margin:1.8em 0 2.4em; }
   .moves th { font:400 11px/1.6 var(--mono); letter-spacing:.08em; color:var(--dim); text-align:left; padding:0 14px 8px 0; }
-  .moves td { font:300 13.5px/1.55 var(--mono); color:var(--dim); vertical-align:top; padding:10px 14px 10px 0; border-top:1px solid rgba(228,223,210,.10); }
+  .moves td { font:300 13.5px/1.55 var(--mono); color:var(--dim); vertical-align:top; padding:10px 14px 10px 0; border-top:1px solid rgba(223,229,236,.10); }
   .moves td:first-child { color:var(--bone); white-space:nowrap; }
   .grp { margin:1.6em 0 .2em; color:var(--bone); } .nw { white-space:nowrap; }
-  @media (max-width:600px) { .rs { font-size:10.5px; letter-spacing:0; } .moves thead { display:none; } .moves tr { display:block; padding:10px 0; border-top:1px solid rgba(228,223,210,.10); } .moves td { display:block; border:0; padding:1px 0; } .moves td[data-h]::before { content:attr(data-h) "  "; color:#7d8590; } }
+  @media (max-width:600px) { .rs { font-size:10.5px; letter-spacing:0; } .moves thead { display:none; } .moves tr { display:block; padding:10px 0; border-top:1px solid rgba(223,229,236,.10); } .moves td { display:block; border:0; padding:1px 0; } .moves td[data-h]::before { content:attr(data-h) "  "; color:#7d8590; } }
   .hand canvas { display:block; width:100%; height:190px; cursor:crosshair; touch-action:pan-y; border-radius:21px; }
-  .hand canvas:focus-visible { outline:1px solid rgba(207,196,251,.6); outline-offset:6px; }
+  .hand canvas:focus-visible { outline:1px solid rgba(159,176,194,.6); outline-offset:6px; }
   .nums { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:21px; margin:1.8em 0 2.2em; }
   .nums.two { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .nums.two b { font-size:26px; }   /* mono: "4.2 to 6.6 billion m³" is 21 letters, and at 34 px it ran out of its column and was cut in print */
@@ -298,22 +298,22 @@
   .time::before { content:""; position:absolute; inset:-30px -44px; z-index:-1; pointer-events:none; background:radial-gradient(ellipse 50% 50% at 50% 50%, rgba(3,3,4,.95) 58%, rgba(3,3,4,0) 100%); }   /* one soft dark band, no edge */
   .time li { flex:1 1 auto; display:grid; grid-template-rows:20px 20px 22px; justify-items:start; align-items:center; position:relative; }
   .time li:last-child { flex:0 0 auto; justify-items:end; }
-  .time li::after { content:""; position:absolute; left:15px; right:6px; top:30px; height:1px; background:rgba(228,223,210,.5); }
-  .time li.now::after, .time li.now ~ li::after { background:repeating-linear-gradient(90deg, rgba(228,223,210,.45) 0 2px, transparent 2px 6px); }
+  .time li::after { content:""; position:absolute; left:15px; right:6px; top:30px; height:1px; background:rgba(223,229,236,.5); }
+  .time li.now::after, .time li.now ~ li::after { background:repeating-linear-gradient(90deg, rgba(223,229,236,.45) 0 2px, transparent 2px 6px); }
   .time li:last-child::after { display:none; }
   .time .when { grid-row:1; font-style:normal; white-space:nowrap; }
   .time .mk, .time .pt { grid-row:2; margin:0; position:relative; }
   .time .lb { grid-row:3; white-space:nowrap; padding-right:13px; } .time li:last-child .lb { padding-right:0; }
   .time .pt { width:5px; height:5px; border-radius:50%; background:var(--bone); }
-  .time .now .pt { width:11px; height:11px; margin-left:-1px; background:var(--ink); border:1.5px solid #dcd3fb; box-shadow:0 0 calc(2px + 10px*var(--fl, 0)) rgba(207,196,251,.85); }
-  .time .now .lb, .time .now .when { color:#dcd3fb; }
+  .time .now .pt { width:11px; height:11px; margin-left:-1px; background:var(--ink); border:1.5px solid #c3ccd6; box-shadow:0 0 calc(2px + 10px*var(--fl, 0)) rgba(159,176,194,.85); }
+  .time .now .lb, .time .now .when { color:#c3ccd6; }
   /* the notes and their marks light each other */
   sup.fn, .note > b { transition:color .4s, text-shadow .4s; }
-  sup.fn.lit, .note.lit > b { color:#fff; text-shadow:0 0 7px rgba(207,196,251,.9); }
+  sup.fn.lit, .note.lit > b { color:#fff; text-shadow:0 0 7px rgba(159,176,194,.9); }
   .note.lit { color:var(--text); } .note.lit .note:not(.lit) { color:var(--dim); }
   /* an axis you can take hold of */
   .axis .drag { position:absolute; left:-8px; top:-22px; width:calc(100% + 16px); height:44px; margin:0; opacity:0; cursor:ew-resize; }
-  .axis .drag:focus-visible + .mark, .axis .track:hover .mark { box-shadow:0 0 0 4px rgba(207,196,251,.25), 0 0 10px rgba(207,196,251,.8); }
+  .axis .drag:focus-visible + .mark, .axis .track:hover .mark { box-shadow:0 0 0 4px rgba(159,176,194,.25), 0 0 10px rgba(159,176,194,.8); }
   .axis .tick.was { text-decoration:line-through; text-decoration-color:var(--ro); }
   @media (max-width:960px) {
     figure.side { grid-column:1; grid-row:auto; max-width:22rem; margin:0 0 2em; }
@@ -328,7 +328,7 @@
     .time li, .time li:last-child { flex:none; height:32px; grid-template-rows:auto; grid-template-columns:21px minmax(0, 1fr) auto; column-gap:13px; justify-items:start; }
     .time .mk, .time .pt { grid-row:1; grid-column:1; justify-self:center; } .time .lb { grid-row:1; grid-column:2; padding:0; } .time .when { grid-row:1; grid-column:3; }
     .time li::after { left:10px; right:auto; top:24px; width:1px; height:16px; }
-    .time li.now::after, .time li.now ~ li::after { background:repeating-linear-gradient(180deg, rgba(228,223,210,.45) 0 2px, transparent 2px 6px); }
+    .time li.now::after, .time li.now ~ li::after { background:repeating-linear-gradient(180deg, rgba(223,229,236,.45) 0 2px, transparent 2px 6px); }
   }
   /* 06 tuning (2026-11-20, Kat: "show parameter selection in about page: key choices, how parameters harmonize. 'song of the cell' as inspo";
      "parameter selection itself is art, very andy warhol - variations with slight changes ... edge of chaos"): a score of every part on the one heart,
@@ -343,8 +343,8 @@
   .prints .rn span { display:block; color:var(--dim); }
   .prints .pt { display:grid; justify-items:center; row-gap:7px; outline:none; cursor:default; }
   .prints .pt canvas { display:block; width:100%; border-radius:8px; transition:box-shadow .4s; }
-  .prints .pt.on canvas { box-shadow:0 0 0 1px rgba(228,223,210,.42), 0 0 18px rgba(207,196,251,.2); }
-  .prints .pt:hover canvas, .prints .pt:focus-visible canvas { box-shadow:0 0 0 1px rgba(207,196,251,.7), 0 0 14px rgba(207,196,251,.3); }
+  .prints .pt.on canvas { box-shadow:0 0 0 1px rgba(223,229,236,.42), 0 0 18px rgba(159,176,194,.2); }
+  .prints .pt:hover canvas, .prints .pt:focus-visible canvas { box-shadow:0 0 0 1px rgba(159,176,194,.7), 0 0 14px rgba(159,176,194,.3); }
   .prints .v { font:400 12px/1 var(--mono); letter-spacing:.04em; color:var(--dim); }
   .prints .on .v { color:#b4c0cd; } .prints .was .v { text-decoration:line-through; text-decoration-color:var(--ro); }
   .vread { margin:18px 0 0; min-height:3.4em; }
@@ -436,7 +436,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
       <tr><td>the clip itself</td><td data-h="how">64 frames of my loop, read as they are</td><td data-h="why">five drawings of it in code each came out a little off</td><td data-h="says">a body, alive, and not ours</td></tr>
       <tr><td>48 = 8 × 6</td><td data-h="how">eight steps of r, 2.9 to 4.0, by six paces</td><td data-h="why">every way one rule can beat, side by side</td><td data-h="says">one alien, 48 moods</td></tr>
       <tr><td>its own heart</td><td data-h="how"><span class="nw">x = r*x*(1 - x)</span> sets each body's pace, eased over 2 s</td><td data-h="why">a rule with no chance in it, and no timer to spot</td><td data-h="says">every copy a little off</td></tr>
-      <tr><td>the palpitation</td><td data-h="how">after an early beat a body slips back through its loop, then hurries</td><td data-h="why">eased away, the skipped beat was invisible</td><td data-h="says">a heart alive enough to skip</td></tr>
+      <tr><td>the palpitation</td><td data-h="how">one body at a time: after an early beat it slips slowly back through its loop, then hurries, a little lighter the while, the eight round it a little darker</td><td data-h="why">five at once, each over in a third of a second, and none could be found</td><td data-h="says">a heart alive enough to skip</td></tr>
       <tr><td>the weave</td><td data-h="how">bodies 1.38 copies wide; the lighter membrane wins</td><td data-h="why">no border between copies</td><td data-h="says">where does one end?</td></tr>
       <tr><td>steel on black</td><td data-h="how">one cool white, <span class="nw">(.84, .885, .93)</span></td><td data-h="why">the stainless sink the piece came from</td><td data-h="says">a specimen, under glass</td></tr>
       <tr><td>thirst</td><td data-h="how">five swells dim a body, 0.22 at most</td><td data-h="why">never dark: two thirds of the wall plainly lit</td><td data-h="says">one water, shared, running thin</td></tr>
@@ -444,7 +444,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
     </tbody>
   </table>
   <div class="nums clocks wide" data-r>
-    <div><i>loop</i><b>5.2 s</b><span>one loop of the body: five beats of a resting heart, one breath<sup class="fn">1</sup></span></div>
+    <div><i>loop</i><b>5.2 s</b><span>one loop of the body: five beats of a resting heart, one breath.<sup class="fn">1</sup> the wall plays it at half pace, a swell every 2 s</span></div>
     <div><i>heart</i><b>48</b><span>8 × 6: eight steps from steady to chaos, each at six paces</span></div>
     <div><i>thirst</i><b>0.22</b><span>the most light thirst takes from a body: it dims, and never dies</span></div>
   </div>
@@ -452,10 +452,10 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
   <aside class="note" data-r><b>1</b>at rest a heart beats about four times to each breath: 134 healthy adults, median 4.19. this heart rests at 54 beats a minute, so its breath takes about 5 s, and the loop's 5.2 s is 4.9 of the wall's 1.07 s beats. <span class="mono">scholkmann, zohdi and wolf, 2019, <a href="https://doi.org/10.33549/physiolres.934232">doi:10.33549/physiolres.934232</a></span></aside>
   <p class="say" data-r>tap a body, and you are inside it:</p>
   <p data-r>under each body, a machine dreams a vanitas<sup class="fn">2</sup>: a skull, a face and soap bubbles half surface, a still life that refuses to stay still.</p>
-  <aside class="note" data-r><b>2</b>vanitas: latin for emptiness. painters in the 1600s set out skulls, cut flowers and soap bubbles to say that everything passes. of these, bubbles pass fastest.<sup class="fn">2a</sup><aside class="note"><b>2a</b>homo bulla, the old prints say: a person is a bubble. lately the word floats over a whole industry too. here they swell slowly and pop, nacre rather than glass: no shine, each dot whole and one flat colour of the soap film, cyan, violet or rose, in rings across the dome, the rim sunk in the water's shadow.</aside></aside>
+  <aside class="note" data-r><b>2</b>vanitas: latin for emptiness. painters in the 1600s set out skulls, cut flowers and soap bubbles to say that everything passes. of these, bubbles pass fastest.<sup class="fn">2a</sup><aside class="note"><b>2a</b>homo bulla, the old prints say: a person is a bubble. lately the word floats over a whole industry too. here they swell slowly and pop, nacre rather than glass: no shine, each dot whole and one flat shade of steel, in rings across the dome, the rim sunk in the water's shadow.</aside></aside>
   <p data-r>inside, light arrives as dots, as it does on a retina: each as large as its patch of water is bright, and as the last heartbeat that rolled past it.</p>
-  <p data-r>at the centre of the water sits the same black hole. here it bends the grid round itself and drags it in a slow twist. near its edge a dot's clock runs slow, and its light goes rose, then dim, then turns into a letter.<sup class="fn">3</sup></p>
-  <aside class="note" data-r><b>3</b>near a black hole, a clock watched from far away runs slow, then stops at the edge; light climbing out loses its blue. here the dots keep that clock and show it as colour.<sup class="fn">3a</sup><aside class="note"><b>3a</b>rose, not red. this water has no warm colours left. its gold went grey.</aside></aside>
+  <p data-r>at the centre of the water sits the same black hole. here it bends the grid round itself and drags it in a slow twist. near its edge a dot's clock runs slow, and its light goes dim, then turns into a letter.<sup class="fn">3</sup></p>
+  <aside class="note" data-r><b>3</b>near a black hole, a clock watched from far away runs slow, then stops at the edge; light climbing out reddens and fades. here the dots keep that clock and show it as dimness.<sup class="fn">3a</sup><aside class="note"><b>3a</b>dim, not red. this water has no colours left: one steel white on black, as on the wall.</aside></aside>
   <figure class="dots wide" data-src="doc/water.webp" data-r><canvas role="img" aria-label="the basin full: a vanitas still life drawn as dots of light"></canvas><figcaption class="mono">water = reservoir.pour()  # stored dreams: the spring is asleep</figcaption></figure>
   <p class="say" data-r>fall into any drain and the wall turns inside out round you:</p>
   <p data-r>every copy, each with a drain of its own, packed into smaller and smaller rings, the pearls of indra's net, each holding all the others.<sup class="fn">4</sup></p>
@@ -583,7 +583,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
     <li><span class="n">02</span><div><h3>atlas</h3><span class="ai">not ai</span></div><p>64 frames of its 5.2 s loop on one grey sheet, 8 x 8, 416 px each, cut from the 624 px copy i posted. between two frames the wall shows a mix of both. <code>body = mix(atlas[f], atlas[f + 1])</code></p></li>
     <li><span class="n">03</span><div><h3>print</h3><span class="ai">not ai</span></div><p>48 copies. each body is 1.38 copy heights wide, so it overlaps its neighbours, and each pixel takes the lighter of them. <code>pixel = max(copy, neighbours[8])</code></p></li>
     <li><span class="n">04</span><div><h3>heart</h3><span class="ai">not ai</span></div><p>beats spaced by the logistic map. r runs 2.9 to 4.0 along the long side; the pace, 6% along the short. each beat pulls its four neighbours' next beat nearer, so patches fall into step and slip out again. <code>x = r*x*(1 - x)</code></p></li>
-    <li><span class="n">05</span><div><h3>pace</h3><span class="ai">not ai</span></div><p>a short beat, a faster loop, eased over 2 s. after a beat that comes early, the body slips back through its loop, then hurries to make up the time: a palpitation. <code>pace = sqrt(1.07/beat)/5.2</code></p></li>
+    <li><span class="n">05</span><div><h3>pace</h3><span class="ai">not ai</span></div><p>half the clip's own pace; a short beat, a faster loop, eased over 2 s. when a beat comes early and the wall has had 4 s of rest, that one body slips back through its loop for 3 s, then hurries for 3 s, a little lighter the while, in the shade of the eight round it: a palpitation, one at a time. <code>pace = 0.5*sqrt(1.07/beat)/5.2</code></p></li>
     <li><span class="n">06</span><div><h3>tint</h3><span class="ai">not ai</span></div><p>steel white, after the stainless sink the piece came from. <code>steel = (.84, .885, .93)</code></p></li>
     <li><span class="n">07</span><div><h3>thirst</h3><span class="ai">not ai</span></div><p>five slow swells cross the wall and dim the bodies they pile up on. <code>light = body*(1 - .45*dry)</code>, dry 0.5 at most.</p></li>
   </ol>
@@ -735,7 +735,7 @@ addEventListener('pageshow', (e) => { if (e.persisted) { LEAVE.on = false; docum
 
 const STILL = new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (STILL) document.documentElement.classList.add('still');
-const BONE = [228, 223, 210], FILM = [[223,233,242], [159,176,194], [195,204,214]];   // the piece's pearl: bone under a film of cyan, violet, rose
+const BONE = [223, 229, 236], FILM = [[223,233,242], [159,176,194], [195,204,214]];   // the piece's light: steel white under three steel tints (the film's old colours went with the redesign, 2026-11-30)
 const mixc = (a, b, f) => [a[0] + (b[0] - a[0])*f, a[1] + (b[1] - a[1])*f, a[2] + (b[2] - a[2])*f];
 function film(x){ x = (x % 1 + 1) % 1*3; const i = Math.floor(x), f = x - i; return mixc(FILM[i], FILM[(i + 1) % 3], f*f*(3 - 2*f)); }
 const hash = (a, b) => { const s = Math.sin(a*127.1 + b*311.7)*43758.5453; return s - Math.floor(s); };
@@ -764,39 +764,52 @@ const ekg = (f, h, bl) => { f = (f % 1 + 1) % 1; const d = (f < 0.62 ? f : f - 1
   if (d >= 0 && h.ect) return a*(-0.2*g(d, -0.01, 0.012) + 1.1*g(d, 0.022, 0.026) - 0.55*g(d, 0.08, 0.03) - 0.3*g(d, 0.25, 0.08));   // the stranger: wide and tall, a dip after, its T upside down, no second sound
   return a*(0.1*g(d, -0.1, 0.024) - 0.12*g(d, -0.022, 0.008) + g(d, 0, 0.009) - 0.3*g(d, 0.022, 0.009)
     + 0.52*g(d, du, 0.01) + 0.18*g(d, du + 0.015, 0.005) - 0.34*g(d, du + 0.032, 0.011) + 0.24*g(d, du + 0.17, 0.045)); };
+/* the wall's body, as the piece reads it: heart.webp, 64 frames of the clip, 8 by 8 of 416 px, grey (index.html HEART_NF, HEART_AN, HEART_LOOP, HEART_BL, HEART_DIA, HSTEEL) */
+const HEART = { im:null, ok:false, N:64, AN:8, PX:416, LOOP:5.2, BL:1.07, DIA:1.38, FILL:0.9, DIM:0.45, PACE:0.5, SLIP:1.6, HURRY:0.8, SLIP_S:1.2, PAL_S:3, GLOW:0.5, SHADE:0.25, REST:4, F0:1.66, BODY:4.2, STEEL:[0.84, 0.885, 0.93] };   /* a copy of index.html's HEART_* and HSTEEL: node src/check.mjs --thirst fails when they part */
+function heartImg(then){ if (HEART.ok) return then(); if (!HEART.im) { HEART.im = new Image(); HEART.im.onload = () => { HEART.ok = true; }; HEART.im.src = 'heart.webp'; } HEART.im.addEventListener('load', then, { once:true }); }
+const hframe = (x, f, dx, dy, s) => x.drawImage(HEART.im, (f % HEART.AN)*HEART.PX, Math.floor(f/HEART.AN)*HEART.PX, HEART.PX, HEART.PX, dx, dy, s, s);
 // this page's heart. Its r is 3.71, as in the piece, until a hand takes the r axis in 06: then the page keeps that r for six seconds after the last move, and the monitor shows it
 const HB = { t:0, len:0.8, lx:0.37, dub:0.16, ect:0, pend:0, post:0, nb:0, xs:[] }, RT = { r:3.71, until:0 };
+/* one heart for the first screen's body and the trace under it (2026-11-30). SLOW: this page's heart beats at half its old pace, as the wall plays the clip at half (HEART.PACE);
+   SWELL: the clip swells five times a loop, so one beat is 64/5 of its frames; bodyF: the frame the body stands on now, F0 as the page opens (the piece's corner draws that frame as its back);
+   LIGHT: each frame's own mean light, measured from the clip once it is in, 0 to 1: the trace draws it after each spike, so the line is the body's pulse and not a picture of one */
+const SLOW = 2, SWELL = 12.8, LIGHT = new Float32Array(64);
+const bodyF = () => (((HB.nb - (HB.nb0 ?? HB.nb) + Math.min(1, HB.t/HB.len))*SWELL + HEART.F0) % HEART.N + HEART.N) % HEART.N;
+const lightAt = (f) => { if (!(f >= 0) || !LIGHT.ok) return 0; const a = Math.floor(f) % 64, b = (a + 1) % 64, u = f - Math.floor(f); return LIGHT[a]*(1 - u) + LIGHT[b]*u; };
 const tunedR = () => performance.now() < RT.until ? RT.r : 3.71;
 // the heart along the bottom, drawn as a monitor draws it: on the lub a small P, a sharp QRS and a rounded T; on the dub a second QRS, smaller and slightly wrong
 // (notched); now and then a stranger: early, unannounced, wide, with no second sound, and then a wait (kLaw). Gaps from a logistic map at r = 3.71 (the edge of chaos), as in the piece. It sweeps left to right with a gap ahead of the pen.
 // Once the live piece in 09 has loaded (same origin), the trace is the drain's own heart (its kq: faster as it drains) and the label says live; until then, the page's: rest; while r is retuned, that r.
-{ const pc = document.getElementById('pulse'), px = pc.getContext('2d'), lab = document.getElementById('ekgl'), hb = HB, SPEED = 96, GAP = 16;
-  const step = (dt) => { hb.t += dt; HT += dt; if (hb.t >= hb.len) { hb.t -= hb.len; const r = tunedR(); hb.lx = logi(r, hb.lx); hb.len = kLaw(hb)/0.9; HS++; hb.nb++; hb.dd = false;
+{ const pc = document.getElementById('pulse'), px = pc.getContext('2d'), lab = document.getElementById('ekgl'), hb = HB, SPEED = 96/SLOW, GAP = 16, SW = 0.9;   /* SW: how tall the body's own light stands in the trace */
+  const step = (dt) => { hb.t += dt; HT += dt; if (hb.t >= hb.len) { hb.t -= hb.len; const r = tunedR(); hb.lx = logi(r, hb.lx); hb.len = SLOW*kLaw(hb)/0.9; HS++; hb.nb++; hb.dd = false;
       hb.xs.push([HT, r, hb.lx]); if (hb.xs.length > 8) hb.xs.shift(); RIP.push([HT, (HS % 16 === 1 ? 1.3 : 1)*kLawBa(hb)]); if (RIP.length > 10) RIP.shift(); }
     if (!hb.dd && hb.t >= hb.dub*hb.len) { HS++; hb.dd = true; RIP.push([HT, 0.55]); if (RIP.length > 10) RIP.shift(); } };
   const fr = document.querySelector('.live iframe'); let seen = { bt:-1, nb:-1, at:0 }, live = false;
   const piece = () => { try { const k = fr && fr.contentWindow && fr.contentWindow.__basin && fr.contentWindow.__basin.kq; if (!k || !(k.bl > 0)) return null;
       const now = performance.now(); if (k.bt !== seen.bt || k.nb !== seen.nb) seen = { bt:k.bt, nb:k.nb, at:now }; return now - seen.at < 1500 ? k : null; } catch (e) { return null; } };   // a sleeping or hidden frame stops counting: then the page's heart
-  let pw = 0, ph = 0, pd = 1, N = 0, buf = new Float32Array(0), pen = 0, acc = 0, lastT = 0, grid = null;
-  const fill = () => { for (let i = 0; i < N; i++) { step(1/SPEED); buf[i] = ekg(hb.t/hb.len, hb, hb.len); } pen = STILL ? Math.round(N*0.86) : 0; };   // it was beating before you came
+  let pw = 0, ph = 0, pd = 1, N = 0, buf = new Float32Array(0), bufF = new Float32Array(0), pen = 0, acc = 0, lastT = 0, grid = null;
+  const fill = () => { for (let i = 0; i < N; i++) { step(1/SPEED); buf[i] = ekg(hb.t/hb.len, hb, hb.len/SLOW); bufF[i] = bodyF(); } pen = STILL ? Math.round(N*0.86) : 0; if (hb.nb0 === undefined) { hb.nb0 = hb.nb; hb.t = 0; } };   // it was beating before you came
   const size = () => { pd = Math.min(3, devicePixelRatio || 1); pw = pc.clientWidth; ph = pc.clientHeight; pc.width = Math.round(pw*pd); pc.height = Math.round(ph*pd);
-    if (N !== pw) { N = pw; buf = new Float32Array(N); fill(); }
+    if (N !== pw) { N = pw; buf = new Float32Array(N); bufF = new Float32Array(N); fill(); }
     grid = document.createElement('canvas'); grid.width = pc.width; grid.height = pc.height; const gx = grid.getContext('2d'); gx.setTransform(pd, 0, 0, pd, 0, 0);   // faint squares, as on monitor paper: small every 6 px, large every 30
-    for (let y = 3; y < ph; y += 6) for (let x = 3; x < pw; x += 6) { const big = Math.round((x - 3)/6) % 5 === 0 && Math.round((y - 3)/6) % 5 === 0; gx.fillStyle = big ? 'rgba(228,223,210,.2)' : 'rgba(228,223,210,.08)'; gx.beginPath(); gx.arc(x, y, big ? 0.8 : 0.55, 0, 6.2832); gx.fill(); } };
-  const Y = (v) => ph*0.66 - v*ph*0.56;
+    for (let y = 3; y < ph; y += 6) for (let x = 3; x < pw; x += 6) { const big = Math.round((x - 3)/6) % 5 === 0 && Math.round((y - 3)/6) % 5 === 0; gx.fillStyle = big ? 'rgba(223,229,236,.2)' : 'rgba(223,229,236,.08)'; gx.beginPath(); gx.arc(x, y, big ? 0.8 : 0.55, 0, 6.2832); gx.fill(); } };
+  const Y = (v) => ph*0.66 - v*ph*0.56, V = (x) => buf[x] + SW*lightAt(bufF[x]);
   const draw = () => { px.setTransform(1, 0, 0, 1, 0, 0); px.clearRect(0, 0, pc.width, pc.height); if (grid && grid.width && grid.height) px.drawImage(grid, 0, 0); px.setTransform(pd, 0, 0, pd, 0, 0); if (N < 2) return;
     const gr = px.createLinearGradient(0, 0, pw, 0); gr.addColorStop(0, 'rgba(223,233,242,.75)'); gr.addColorStop(0.5, 'rgba(159,176,194,.85)'); gr.addColorStop(1, 'rgba(195,204,214,.95)');
     px.strokeStyle = gr; px.lineWidth = 1; px.lineJoin = 'round'; px.beginPath(); let up = true;
-    for (let x = 0; x < N; x++) { if ((x - pen + N) % N < GAP) { up = true; continue; } const y = Y(buf[x]); if (up) { px.moveTo(x + 0.5, y); up = false; } else px.lineTo(x + 0.5, y); }
+    for (let x = 0; x < N; x++) { if ((x - pen + N) % N < GAP) { up = true; continue; } const y = Y(V(x)); if (up) { px.moveTo(x + 0.5, y); up = false; } else px.lineTo(x + 0.5, y); }
     px.stroke();
-    px.strokeStyle = 'rgba(247,198,222,.9)'; px.beginPath(); let st = true; for (let x = Math.max(0, pen - 26); x < pen; x++) { const y = Y(buf[x]); if (st) { px.moveTo(x + 0.5, y); st = false; } else px.lineTo(x + 0.5, y); } px.stroke();   // the freshest ink, brightest
-    const hx = (pen - 1 + N) % N; px.fillStyle = '#dbe2ea'; px.beginPath(); px.arc(hx + 0.5, Y(buf[hx]), 1.7, 0, 6.2832); px.fill(); };
+    px.strokeStyle = 'rgba(241,245,249,.9)'; px.beginPath(); let st = true; for (let x = Math.max(0, pen - 26); x < pen; x++) { const y = Y(V(x)); if (st) { px.moveTo(x + 0.5, y); st = false; } else px.lineTo(x + 0.5, y); } px.stroke();   // the freshest ink, brightest
+    const hx = (pen - 1 + N) % N; px.fillStyle = '#dbe2ea'; px.beginPath(); px.arc(hx + 0.5, Y(V(hx)), 1.7, 0, 6.2832); px.fill(); };
   size(); addEventListener('resize', () => { size(); draw(); });
+  heartImg(() => { const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'); q.drawImage(HEART.im, 0, 0, 64, 64); const d = q.getImageData(0, 0, 64, 64).data; let lo = 1e9, hi = 0;   /* the atlas at 8 px a frame: each frame's mean light */
+    for (let f = 0; f < 64; f++) { let a = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) a += d[4*(((f >> 3)*8 + y)*64 + (f & 7)*8 + x)]; LIGHT[f] = a; lo = Math.min(lo, a); hi = Math.max(hi, a); }
+    for (let f = 0; f < 64; f++) LIGHT[f] = (LIGHT[f] - lo)/Math.max(1, hi - lo); LIGHT.ok = true; if (STILL) draw(); });
   if (STILL) draw();
   else { const run = (now) => { requestAnimationFrame(run); const dt = Math.min(0.1, lastT ? (now - lastT)/1000 : 0); lastT = now; if (document.hidden) return;
       acc += dt*SPEED; const n = Math.floor(acc); acc -= n; const tuned = performance.now() < RT.until, k = tuned ? null : piece();
       const say = tuned ? RT.r.toFixed(2) : k ? 'live' : 'rest'; if (say !== lab.textContent) lab.textContent = say; live = !!k;
-      for (let i = 0; i < n; i++) { step(1/SPEED); buf[pen] = k ? ekg((k.bt - (n - 1 - i)/SPEED)/k.bl, k, k.bl) : ekg(hb.t/hb.len, hb, hb.len); pen = (pen + 1) % N; }
+      for (let i = 0; i < n; i++) { step(1/SPEED); buf[pen] = k ? ekg((k.bt - (n - 1 - i)/SPEED)/k.bl, k, k.bl/SLOW) : ekg(hb.t/hb.len, hb, hb.len/SLOW); bufF[pen] = k ? -1 : bodyF(); pen = (pen + 1) % N; }
       draw(); }; requestAnimationFrame(run); } }
 
 // where you are: 01 / 10
@@ -830,7 +843,7 @@ if (!STILL && 'IntersectionObserver' in window) {
   document.querySelectorAll('[data-r]').forEach((el) => io.observe(el));
 }
 
-// the ground: a field of dots at the screen's own pixels, the same grid as the piece. On the opening a black hole sits in it:
+// the ground: a field of dots at the screen's own pixels, the same grid as the piece. On the opening one body of the clip sits in it, beating on this page's heart (HB), its own black hole where the drawn one was:
 // the grid is bent round it (a point lens, both images), dragged into a slow twist, and every dot keeps its own clock, slower near the edge.
 const cv = document.getElementById('field'), cx = cv.getContext('2d');
 let W = 0, H = 0, D = 1, P = 10, mx = -1e4, my = -1e4;
@@ -842,7 +855,7 @@ let MASK = null; const RG = document.createRange();
 const TITLE = document.querySelector('.hero h1'), NB = 12, NA = 4, paths = [], TXT = [...document.querySelectorAll('main p:not(.fall):not(.mirror), main li:not(.time li), main dt, main dd, main .note, main .kick, main figcaption, .bar, #lost')], BOX = [...document.querySelectorAll('main canvas.g, main .hand canvas')];
 // After the title screen the field goes out (Kat, 2026-11-20: "dots on background seem distracting after title page"): it fades as the opening scrolls away and is gone
 // by the time the thesis is read; from then on dots appear only in the figures, where each one stands for something. Scroll back up and it returns.
-let fieldOff = false; const TURNED = document.documentElement.classList.contains('turned'), T_IN = performance.now();
+const BODY = {}; let fieldOff = false; const TURNED = document.documentElement.classList.contains('turned'), T_IN = performance.now();
 function field(t){
   const lv = LEAVE.on ? kss(0, 0.9, (performance.now() - LEAVE.t0)/1000) : 0, sy = scrollY*(1 - lv), open = Math.max(lv, TURNED ? 1 - kss(0, 1.2, (performance.now() - T_IN)/1000) : 0);   // lv, sy: leaving for the piece, the field comes back and settles to where it lies on the opening screen
   // open: the dots lie where the words are, as the words sink (leaving) or before they have risen (just come through the corner)
@@ -872,7 +885,7 @@ function field(t){
     const f = clear(x, y); r *= f; v *= f; if (r < 0.25) return;
     const hue = Math.floor(((x*0.0011 + y*0.0006 + t*0.012 + 0.5*v) % 1 + 1) % 1*NB);
     let a = Math.min(NA - 1, Math.floor((0.12 + 1.6*v)*NA*(1 - 0.7*z*z*z)));
-    const p = paths[(z > 0.55 ? 8 : hue)*NA + Math.max(0, a)];   // 8: the film's rose
+    const p = paths[(z > 0.55 ? 8 : hue)*NA + Math.max(0, a)];   // 8: the dimmest tint, near the hole
     p.moveTo(x + r, y); p.arc(x, y, r, 0, 6.2832);
   };
   const c0 = -2, c1 = Math.ceil(W/P) + 2, r0 = -2, r1 = Math.ceil(H/P) + 2, oy = ((-sy*0.15) % P + P) % P;
@@ -890,26 +903,33 @@ function field(t){
     for (const th of [(b + s4)/2, (b - s4)/2]) {                               // the two images of every dot behind the hole
       const at = Math.abs(th); if (at < RH*1.04) continue;
       const mag = Math.min(2.4, Math.sqrt(at/b)); if (th < 0 && mag < 0.3) continue;
-      const clock = Math.sqrt(Math.max(0, 1 - RH/at)), z = 1 - clock;          // near the edge a dot's clock runs slow, and its light goes rose
+      const clock = Math.sqrt(Math.max(0, 1 - RH/at)), z = 1 - clock;          // near the edge a dot's clock runs slow, and its light dims
       const tk = Math.floor(HS/(Math.pow(2, Math.floor(Math.min(3, -1.3*Math.log2(Math.max(clock, 0.05)))))*(hash(i, gj) < 0.5 ? 1 : 2))) + 9*Math.floor(hash(gj, i)*7);   // near the hole, half time, quarter, eighth
       const orb = STILL ? 0 : t*0.35*Math.pow(RH/at, 1.5)*Math.sign(th);       // the dots near the hole orbit it, faster the nearer
       const ang = tw*RH*RH/Math.max(at*at, RH*RH) + orb, ca = Math.cos(ang), sa = Math.sin(ang);
       let cr = 0, pu = 0; if (!STILL) for (const e of RIP) { const a = HT - e[0]; if (a < 0 || a > 7) continue; const w = (at - RH*1.15 - 30*a)/16, g = e[1]*Math.exp(-0.4*a)*Math.exp(-w*w); cr += g; pu += w*g; }   // each beat, a ring out from the dark
       const sc = 1 + 7*pu/at, px = ux*th*sc, py = uy*th*sc;
-      put(hx + px*ca - py*sa, hy + px*sa + py*ca, base*mag*(0.7 + 0.3*hash(i + tk, gj))*(1 + 0.7*cr), Math.min(1, v + 0.25*(mag - 1) + 0.45*cr), z, i, gj);
+      put(hx + px*ca - py*sa, hy + px*sa + py*ca, base*mag*kss(0.85, 1.05, at/(HEART.BODY*RH))*(0.7 + 0.3*hash(i + tk, gj))*(1 + 0.7*cr), Math.min(1, v + 0.25*(mag - 1) + 0.45*cr), z, i, gj);
     }
   }
   for (let h = 0; h < NB; h++) for (let a = 0; a < NA; a++) {
     const c = mixc(BONE, film(h/NB), 0.5);
     cx.fillStyle = rgb(c, [0.22, 0.34, 0.5, 0.72][a]); cx.fill(paths[h*NA + a]);
   }
-  if (on) {                                                                     // the dark, and one thin ring of light at its edge
+  if (on && HEART.ok) {   /* the body: HEART.BODY dark radii each way, the clip's frame at this page's heart, by the piece's own line (steel * smoothstep(0.05, 0.92, body)), laid on as light */
+    const S = 2*HEART.BODY*RH/HEART.FILL, n = Math.max(2, Math.round(S*Math.min(2, D)));
+    if (!BODY.c || BODY.c.width !== n) { BODY.c = document.createElement('canvas'); BODY.c.width = BODY.c.height = n; BODY.x = BODY.c.getContext('2d', { willReadFrequently:true }); }
+    if (!BODY.lut) { BODY.lut = new Float32Array(256); for (let g = 0; g < 256; g++) BODY.lut[g] = 255*kss(0.05, 0.92, g/255); }
+    const bx = BODY.x, fx = STILL ? HEART.F0 : bodyF(), f0 = Math.floor(fx) % HEART.N; bx.globalAlpha = 1; hframe(bx, f0, 0, 0, n); bx.globalAlpha = fx - Math.floor(fx); hframe(bx, (f0 + 1) % HEART.N, 0, 0, n);
+    const im = bx.getImageData(0, 0, n, n), d = im.data; for (let k = 0; k < d.length; k += 4) { const l = BODY.lut[d[k]]; d[k] = l*HEART.STEEL[0]; d[k + 1] = l*HEART.STEEL[1]; d[k + 2] = l*HEART.STEEL[2]; d[k + 3] = 255; }
+    bx.putImageData(im, 0, 0); cx.globalCompositeOperation = 'lighter'; cx.drawImage(BODY.c, hx - S/2, hy - S/2, S, S); cx.globalCompositeOperation = 'source-over';
+  } else if (on) {                                                              // until the clip is in: the dark, and one thin ring of light at its edge
     cx.fillStyle = '#030304'; cx.beginPath(); cx.arc(hx, hy, RH, 0, 6.2832); cx.fill();
     const g = cx.createConicGradient ? cx.createConicGradient(t*0.04, hx, hy) : null;
     if (g) { g.addColorStop(0, '#dfe9f2'); g.addColorStop(0.33, '#9fb0c2'); g.addColorStop(0.66, '#c3ccd6'); g.addColorStop(1, '#dfe9f2'); }
-    let fl = 0; for (const e of RIP) { const a = HT - e[0]; if (a >= 0) fl += e[1]*Math.exp(-7*a); }   // the ring flares on each beat
+    const fl = 0;
     cx.lineWidth = 1 + 1.4*Math.min(1, fl); cx.strokeStyle = g || '#b4c0cd'; cx.globalAlpha = Math.min(1, 0.8 + 0.2*fl); cx.beginPath(); cx.arc(hx, hy, RH*1.1, 0, 6.2832); cx.stroke();
-    cx.globalAlpha = 0.9; cx.lineWidth = 1.6; cx.strokeStyle = 'rgba(228,223,210,0.55)'; cx.beginPath(); cx.arc(hx, hy, RH*1.1, 2.0, 3.4); cx.stroke();   // brighter on the side that turns toward you
+    cx.globalAlpha = 0.9; cx.lineWidth = 1.6; cx.strokeStyle = 'rgba(223,229,236,0.55)'; cx.beginPath(); cx.arc(hx, hy, RH*1.1, 2.0, 3.4); cx.stroke();   // brighter on the side that turns toward you
     cx.globalAlpha = 0.35; cx.lineWidth = 0.6; cx.strokeStyle = g || '#b4c0cd'; cx.beginPath(); cx.arc(hx, hy, RH*1.2, 0, 6.2832); cx.stroke();
     cx.globalAlpha = 1;
   }
@@ -933,7 +953,7 @@ function dotFig(fig){
     const dots = [], hw = w/2, hh = h/2, far = Math.hypot(hw, hh);
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
       const cx_ = ox + i*p, cy_ = oy + j*p, dist = Math.hypot(cx_ - hw, cy_ - hh)/far;
-      if (!px) { dots.push([cx_, cy_, p*0.13, 'rgba(228,223,210,0.22)', null, dist, hash(i, j), hash(j, i + 7)]); continue; }   // water = None: the grid, its dots out
+      if (!px) { dots.push([cx_, cy_, p*0.13, 'rgba(223,229,236,0.22)', null, dist, hash(i, j), hash(j, i + 7)]); continue; }   // water = None: the grid, its dots out
       const k = (j*cols + i)*4, c = [px[k], px[k + 1], px[k + 2]], l = (0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2])/255;
       const r = p*0.5*(0.08 + 0.88*Math.sqrt(l)); if (r < 0.3) continue;
       const f = film(i/cols*0.9 + j/rows*0.5 + 0.6*l);
@@ -1014,15 +1034,11 @@ function drawAnim(fig, t){
   for (const q of S.cells) {
     const c = prm === 'k' ? mixc(q[2], q[3], v) : prm === 'noise' ? noisy(q, v) : q[2], l = (0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2])/255;
     let r = S.p*0.5*(0.08 + 0.88*Math.sqrt(l));
-    if (r < 0.55) { x.fillStyle = 'rgba(228,223,210,0.2)'; x.beginPath(); x.arc(q[0], q[1], S.p*0.12, 0, 6.2832); x.fill(); continue; }   // where the water has gone, the grid stays
+    if (r < 0.55) { x.fillStyle = 'rgba(223,229,236,0.2)'; x.beginPath(); x.arc(q[0], q[1], S.p*0.12, 0, 6.2832); x.fill(); continue; }   // where the water has gone, the grid stays
     x.fillStyle = rgb(mixc(c, film(q[5] + 0.6*l), 0.42), 0.95); x.beginPath(); x.arc(q[0], q[1], r, 0, 6.2832); x.fill();
     if (r > 1.1) { x.fillStyle = rgb(mixc(c, BONE, 0.55), 1); x.beginPath(); x.arc(q[0], q[1], r*0.56, 0, 6.2832); x.fill(); }
   }
 }
-/* the wall's body, as the piece reads it: heart.webp, 64 frames of the clip, 8 by 8 of 416 px, grey (index.html HEART_NF, HEART_AN, HEART_LOOP, HEART_BL, HEART_DIA, HSTEEL) */
-const HEART = { im:null, ok:false, N:64, AN:8, PX:416, LOOP:5.2, BL:1.07, DIA:1.38, FILL:0.9, DIM:0.45, SLIP:2.2, HURRY:1.2, SLIP_S:0.35, STEEL:[0.84, 0.885, 0.93] };   /* a copy of index.html's HEART_* and HSTEEL: node src/check.mjs --thirst fails when they part */
-function heartImg(then){ if (HEART.ok) return then(); if (!HEART.im) { HEART.im = new Image(); HEART.im.onload = () => { HEART.ok = true; }; HEART.im.src = 'heart.webp'; } HEART.im.addEventListener('load', then, { once:true }); }
-const hframe = (x, f, dx, dy, s) => x.drawImage(HEART.im, (f % HEART.AN)*HEART.PX, Math.floor(f/HEART.AN)*HEART.PX, HEART.PX, HEART.PX, dx, dy, s, s);
 /* 05, thirst: the body twice, wet and as dry as the axis says, each pixel by the piece's own line (index.html, the HEART_ON block): steel * smoothstep(0.05, 0.92, body*(1 - 0.45*dry)) */
 function bodyFig(fig){ const canvas = fig.querySelector('canvas'), w = canvas.clientWidth; if (!w) return; const d = Math.min(2, devicePixelRatio || 1), s = Math.min(300, Math.floor((w - 21)/2)), h = s + 30;
   canvas.width = Math.round(w*d); canvas.height = Math.round(h*d); canvas.style.height = h + 'px';
@@ -1052,7 +1068,7 @@ if (!STILL && 'IntersectionObserver' in window) {
       if (k < 1) requestAnimationFrame(step); else el.textContent = txt; }; requestAnimationFrame(step); }), { rootMargin:'0px 0px -12% 0px' });
   document.querySelectorAll('figcaption, .key > span:last-child').forEach((el) => { if (!el.children.length) io2.observe(el); });
 }
-// drawn marks: small pictures in the page's own language. Dots on a grid, pearl toward their edges, rose where a clock runs slow, and the dark of the hole
+// drawn marks: small pictures in the page's own language. Dots on a grid, steel tints toward their edges, dimmer where a clock runs slow, and the dark of the hole
 // with its thin ring. One clock for all of them: every change steps on the heart (HS: one step per lub and per dub; HT: the heart's own time; the ring
 // flares on each lub). ?still and reduced motion draw one frame and hold it.
 const ROSE = [195,204,214], GL = new Set();
@@ -1082,7 +1098,7 @@ const GLY = {
   basin(D, O, T, w, h, b, t, fl, x){
     /* three quarters, every axis at one scale: 4 px to the inch where the figure has room (1:24 at 100%, as floor_plan.html) */
     const s = Math.min(4, (h - 44)/61.5, (w - 60)/(55*0.866)), px = (v) => Math.round(v) + 0.5;
-    const ln = (x1, y1, x2, y2, a) => { x.strokeStyle = 'rgba(228,223,210,' + a + ')'; x.lineWidth = 1; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); };
+    const ln = (x1, y1, x2, y2, a) => { x.strokeStyle = 'rgba(223,229,236,' + a + ')'; x.lineWidth = 1; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); };
     const num = (str, X, Y) => { x.font = '400 11px "IBM Plex Mono", ui-monospace, Menlo, monospace'; x.fillStyle = 'rgba(163,166,172,1)'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(str, X, Y); x.textBaseline = 'alphabetic'; };
     const ox = Math.round(w/2 + 2.5*0.866*s), oy = Math.round((h - 61.5*s)/2 + 34*s);
     const P = (X, Y, Z) => [ox + (X - Y)*0.866*s, oy + (X + Y)*0.5*s - Z*s], L = (a, c, al) => { const p = P(...a), q = P(...c); ln(p[0], p[1], q[0], q[1], al); };
@@ -1099,7 +1115,7 @@ const GLY = {
       const clock = Math.sqrt(Math.max(0, 1 - RH/th)), tk = Math.floor(b/2), v = 0.5 + 0.5*Math.sin(X*0.5 + t*0.2)*Math.cos(Y*0.6 - t*0.15);
       const q = P(X2, Y2, 34); D(q[0], q[1], (0.45 + 0.95*v)*(0.75 + 0.25*hash(X*7 + tk, Y*5)), X/30 + Y/50, 1 - clock); }
     const c = P(hx, hy, 34); x.fillStyle = '#030304'; x.beginPath(); x.ellipse(c[0], c[1], RH*1.2247*s, RH*0.7071*s, 0, 0, 6.2832); x.fill();
-    x.strokeStyle = 'rgba(207,196,251,' + (0.7 + 0.3*fl) + ')'; x.lineWidth = 0.8 + 0.8*fl; x.beginPath(); x.ellipse(c[0], c[1], RH*1.37*s, RH*0.79*s, 0, 0, 6.2832); x.stroke();
+    x.strokeStyle = 'rgba(159,176,194,' + (0.7 + 0.3*fl) + ')'; x.lineWidth = 0.8 + 0.8*fl; x.beginPath(); x.ellipse(c[0], c[1], RH*1.37*s, RH*0.79*s, 0, 0, 6.2832); x.stroke();
     /* levels: a short line out from the corner, an oblique tick where it meets the datum line, the height beside it */
     const r0 = P(30, 0, 0), dx = px(r0[0] + 14); ln(dx, px(r0[1] - 34*s) - 5, dx, px(r0[1]) + 5, 0.34);
     for (const z of [0, 30, 34]) { const y = px(r0[1] - z*s); ln(px(r0[0] + 4), y, dx + 5, y, 0.34); ln(dx - 3.5, y + 3.5, dx + 3.5, y - 3.5, 0.8); num(String(z), dx + 9, y); }
@@ -1108,7 +1124,7 @@ const GLY = {
   // 02
   // a dot's size: as large as its patch of water is bright, times the last crest that rolled past it. Light across, beat up; no light, no dot
   size(D, O, T, w, h){ const L = 46, top = 4, bot = 24, NC = 12, NR = 5, cw = (w - L - 8)/NC, rh = (h - top - bot)/NR, R = Math.min(cw, rh)*0.46;
-    for (let i = 0; i < NC; i++) for (let j = 0; j < NR; j++) { const li = i/(NC - 1), be = (NR - j)/NR; D(L + (i + 0.5)*cw, top + (j + 0.5)*rh, R*li*be, 0.15 + 0.25*li*be, 0); }   // cyan to violet: rose means the hole
+    for (let i = 0; i < NC; i++) for (let j = 0; j < NR; j++) { const li = i/(NC - 1), be = (NR - j)/NR; D(L + (i + 0.5)*cw, top + (j + 0.5)*rh, R*li*be, 0.15 + 0.25*li*be, 0); }   // one tint to the next: the dimmest means the hole
     T('1', L - 8, top + 0.5*rh + 4, 'right'); T('beat', L - 8, top + 2.5*rh + 4, 'right'); T('0.2', L - 8, top + 4.5*rh + 4, 'right');
     T('0', L + 0.5*cw, h - 6); T('light', L + 6*cw, h - 6); T('1', L + (NC - 0.5)*cw, h - 6); },
   // toward the hole a dot's clock runs slower, √(1 − edge/r), and shows it as colour, as in the piece's display shader: light loses its blue, then itself
@@ -1146,7 +1162,7 @@ const GLY = {
       T(String(GRID_RS[a]), cx, h - 22); T(PER[a], cx, h - 6); }
     T('slow', L - 6, top + chh*0.5 + 4, 'right'); T('fast', L - 6, top + chh*5.5 + 4, 'right'); T('r', L - 6, h - 22, 'right'); T('loop', L - 6, h - 6, 'right'); },
   /* 02: the wall, small. The 48 hearts as index.html runs them at rest (hBeat: x = r x (1 - x), gap = kLaw/hz: (0.9 + 0.2 x), 1.5 times longer when x < 0.05, early after x > 0.92 and late after that; hz = 0.9, breathing
-     4.5% over a 32-beat phrase, times the pace; r wanders 0.006 round its place). Each copy's body is the clip at its own place in the loop (gridHearts: pace = sqrt(1.07/beat)/5.2 loops a second, eased over 2 s), 1.38 copy heights wide,
+     4.5% over a 32-beat phrase, times the pace; r wanders 0.006 round its place). Each copy's body is the clip at its own place in the loop (gridHearts: pace = 0.5*sqrt(1.07/beat)/5.2 loops a second, eased over 2 s; one palpitation at a time), 1.38 copy heights wide,
      the lighter of overlapping bodies kept (the wall is a torus, so edge copies meet the far side's), dimmed by its thirst. Drawn with the nearest frame and without the shader's contrast curve: a small copy, not the piece */
   wall(D, O, T, w, h, b, t, fl, x, el){ const now = 30 + (t % 860), cw = w/8, ch = h/6, s = HEART.DIA/HEART.FILL*ch;
     if (!WALL.length) for (let a = 0; a < 8; a++) for (let c = 0; c < 6; c++) { const i = c*8 + a, seed = i*0.618, tf = 1 + 0.06*(c/5 - 0.5); let lx = 0.37, T0 = 0, bl = 1.1, nb = 0; const bs = [], st = { lx, ect:0, pend:0 };
@@ -1154,14 +1170,19 @@ const GLY = {
         st.lx = lx; bl = kLaw(st)/(0.9*(1 + 0.045*Math.sin(6.28318*(nb % 32)/32))*tf); nb++; bs.push([T0, lx, st.ect, st.post]); }
       WALL.push({ a, c, i, bs }); }
     if (!HEART.ok) { heartImg(() => drawGlyph(el, STILL ? null : performance.now())); return; }
-    if (!(WALL.t <= now)) { WALL.t = 0; for (const H of WALL) { H.k = 0; H.hb = kh(H.i*1.7 + 0.37); H.hr = 1/HEART.LOOP; H.hs = 1; } }
+    if (!(WALL.t <= now)) { WALL.t = 0; for (const H of WALL) { H.k = 0; H.hb = kh(H.i*1.7 + 0.37); H.hr = HEART.PACE/HEART.LOOP; H.hs = 1; H.hl = 0; H.pal = -1; H.was = 0; } WALL.pal = null; WALL.palT = 0; }
     while (WALL.t < now - 1e-6) { const dt = Math.min(0.1, now - WALL.t); WALL.t += dt;
       for (const H of WALL) { while (H.k + 2 < H.bs.length && H.bs[H.k + 1][0] <= WALL.t) H.k++; const bl = H.bs[H.k + 1][0] - H.bs[H.k][0];
-        H.hr += (Math.sqrt(HEART.BL/Math.max(0.3, bl))/HEART.LOOP - H.hr)*(1 - Math.exp(-dt/2));
-        const pace = H.bs[H.k][2] ? 1 - HEART.SLIP : H.bs[H.k][3] ? 1 + HEART.HURRY : 1; H.hs += (pace - H.hs)*(1 - Math.exp(-dt/HEART.SLIP_S)); H.hb += H.hr*H.hs*dt; } }   /* the palpitation, as gridHearts */
+        H.hr += (HEART.PACE*Math.sqrt(HEART.BL/Math.max(0.3, bl))/HEART.LOOP - H.hr)*(1 - Math.exp(-dt/2));
+        const ect = H.bs[H.k][2]; if (ect && !H.was && WALL.pal == null && WALL.palT > HEART.REST) { WALL.pal = H; H.pal = 0; } H.was = ect;   /* the palpitation, one body at a time, as gridHearts */
+        if (H.pal >= 0) { H.pal += dt; if (H.pal > 2*HEART.PAL_S) { H.pal = -1; WALL.pal = null; WALL.palT = 0; } }
+        const pace = H.pal < 0 ? 1 : H.pal < HEART.PAL_S ? 1 - HEART.SLIP : 1 + HEART.HURRY; H.hs += (pace - H.hs)*(1 - Math.exp(-dt/HEART.SLIP_S)); H.hl += ((H.pal >= 0 ? 1 : 0) - H.hl)*(1 - Math.exp(-dt/1.5)); H.hb += H.hr*H.hs*dt; }
+      WALL.palT += dt; }
     const t0 = dawnDay(Date.now())*86400; x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighten';
-    for (const H of WALL) { const f = Math.round((H.hb % 1)*HEART.N) % HEART.N; x.globalAlpha = 1 - HEART.DIM*driftDry(H.a, H.c, 8, 6, t0 + now);
+    for (const H of WALL) { const f = Math.round((H.hb % 1)*HEART.N) % HEART.N; let sh = 0; for (const G of WALL) if (G !== H && G.hl > 0.003) { const da = Math.abs(G.a - H.a), dc = Math.abs(G.c - H.c); if (Math.min(da, 8 - da) <= 1 && Math.min(dc, 6 - dc) <= 1) sh = Math.max(sh, G.hl); }   /* the eight round a palpitation give up some light */
+      x.globalAlpha = (1 - HEART.DIM*driftDry(H.a, H.c, 8, 6, t0 + now))*(1 - HEART.SHADE*sh);
       for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { const X = (H.a + 0.5)*cw + ox - s/2, Y = (H.c + 0.5)*ch + oy - s/2; if (X < w && Y < h && X + s > 0 && Y + s > 0) hframe(x, f, X, Y, s); } }
+    x.globalCompositeOperation = 'lighter'; for (const H of WALL) if (H.hl > 0.01) { x.globalAlpha = HEART.GLOW*H.hl; hframe(x, Math.round((H.hb % 1)*HEART.N) % HEART.N, (H.a + 0.5)*cw - s/2, (H.c + 0.5)*ch - s/2, s); }   /* the body with the palpitation, a little lighter */
     x.globalAlpha = 1; x.globalCompositeOperation = 'multiply'; x.fillStyle = rgb(HEART.STEEL.map((c) => c*255), 1); x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; },
   // 06: the period drawn. Each beat throws a crest from the drain carrying the beat's value x; here a dot takes the size the last crest to pass it said, by the one
   // basin's curve (index.html korb): 0.15 + 0.85 smoothstep(0.2, 0.95, x). On the wall the crests are soft and summed with the neighbours' (index.html kwave), each as high
@@ -1183,8 +1204,8 @@ const GLY = {
   score(D, O, T, w, h, b, t, fl, x){
     const top = 20, RW = 22, n = 32, cw = (w - 8)/n, k = Math.min(1, cw/16), nb = STILL ? 11 : HB.nb, now = nb % n, pn = Math.floor(nb/n), ph = STILL ? 0.3 : Math.min(1, HB.t/HB.len);
     const quiet = pn % 4 === 3 ? 0.35 : 1, ba = (c) => (0.3 + 0.7*kss(0, 8, c)*(1 - 0.8*kss(22, 32, c)))*quiet*(c % 8 === 0 ? 1.25 : 1);
-    const X = (c) => 4 + (c + 0.5)*cw, Yr = (r) => top + r*RW + RW/2, F = (px, py) => { x.fillStyle = 'rgba(228,223,210,.13)'; x.beginPath(); x.arc(px, py, 0.6, 0, 6.2832); x.fill(); };
-    x.fillStyle = 'rgba(207,196,251,' + (0.05 + 0.06*(1 - ph)) + ')'; x.fillRect(X(now) - cw/2, top, cw, 6*RW);   // the playhead
+    const X = (c) => 4 + (c + 0.5)*cw, Yr = (r) => top + r*RW + RW/2, F = (px, py) => { x.fillStyle = 'rgba(223,229,236,.13)'; x.beginPath(); x.arc(px, py, 0.6, 0, 6.2832); x.fill(); };
+    x.fillStyle = 'rgba(159,176,194,' + (0.05 + 0.06*(1 - ph)) + ')'; x.fillRect(X(now) - cw/2, top, cw, 6*RW);   // the playhead
     for (const c of [0, 7, 15, 23, 31]) T(String(c + 1), X(c), 12);
     for (let c = 0; c < n; c++) {
       const L = c === now ? 1.5 - 0.4*ph : 1, tone = 0.12 + 0.55*c/n;
@@ -1286,8 +1307,8 @@ function drawPrint(tl){
     x.fillStyle = rgb(c, Math.min(1, 0.42 + 0.38*v + 0.9*cr)); x.beginPath(); x.arc(px, py, r, 0, 6.2832); x.fill(); }
   const fl = Math.exp(-6*s.bt);                                                               // the dark, and its ring of focused light, flaring on the lub
   x.fillStyle = '#030304'; x.beginPath(); x.arc(hx, hy, RH, 0, 6.2832); x.fill();
-  x.strokeStyle = 'rgba(207,196,251,' + (0.4 + 0.45*fl).toFixed(3) + ')'; x.lineWidth = 0.7 + 0.6*fl; x.beginPath(); x.arc(hx, hy, RH*1.78, 0, 6.2832); x.stroke();
-  if (PR.hs > 0.02) { x.strokeStyle = 'rgba(228,223,210,' + (0.55*PR.hs).toFixed(3) + ')'; x.lineWidth = 1; x.beginPath(); x.arc(hux, huy, 0.035*w, 0, 6.2832); x.stroke(); }   // the ghost hand
+  x.strokeStyle = 'rgba(159,176,194,' + (0.4 + 0.45*fl).toFixed(3) + ')'; x.lineWidth = 0.7 + 0.6*fl; x.beginPath(); x.arc(hx, hy, RH*1.78, 0, 6.2832); x.stroke();
+  if (PR.hs > 0.02) { x.strokeStyle = 'rgba(223,229,236,' + (0.55*PR.hs).toFixed(3) + ')'; x.lineWidth = 1; x.beginPath(); x.arc(hux, huy, 0.035*w, 0, 6.2832); x.stroke(); }   // the ghost hand
   const N = S.buf.length, y0 = bh + 6, Yv = (v) => y0 + 14 - v*11, gap = 6;                    // its heart, on a monitor of its own
   const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(223,233,242,.7)'); gr.addColorStop(0.5, 'rgba(159,176,194,.8)'); gr.addColorStop(1, 'rgba(195,204,214,.9)');
   x.strokeStyle = gr; x.lineWidth = 1; x.lineJoin = 'round'; x.beginPath(); let up = true;
@@ -1335,7 +1356,7 @@ function bifSize(){
     for (let k = 0; k < IT; k++) { v = r*v*(1 - v); den[Math.min(rows - 1, Math.floor((1 - v)*rows))*cols + c]++; } }
   const off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height; const ox = off.getContext('2d'); ox.setTransform(d, 0, 0, d, 0, 0);
   for (let c = 0; c < cols; c++) for (let rr = 0; rr < rows; rr++) { const n = den[rr*cols + c], X = (c + 0.5)*p, Y = top + (rr + 0.5)*p;
-    if (!n) { ox.fillStyle = 'rgba(228,223,210,.07)'; ox.beginPath(); ox.arc(X, Y, 0.4, 0, 6.2832); ox.fill(); continue; }
+    if (!n) { ox.fillStyle = 'rgba(223,229,236,.07)'; ox.beginPath(); ox.arc(X, Y, 0.4, 0, 6.2832); ox.fill(); continue; }
     const v = Math.min(1, Math.sqrt(n/(SM*IT*0.08))), col = mixc(BONE, film(0.15 + 0.75*c/cols), 0.45);
     ox.fillStyle = rgb(col, 0.3 + 0.65*v); ox.beginPath(); ox.arc(X, Y, p*0.5*(0.28 + 0.66*v), 0, 6.2832); ox.fill(); }
   Object.assign(BIF, { cv, off, w, h, d, p, top, rows });
@@ -1346,14 +1367,14 @@ function bifSize(){
 function drawBif(){
   const B = BIF; if (!B.off) return; const x = B.cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, B.cv.width, B.cv.height); x.drawImage(B.off, 0, 0); x.setTransform(B.d, 0, 0, B.d, 0, 0);
   const X = (r) => (r - 3)*B.w, Yx = (v) => B.top + (1 - v)*B.rows*B.p;
-  x.strokeStyle = 'rgba(228,223,210,.3)'; x.lineWidth = 1; x.setLineDash([1, 4]); x.beginPath(); x.moveTo(Math.round(X(3.5699)) + 0.5, 2); x.lineTo(Math.round(X(3.5699)) + 0.5, B.h); x.stroke(); x.setLineDash([]);   // the edge
+  x.strokeStyle = 'rgba(223,229,236,.3)'; x.lineWidth = 1; x.setLineDash([1, 4]); x.beginPath(); x.moveTo(Math.round(X(3.5699)) + 0.5, 2); x.lineTo(Math.round(X(3.5699)) + 0.5, B.h); x.stroke(); x.setLineDash([]);   // the edge
   for (const tl of PR.tiles) { if (tl.a.k !== 'r') continue; const hot = PR.hot === tl;                // where each print in the groove row has just been
     for (const [t0, v] of tl.s.xs) { const a = PR.T - t0; if (a < 0 || a > 5) continue; const k = Math.exp(-0.8*a), r = (1.4 + 2.2*k)*(hot ? 1.35 : 1);
-      if (tl.v === BUILT.r) { x.fillStyle = `rgba(207,196,251,${(0.25*k).toFixed(3)})`; x.beginPath(); x.arc(X(tl.v), Yx(v), r*2.4, 0, 6.2832); x.fill(); }
+      if (tl.v === BUILT.r) { x.fillStyle = `rgba(159,176,194,${(0.25*k).toFixed(3)})`; x.beginPath(); x.arc(X(tl.v), Yx(v), r*2.4, 0, 6.2832); x.fill(); }
       x.fillStyle = rgb(mixc(BONE, [255, 255, 255], k), 0.3 + 0.7*k); x.beginPath(); x.arc(X(tl.v), Yx(v), r, 0, 6.2832); x.fill(); } }
   if (performance.now() < RT.until) {                                                         // this page's heart, retuned
-    x.strokeStyle = 'rgba(207,196,251,.35)'; x.beginPath(); x.moveTo(Math.round(X(RT.r)) + 0.5, B.top); x.lineTo(Math.round(X(RT.r)) + 0.5, B.h); x.stroke();
-    for (const [t0, r, v] of HB.xs) { const a = HT - t0; if (a < 0 || a > 6) continue; const k = Math.exp(-0.6*a); x.strokeStyle = `rgba(247,198,222,${(0.25 + 0.75*k).toFixed(3)})`; x.lineWidth = 1.2; x.beginPath(); x.arc(X(r), Yx(v), 2.5 + 2.5*k, 0, 6.2832); x.stroke(); } }
+    x.strokeStyle = 'rgba(159,176,194,.35)'; x.beginPath(); x.moveTo(Math.round(X(RT.r)) + 0.5, B.top); x.lineTo(Math.round(X(RT.r)) + 0.5, B.h); x.stroke();
+    for (const [t0, r, v] of HB.xs) { const a = HT - t0; if (a < 0 || a > 6) continue; const k = Math.exp(-0.6*a); x.strokeStyle = `rgba(241,245,249,${(0.25 + 0.75*k).toFixed(3)})`; x.lineWidth = 1.2; x.beginPath(); x.arc(X(r), Yx(v), 2.5 + 2.5*k, 0, 6.2832); x.stroke(); } }
 }
 { const fig = document.querySelector('figure.edge'); if (fig) { const inp = fig.querySelector('.drag'), mark = fig.querySelector('.mark'), val = fig.querySelector('.val');
     const show = (r) => { mark.style.left = ((r - 3)*100).toFixed(1) + '%'; val.textContent = r.toFixed(2); };
@@ -1377,7 +1398,7 @@ function drawHand(now){ if (!HD.w) return; const w = HD.w, h = HD.h, x = HAND.ge
     const r = p*(0.09 + 0.2*v + 0.16*f)*(0.78 + 0.22*hash(X + Math.floor(b/2), Y))*edge; if (r < 0.3) return;
     let c = mixc(BONE, film(X/w*0.7 + Y/h*0.3 + 0.4*v), 0.5); c = mixc(c, ROSE, Math.min(1, 0.75*(1 - clock)));
     x.fillStyle = rgb(c, 0.5 + 0.45*Math.min(1, r/2)); x.beginPath(); x.arc(px, py, r, 0, 6.2832); x.fill(); });
-  x.strokeStyle = 'rgba(228,223,210,.55)'; x.lineWidth = 1; x.beginPath(); x.arc(tx, ty, 11, 0, 6.2832); x.stroke(); }   // the hand itself, a thin ring
+  x.strokeStyle = 'rgba(223,229,236,.55)'; x.lineWidth = 1; x.beginPath(); x.arc(tx, ty, 11, 0, 6.2832); x.stroke(); }   // the hand itself, a thin ring
 if (HAND) {
   const at = (e) => { const r = HAND.getBoundingClientRect(); HD.tx = e.clientX - r.left; HD.ty = e.clientY - r.top; HD.last = performance.now(); if (STILL) { HD.kx = HD.tx/HD.w; HD.ky = HD.ty/HD.h; drawHand(null); } };
   HAND.addEventListener('pointermove', at); HAND.addEventListener('pointerdown', at);
