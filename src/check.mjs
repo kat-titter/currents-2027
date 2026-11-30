@@ -42,6 +42,11 @@ if (THIRST) {                                                       // the drift
   console.log('solved  ', JSON.stringify(solved));
   // the about page must not tell the daily clock the piece ran until 29 Nov 2026: while one of these phrases stands, the page says what the piece does not do, and this check fails (the words are the author's to change)
   const OLD = ['every day, each copy runs dry', 'the dry passes over it', 'each copy dry once', 'half past eight and the thirstiest copy', 'dry, a copy is black glass'].filter((w) => abt.replace(/<!--[\s\S]*?-->/g, '').includes(w));   // the page's words, not its dated notes to itself
+  // the clip's numbers live in both pages (index.html HEART_* and HSTEEL, about.html HEART): the about page's figures draw the wall from its copy, so the two must agree
+  const hrt = (abt.match(/^const HEART = \{.*$/m) || [''])[0], pick = (src, re) => { const m = src.match(re); return m ? m[1].replace(/\s/g, '') : null; };
+  for (const [k, name] of [['N', 'NF'], ['AN', 'AN'], ['PX', 'PX'], ['LOOP', 'LOOP'], ['BL', 'BL'], ['DIA', 'DIA'], ['FILL', 'FILL'], ['DIM', 'DIM'], ['SLIP', 'SLIP'], ['HURRY', 'HURRY'], ['SLIP_S', 'SLIP_S']]) {
+    const a = pick(hrt, new RegExp(`\\b${k}:([\\d.]+)`)), b = pick(idx, new RegExp(`\\bHEART_${name} = ([\\d.]+)`)); need(a !== null && a === b, `the clip's ${name}: about.html HEART.${k} is ${a}, index.html HEART_${name} is ${b}`); }
+  { const a = pick(hrt, /STEEL:\[([^\]]+)\]/), b = pick(idx, /HSTEEL = vec3\(([^)]+)\)/); need(a !== null && a === b, `the body's steel: about.html has ${a}, index.html ${b}`); }
   need(!OLD.length, `about.html still tells the daily thirst in ${OLD.length} places the drift has made untrue: ${OLD.map((w) => `"${w}"`).join(', ')}`);
   if (!url) { console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the drift keeps 3/4 of the wall wet, two thirds of the copies plainly lit, no copy over half dry, and every copy takes its turn'); process.exit(fails.length ? 1 : 0); }
 }
@@ -174,6 +179,10 @@ try {
     console.log('hearts  ', JSON.stringify(hs));
     need(hs.alive === 48 && hs.least > STALL, `a heart stopped or stalled in 30 minutes: ${hs.alive} of 48 beating, the slowest ${hs.least} beats`);
     need(hs.hi > 0.55, `the hearts never fall into step: the share of neighbours in step never passes ${hs.hi}`);
+    // the wall's body: the clip must be in, and within 8 s some body must slip back through its loop after a skipped beat (the palpitation), every pace a number
+    const pal = await js(`new Promise((done) => { let n = 0, mn = 9, bad = 0; const id = setInterval(() => { for (const v of __basin.stumble) { if (!Number.isFinite(v)) bad++; mn = Math.min(mn, v); } if (++n >= 80) { clearInterval(id); done({ clip:__basin.heart, min:mn, bad }); } }, 100); })`);
+    console.log('body    ', JSON.stringify(pal));
+    need(pal.clip, 'the clip (heart.webp) is not in: the wall is still its water'); need(pal.bad === 0, `${pal.bad} body paces are not numbers`); need(pal.min < 0, `no body slipped back in 8 s: the least pace was ${pal.min}`);
     need(hs.slipsAfterLock && hs.lockings >= 2, `the hearts lock and never slip: after first falling into step the share never drops under 0.3 and rises again (${hs.lockings} lockings)`);
   } else {                                                         // one basin: a hand in the water, then the rim tells its time
     await js(HAND('pointermove', 0.62, 0.60)); await js(HAND('pointerdown', 0.62, 0.60));

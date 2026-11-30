@@ -1009,9 +1009,9 @@ function drawAnim(fig, t){
   }
 }
 /* the wall's body, as the piece reads it: heart.webp, 64 frames of the clip, 8 by 8 of 416 px, grey (index.html HEART_NF, HEART_AN, HEART_LOOP, HEART_BL, HEART_DIA, HSTEEL) */
-const HEART = { im:null, ok:false, N:64, PX:416, LOOP:5.2, BL:1.07, DIA:1.38, STEEL:[0.84, 0.885, 0.93] };
+const HEART = { im:null, ok:false, N:64, AN:8, PX:416, LOOP:5.2, BL:1.07, DIA:1.38, FILL:0.9, DIM:0.45, SLIP:2.2, HURRY:1.2, SLIP_S:0.35, STEEL:[0.84, 0.885, 0.93] };   /* a copy of index.html's HEART_* and HSTEEL: node src/check.mjs --thirst fails when they part */
 function heartImg(then){ if (HEART.ok) return then(); if (!HEART.im) { HEART.im = new Image(); HEART.im.onload = () => { HEART.ok = true; }; HEART.im.src = 'heart.webp'; } HEART.im.addEventListener('load', then, { once:true }); }
-const hframe = (x, f, dx, dy, s) => x.drawImage(HEART.im, (f % 8)*HEART.PX, Math.floor(f/8)*HEART.PX, HEART.PX, HEART.PX, dx, dy, s, s);
+const hframe = (x, f, dx, dy, s) => x.drawImage(HEART.im, (f % HEART.AN)*HEART.PX, Math.floor(f/HEART.AN)*HEART.PX, HEART.PX, HEART.PX, dx, dy, s, s);
 /* 05, thirst: the body twice, wet and as dry as the axis says, each pixel by the piece's own line (index.html, the HEART_ON block): steel * smoothstep(0.05, 0.92, body*(1 - 0.45*dry)) */
 function bodyFig(fig){ const canvas = fig.querySelector('canvas'), w = canvas.clientWidth; if (!w) return; const d = Math.min(2, devicePixelRatio || 1), s = Math.min(300, Math.floor((w - 21)/2)), h = s + 30;
   canvas.width = Math.round(w*d); canvas.height = Math.round(h*d); canvas.style.height = h + 'px';
@@ -1028,10 +1028,10 @@ function drawBody(fig, t){ const S = fig._anim; if (!S || !HEART.ok) return; con
   const x = fig.querySelector('canvas').getContext('2d'); x.setTransform(S.d, 0, 0, S.d, 0, 0); x.clearRect(0, 0, S.w, S.h);
   const x0 = (S.w - 2*S.s - 21)/2, out = fig._out || (fig._out = bx.createImageData(P, P)), lut = new Uint8ClampedArray(768);
   x.font = '400 12px "IBM Plex Mono", ui-monospace, Menlo, monospace'; x.fillStyle = 'rgb(163,166,172)'; x.textAlign = 'center';
-  [0, v].forEach((dry, k) => { for (let g = 0; g < 256; g++) { const l = 255*kss(0.05, 0.92, g/255*(1 - 0.45*dry)); lut[3*g] = l*HEART.STEEL[0]; lut[3*g + 1] = l*HEART.STEEL[1]; lut[3*g + 2] = l*HEART.STEEL[2]; }
+  [0, v].forEach((dry, k) => { for (let g = 0; g < 256; g++) { const l = 255*kss(0.05, 0.92, g/255*(1 - HEART.DIM*dry)); lut[3*g] = l*HEART.STEEL[0]; lut[3*g + 1] = l*HEART.STEEL[1]; lut[3*g + 2] = l*HEART.STEEL[2]; }
     for (let i = 0, n = P*P*4; i < n; i += 4) { const g = 3*src.data[i]; out.data[i] = lut[g]; out.data[i + 1] = lut[g + 1]; out.data[i + 2] = lut[g + 2]; out.data[i + 3] = 255; }
     bx.putImageData(out, 0, 0); const X = x0 + k*(S.s + 21); x.drawImage(B, X, 0, S.s, S.s);
-    x.fillText(k ? `dry ${dry.toFixed(2)}, light ${(1 - 0.45*dry).toFixed(2)}` : 'wet', X + S.s/2, S.s + 21); }); }
+    x.fillText(k ? `dry ${dry.toFixed(2)}, light ${(1 - HEART.DIM*dry).toFixed(2)}` : 'wet', X + S.s/2, S.s + 21); }); }
 // captions decode out of the code they were made from
 if (!STILL && 'IntersectionObserver' in window) {
   const G = '01[]{}<>/=+*#%&~k.:';
@@ -1108,7 +1108,7 @@ const GLY = {
       for (let a = 0; a < 8; a++) for (let c = 0; c < 6; c++) {
         const dry = driftDry(a, c, 8, 6, t0 + 60*MIN[k]);
         const X = ox + a*s, Y = 3 + s/2 + c*s;
-        const l = 255*(1 - 0.45*dry); x.fillStyle = rgb(HEART.STEEL.map((c) => c*l), 1); x.beginPath(); x.arc(X, Y, r0, 0, 6.2832); x.fill(); x.fillStyle = '#030304'; x.beginPath(); x.arc(X, Y, r0*0.3, 0, 6.2832); x.fill(); }
+        const l = 255*(1 - HEART.DIM*dry); x.fillStyle = rgb(HEART.STEEL.map((c) => c*l), 1); x.beginPath(); x.arc(X, Y, r0, 0, 6.2832); x.fill(); x.fillStyle = '#030304'; x.beginPath(); x.arc(X, Y, r0*0.3, 0, 6.2832); x.fill(); }
       T(LB[k], k*gap + gap/2, h - 4); } },
   // 06: the grid's two axes, as index.html gridAssign lays them on a wide screen: r along the long side (GRID_RS, each copy's heart looping every 1, 2, 4, 8 beats,
   // never, 3, never), the pace along the short (tf = 1 + 0.06 (b/(nb − 1) − 0.5)). Each copy a 3 x 3 cluster whose dots take its heart's last nine beats: a steady
@@ -1124,18 +1124,19 @@ const GLY = {
   /* 02: the wall, small. The 48 hearts as index.html runs them at rest (hBeat: x = r x (1 - x), gap = kLaw/hz: (0.9 + 0.2 x), 1.5 times longer when x < 0.05, early after x > 0.92 and late after that; hz = 0.9, breathing
      4.5% over a 32-beat phrase, times the pace; r wanders 0.006 round its place). Each copy's body is the clip at its own place in the loop (gridHearts: pace = sqrt(1.07/beat)/5.2 loops a second, eased over 2 s), 1.38 copy heights wide,
      the lighter of overlapping bodies kept (the wall is a torus, so edge copies meet the far side's), dimmed by its thirst. Drawn with the nearest frame and without the shader's contrast curve: a small copy, not the piece */
-  wall(D, O, T, w, h, b, t, fl, x, el){ const now = 30 + (t % 860), cw = w/8, ch = h/6, s = HEART.DIA*ch;
+  wall(D, O, T, w, h, b, t, fl, x, el){ const now = 30 + (t % 860), cw = w/8, ch = h/6, s = HEART.DIA/HEART.FILL*ch;
     if (!WALL.length) for (let a = 0; a < 8; a++) for (let c = 0; c < 6; c++) { const i = c*8 + a, seed = i*0.618, tf = 1 + 0.06*(c/5 - 0.5); let lx = 0.37, T0 = 0, bl = 1.1, nb = 0; const bs = [], st = { lx, ect:0, pend:0 };
       while (T0 < 900) { T0 += bl; const r = GRID_RS[a] + 0.006*(2*kNoise(T0/23 + seed*7.1) - 1); lx = r*lx*(1 - lx); if (!(lx > 1e-6 && lx < 1 - 1e-6)) lx = 0.2 + 0.6*kh(nb*0.37 + seed);
-        st.lx = lx; bl = kLaw(st)/(0.9*(1 + 0.045*Math.sin(6.28318*(nb % 32)/32))*tf); nb++; bs.push([T0, lx]); }
+        st.lx = lx; bl = kLaw(st)/(0.9*(1 + 0.045*Math.sin(6.28318*(nb % 32)/32))*tf); nb++; bs.push([T0, lx, st.ect, st.post]); }
       WALL.push({ a, c, i, bs }); }
     if (!HEART.ok) { heartImg(() => drawGlyph(el, STILL ? null : performance.now())); return; }
-    if (!(WALL.t <= now)) { WALL.t = 0; for (const H of WALL) { H.k = 0; H.hb = kh(H.i*1.7 + 0.37); H.hr = 1/HEART.LOOP; } }
+    if (!(WALL.t <= now)) { WALL.t = 0; for (const H of WALL) { H.k = 0; H.hb = kh(H.i*1.7 + 0.37); H.hr = 1/HEART.LOOP; H.hs = 1; } }
     while (WALL.t < now - 1e-6) { const dt = Math.min(0.1, now - WALL.t); WALL.t += dt;
       for (const H of WALL) { while (H.k + 2 < H.bs.length && H.bs[H.k + 1][0] <= WALL.t) H.k++; const bl = H.bs[H.k + 1][0] - H.bs[H.k][0];
-        H.hr += (Math.sqrt(HEART.BL/Math.max(0.3, bl))/HEART.LOOP - H.hr)*(1 - Math.exp(-dt/2)); H.hb += H.hr*dt; } }
+        H.hr += (Math.sqrt(HEART.BL/Math.max(0.3, bl))/HEART.LOOP - H.hr)*(1 - Math.exp(-dt/2));
+        const pace = H.bs[H.k][2] ? 1 - HEART.SLIP : H.bs[H.k][3] ? 1 + HEART.HURRY : 1; H.hs += (pace - H.hs)*(1 - Math.exp(-dt/HEART.SLIP_S)); H.hb += H.hr*H.hs*dt; } }   /* the palpitation, as gridHearts */
     const t0 = dawnDay(Date.now())*86400; x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighten';
-    for (const H of WALL) { const f = Math.round((H.hb % 1)*HEART.N) % HEART.N; x.globalAlpha = 1 - 0.45*driftDry(H.a, H.c, 8, 6, t0 + now);
+    for (const H of WALL) { const f = Math.round((H.hb % 1)*HEART.N) % HEART.N; x.globalAlpha = 1 - HEART.DIM*driftDry(H.a, H.c, 8, 6, t0 + now);
       for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { const X = (H.a + 0.5)*cw + ox - s/2, Y = (H.c + 0.5)*ch + oy - s/2; if (X < w && Y < h && X + s > 0 && Y + s > 0) hframe(x, f, X, Y, s); } }
     x.globalAlpha = 1; x.globalCompositeOperation = 'multiply'; x.fillStyle = rgb(HEART.STEEL.map((c) => c*255), 1); x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; },
   // 06: the period drawn. Each beat throws a crest from the drain carrying the beat's value x; here a dot takes the size the last crest to pass it said, by the one
