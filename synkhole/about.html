@@ -45,8 +45,8 @@
      the wall's are crests (index.html: "the wall's beats are kwave's crests: the one basin's ripple rings are not drawn here"). -->
 
 <style>
-  :root { --ink:#030304; --bone:#e4dfd2; --text:#ddd8cb; --dim:#a3a6ac; --cy:#59e6ff; --vi:#9e7aff; --ro:#ff73b8;
-    --serif:"Cormorant Garamond", "Iowan Old Style", Georgia, serif; --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  :root { --ink:#030304; --bone:#dfe5ec; --text:#d8dee6; --dim:#a3a6ac; --cy:#dfe9f2; --vi:#9fb0c2; --ro:#c3ccd6;
+    --serif:"IBM Plex Mono", ui-monospace, Menlo, monospace; --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
     --film:conic-gradient(from 210deg, var(--cy), var(--vi), var(--ro), var(--cy)); }
   * { box-sizing:border-box; }
   html, body { overflow-x:clip; }   /* nothing scrolls sideways: at some widths the page measured 16 px wider than its window (found by check.mjs --about at 960 px; the cause was never traced to one element) */
@@ -65,7 +65,7 @@
   @media print { html::before { display:none; } }
   body { margin:0; background:var(--ink); color:var(--text); font:400 20px/1.62 var(--serif); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
   main p, main li, main h2, main dt, main dd, main .note, .bar, #lost { text-shadow:0 0 1px var(--ink), 0 0 3px var(--ink), 0 0 6px var(--ink), 0 0 12px var(--ink), 0 0 22px rgba(3,3,4,.9); }   /* a black glow: the dots stay behind the words */
-  a { color:var(--bone); text-decoration:underline; text-decoration-color:rgba(158,122,255,.75); text-decoration-thickness:1px; text-underline-offset:4px; }
+  a { color:var(--bone); text-decoration:underline; text-decoration-color:rgba(159,176,194,.75); text-decoration-thickness:1px; text-underline-offset:4px; }
   a:hover, a:focus-visible { color:#fff; text-decoration-color:var(--ro); }
   .mono { font:400 12px/1.7 var(--mono); letter-spacing:.06em; color:var(--dim); }
   code { font:300 .72em/1 var(--mono); color:var(--bone); letter-spacing:.02em; }
@@ -79,7 +79,7 @@
   .frame i:nth-child(3) { left:16px; bottom:16px; border-width:0 0 1px 1px; } .frame i:nth-child(4) { right:16px; bottom:16px; border-width:0 1px 1px 0; }
   .bar { position:fixed; z-index:4; left:48px; right:48px; top:18px; display:flex; justify-content:space-between; pointer-events:none; }
   .bar a, .bar span { pointer-events:auto; color:var(--dim); text-decoration:none; white-space:nowrap; }
-  .bar a { color:var(--text); text-decoration:underline; text-decoration-color:rgba(158,122,255,.75); text-underline-offset:4px; }
+  .bar a { color:var(--text); text-decoration:underline; text-decoration-color:rgba(159,176,194,.75); text-underline-offset:4px; }
   .bar a:hover { color:#fff; }
   #lost { position:fixed; z-index:4; left:48px; bottom:17px; margin:0; }
   #lost b { font-weight:400; color:var(--bone); }
@@ -104,7 +104,7 @@
 
   /* the opening */
   .hero { --hb:13vh; min-height:100vh; margin:0; display:flex; flex-direction:column; justify-content:flex-end; padding:0 48px var(--hb); }
-  .hero h1 { margin:0; font:300 clamp(42px, 10.4vw, 190px)/.86 var(--serif); letter-spacing:-.025em; color:var(--bone); white-space:nowrap; }
+  .hero h1 { margin:0; font:300 clamp(26px, 6.3vw, 116px)/.95 var(--serif); letter-spacing:-.04em; color:var(--bone); white-space:nowrap; }
   /* the title reads many ways, and shows it: its brackets sit back and breathe on the page's heart; the letters they hide wear the pearl; and now and then the title closes round one of its words
      (sin, k, sink, i|y, synk, who, whole, hole, sinkhole) lights and glows while the rest dims, each bleeding into the next: a dance of meanings (Kat 2026-11-23: "sin ... should pop out at some point ... whole, H-O-L-E ... this kind of like dance of meaning"). No letter moves or changes size, so every moment of it holds as a still: the page prints to a PDF
      (Kat 2026-11-23: letters closing up was "moving a bit too much ... the live to static PDF should be possible ... change the alpha on some brackets and make certain elements pop out") */
@@ -115,7 +115,7 @@
   .hero h1 .on { text-shadow:0 0 .12em rgba(228,223,210,.55), 0 0 .42em rgba(207,196,251,.7), 0 0 .9em rgba(191,238,247,.3); }   /* the lit word glows pearl: plainly lit, where the rest sits at a quarter */
   @media print { .hero h1 .ch { opacity:1 !important; } .hero h1 .br { opacity:.4 !important; } }
   @media (prefers-reduced-motion:reduce) { .hero h1 .ch { transition:none; } }
-  .hero h1 .k { font-style:italic; background:linear-gradient(100deg, #bfeef7, #cfc4fb 50%, #f7c6de); -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:.04em; }
+  .hero h1 .k { font-style:italic; background:linear-gradient(100deg, #f1f5f9, #b4c0cd 50%, #dbe2ea); -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:.04em; }
   .hero .sub { margin:calc(clamp(42px, 10.4vw, 190px)*.24) 0 0 .08em; font:300 italic clamp(24px, 2.6vw, 36px)/1 var(--serif); color:var(--text); }
   .hero .lede { margin:calc(clamp(42px, 10.4vw, 190px)*.3) 0 0 .1em; max-width:24em; color:var(--dim); font-size:21px; }
   /* the first screen: the title, one sentence, one line that says what you found, the eye and its heartbeat. The page's furniture (who and where, the counter, the clock, the trace's label) waits until you scroll */
@@ -130,10 +130,10 @@
   .thesis { grid-template-columns:minmax(0, 1fr) minmax(0, 46rem) minmax(0, .8fr); }
 
   /* after House of Leaves (Danielewski): the word is coloured wherever it falls, notes open in the margin and inside each other, edits stay struck, a line falls in */
-  .h { background:linear-gradient(100deg, #bfeef7, #cfc4fb 50%, #f7c6de); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
-  sup.fn { font:400 10.5px/0 var(--mono); color:#cfc4fb; margin-left:2px; vertical-align:super; }
+  .h { background:linear-gradient(100deg, #f1f5f9, #b4c0cd 50%, #dbe2ea); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
+  sup.fn { font:400 10.5px/0 var(--mono); color:#b4c0cd; margin-left:2px; vertical-align:super; }
   .note { grid-column:3; align-self:start; max-width:19rem; margin:.35em 0 0; font:400 12.5px/1.75 var(--mono); letter-spacing:.02em; color:var(--dim); }
-  .note b { font-weight:400; color:#cfc4fb; margin-right:.6em; }
+  .note b { font-weight:400; color:#b4c0cd; margin-right:.6em; }
   .note .note { margin:.9em 0 0 1.4em; padding-left:.9em; border-left:1px solid rgba(207,196,251,.3); }
   s { text-decoration-color:var(--ro); text-decoration-thickness:1px; color:var(--dim); }
   .mirror { transform:scaleX(-1); opacity:.28; margin-top:-.7em; filter:blur(.3px); }
@@ -146,7 +146,7 @@
   @keyframes breathe { 0%, 100% { transform:translateY(0); } 50% { transform:translateY(5px); } }
   .ring { animation:turn 16s linear infinite; }
   .mk.on, .mk.off { animation:turn 11s linear infinite; }
-  .hero h1 .k, .hero h1 .hid, .h { background-image:linear-gradient(100deg, #bfeef7, #cfc4fb, #f7c6de, #bfeef7, #cfc4fb); background-size:300% 100%; animation:drift 14s ease-in-out infinite alternate; }
+  .hero h1 .k, .hero h1 .hid, .h { background-image:linear-gradient(100deg, #f1f5f9, #b4c0cd, #dbe2ea, #f1f5f9, #b4c0cd); background-size:300% 100%; animation:drift 14s ease-in-out infinite alternate; }
   .fall span { animation:breathe 6s ease-in-out infinite; }
   .fall span:nth-child(2) { animation-delay:-.7s; } .fall span:nth-child(3) { animation-delay:-1.4s; } .fall span:nth-child(4) { animation-delay:-2.1s; }
   .fall span:nth-child(5) { animation-delay:-2.8s; } .fall span:nth-child(6) { animation-delay:-3.5s; } .fall span:nth-child(7) { animation-delay:-4.2s; } .fall span:nth-child(8) { animation-delay:-4.9s; }
@@ -169,12 +169,12 @@
   .axis { display:grid; grid-template-columns:auto minmax(0, 1fr) 4.2em; align-items:center; column-gap:16px; margin-top:16px; padding-bottom:18px; }
   .axis .nm { color:var(--bone); }
   .axis .track { position:relative; height:1px; }
-  .axis .track::after { content:""; position:absolute; left:0; right:0; top:0; height:1px; background:linear-gradient(90deg, rgba(89,230,255,.55), rgba(158,122,255,.55), rgba(255,115,184,.55)); }
+  .axis .track::after { content:""; position:absolute; left:0; right:0; top:0; height:1px; background:linear-gradient(90deg, rgba(223,233,242,.55), rgba(159,176,194,.55), rgba(195,204,214,.55)); }
   .axis .tick { position:absolute; top:9px; transform:translateX(-50%); font-style:normal; font-size:11px; line-height:1; color:var(--dim); white-space:nowrap; }
   .axis .tick.end { transform:translateX(-100%); }
   .axis .tick::before { content:""; position:absolute; left:50%; top:-9px; width:1px; height:5px; background:var(--dim); }
   .axis .tick.end::before { left:100%; }
-  .axis .tick.here { color:#cfc4fb; }
+  .axis .tick.here { color:#b4c0cd; }
   .axis .mark { position:absolute; top:-4px; left:0; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:var(--film); box-shadow:0 0 8px rgba(207,196,251,.6); }
   .axis .val { color:var(--bone); text-align:right; }
   .axis .mark, .axis .tick, .axis .track::after { pointer-events:none; }   /* the hand reaches the range under them (the mark sat on top and swallowed the first press) */
@@ -188,7 +188,7 @@
   .steps .n { font:300 12px/2.3 var(--mono); color:var(--dim); }
   .steps h3 { display:inline; margin:0; font:400 21px/1.4 var(--serif); color:var(--bone); }
   .steps .ai { margin-left:.7em; font:300 11.5px/1 var(--mono); letter-spacing:.06em; color:var(--dim); }
-  .steps .ai.on { color:#bfeef7; }
+  .steps .ai.on { color:#f1f5f9; }
   .steps p { grid-column:2; margin:.25em 0 0; font-size:18.5px; color:var(--dim); }
   .steps p code { font-size:12.5px; }
   .lin li { display:grid; grid-template-columns:1.6em minmax(0, 1fr); column-gap:8px; padding:12px 0; border-top:1px solid rgba(228,223,210,.10); }
@@ -217,13 +217,13 @@
   @keyframes bwbreath { 0%, 22%, 100% { opacity:1; } 50%, 68% { opacity:.1; } }
   .kick .alt { display:inline-grid; text-align:left; }
   .kick .alt > span { grid-area:1/1; font:300 11px/1 var(--mono); letter-spacing:.08em; color:var(--dim); transition:opacity .6s; }
-  .kick .alt .two { opacity:0; color:#cfc4fb; }
+  .kick .alt .two { opacity:0; color:#b4c0cd; }
   .kick:hover .alt .one, .kick:focus-within .alt .one { opacity:0; } .kick:hover .alt .two, .kick:focus-within .alt .two { opacity:1; }
   /* the glossary, almost hidden: a faint [ ] at the foot, or the k key */
   .gloss { margin:5em 0 0; }
   .gloss summary { list-style:none; cursor:pointer; width:max-content; padding:6px 0; font:300 12px/1 var(--mono); letter-spacing:.3em; color:rgba(138,141,147,.32); }
   .gloss summary::-webkit-details-marker { display:none; }
-  .gloss summary:hover, .gloss summary:focus-visible, .gloss[open] summary { color:#cfc4fb; }
+  .gloss summary:hover, .gloss summary:focus-visible, .gloss[open] summary { color:#b4c0cd; }
   .gloss p { margin:1.4em 0 1.2em; font:300 12px/1.6 var(--mono); color:var(--dim); }
   .gloss p code { font-size:12px; }   /* the dry copies' line, at the page's smallest size, never under it */
   .gloss dl { margin:0; }
@@ -338,7 +338,7 @@
   .prints .pt.on canvas { box-shadow:0 0 0 1px rgba(228,223,210,.42), 0 0 18px rgba(207,196,251,.2); }
   .prints .pt:hover canvas, .prints .pt:focus-visible canvas { box-shadow:0 0 0 1px rgba(207,196,251,.7), 0 0 14px rgba(207,196,251,.3); }
   .prints .v { font:400 12px/1 var(--mono); letter-spacing:.04em; color:var(--dim); }
-  .prints .on .v { color:#cfc4fb; } .prints .was .v { text-decoration:line-through; text-decoration-color:var(--ro); }
+  .prints .on .v { color:#b4c0cd; } .prints .was .v { text-decoration:line-through; text-decoration-color:var(--ro); }
   .vread { margin:18px 0 0; min-height:3.4em; }
   .prints-fig figcaption { margin-top:4px; }
   .vread b { font-weight:400; color:var(--bone); margin-right:.7em; }
@@ -664,7 +664,7 @@ addEventListener('pageshow', (e) => { if (e.persisted) { LEAVE.on = false; docum
 
 const STILL = new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (STILL) document.documentElement.classList.add('still');
-const BONE = [228, 223, 210], FILM = [[89, 230, 255], [158, 122, 255], [255, 115, 184]];   // the piece's pearl: bone under a film of cyan, violet, rose
+const BONE = [228, 223, 210], FILM = [[223,233,242], [159,176,194], [195,204,214]];   // the piece's pearl: bone under a film of cyan, violet, rose
 const mixc = (a, b, f) => [a[0] + (b[0] - a[0])*f, a[1] + (b[1] - a[1])*f, a[2] + (b[2] - a[2])*f];
 function film(x){ x = (x % 1 + 1) % 1*3; const i = Math.floor(x), f = x - i; return mixc(FILM[i], FILM[(i + 1) % 3], f*f*(3 - 2*f)); }
 const hash = (a, b) => { const s = Math.sin(a*127.1 + b*311.7)*43758.5453; return s - Math.floor(s); };
@@ -714,12 +714,12 @@ const tunedR = () => performance.now() < RT.until ? RT.r : 3.71;
     for (let y = 3; y < ph; y += 6) for (let x = 3; x < pw; x += 6) { const big = Math.round((x - 3)/6) % 5 === 0 && Math.round((y - 3)/6) % 5 === 0; gx.fillStyle = big ? 'rgba(228,223,210,.2)' : 'rgba(228,223,210,.08)'; gx.beginPath(); gx.arc(x, y, big ? 0.8 : 0.55, 0, 6.2832); gx.fill(); } };
   const Y = (v) => ph*0.66 - v*ph*0.56;
   const draw = () => { px.setTransform(1, 0, 0, 1, 0, 0); px.clearRect(0, 0, pc.width, pc.height); if (grid && grid.width && grid.height) px.drawImage(grid, 0, 0); px.setTransform(pd, 0, 0, pd, 0, 0); if (N < 2) return;
-    const gr = px.createLinearGradient(0, 0, pw, 0); gr.addColorStop(0, 'rgba(89,230,255,.75)'); gr.addColorStop(0.5, 'rgba(158,122,255,.85)'); gr.addColorStop(1, 'rgba(255,115,184,.95)');
+    const gr = px.createLinearGradient(0, 0, pw, 0); gr.addColorStop(0, 'rgba(223,233,242,.75)'); gr.addColorStop(0.5, 'rgba(159,176,194,.85)'); gr.addColorStop(1, 'rgba(195,204,214,.95)');
     px.strokeStyle = gr; px.lineWidth = 1; px.lineJoin = 'round'; px.beginPath(); let up = true;
     for (let x = 0; x < N; x++) { if ((x - pen + N) % N < GAP) { up = true; continue; } const y = Y(buf[x]); if (up) { px.moveTo(x + 0.5, y); up = false; } else px.lineTo(x + 0.5, y); }
     px.stroke();
     px.strokeStyle = 'rgba(247,198,222,.9)'; px.beginPath(); let st = true; for (let x = Math.max(0, pen - 26); x < pen; x++) { const y = Y(buf[x]); if (st) { px.moveTo(x + 0.5, y); st = false; } else px.lineTo(x + 0.5, y); } px.stroke();   // the freshest ink, brightest
-    const hx = (pen - 1 + N) % N; px.fillStyle = '#f7c6de'; px.beginPath(); px.arc(hx + 0.5, Y(buf[hx]), 1.7, 0, 6.2832); px.fill(); };
+    const hx = (pen - 1 + N) % N; px.fillStyle = '#dbe2ea'; px.beginPath(); px.arc(hx + 0.5, Y(buf[hx]), 1.7, 0, 6.2832); px.fill(); };
   size(); addEventListener('resize', () => { size(); draw(); });
   if (STILL) draw();
   else { const run = (now) => { requestAnimationFrame(run); const dt = Math.min(0.1, lastT ? (now - lastT)/1000 : 0); lastT = now; if (document.hidden) return;
@@ -835,11 +835,11 @@ function field(t){
   if (on) {                                                                     // the dark, and one thin ring of light at its edge
     cx.fillStyle = '#030304'; cx.beginPath(); cx.arc(hx, hy, RH, 0, 6.2832); cx.fill();
     const g = cx.createConicGradient ? cx.createConicGradient(t*0.04, hx, hy) : null;
-    if (g) { g.addColorStop(0, '#59e6ff'); g.addColorStop(0.33, '#9e7aff'); g.addColorStop(0.66, '#ff73b8'); g.addColorStop(1, '#59e6ff'); }
+    if (g) { g.addColorStop(0, '#dfe9f2'); g.addColorStop(0.33, '#9fb0c2'); g.addColorStop(0.66, '#c3ccd6'); g.addColorStop(1, '#dfe9f2'); }
     let fl = 0; for (const e of RIP) { const a = HT - e[0]; if (a >= 0) fl += e[1]*Math.exp(-7*a); }   // the ring flares on each beat
-    cx.lineWidth = 1 + 1.4*Math.min(1, fl); cx.strokeStyle = g || '#cfc4fb'; cx.globalAlpha = Math.min(1, 0.8 + 0.2*fl); cx.beginPath(); cx.arc(hx, hy, RH*1.1, 0, 6.2832); cx.stroke();
+    cx.lineWidth = 1 + 1.4*Math.min(1, fl); cx.strokeStyle = g || '#b4c0cd'; cx.globalAlpha = Math.min(1, 0.8 + 0.2*fl); cx.beginPath(); cx.arc(hx, hy, RH*1.1, 0, 6.2832); cx.stroke();
     cx.globalAlpha = 0.9; cx.lineWidth = 1.6; cx.strokeStyle = 'rgba(228,223,210,0.55)'; cx.beginPath(); cx.arc(hx, hy, RH*1.1, 2.0, 3.4); cx.stroke();   // brighter on the side that turns toward you
-    cx.globalAlpha = 0.35; cx.lineWidth = 0.6; cx.strokeStyle = g || '#cfc4fb'; cx.beginPath(); cx.arc(hx, hy, RH*1.2, 0, 6.2832); cx.stroke();
+    cx.globalAlpha = 0.35; cx.lineWidth = 0.6; cx.strokeStyle = g || '#b4c0cd'; cx.beginPath(); cx.arc(hx, hy, RH*1.2, 0, 6.2832); cx.stroke();
     cx.globalAlpha = 1;
   }
 }
@@ -964,7 +964,7 @@ if (!STILL && 'IntersectionObserver' in window) {
 // drawn marks: small pictures in the page's own language. Dots on a grid, pearl toward their edges, rose where a clock runs slow, and the dark of the hole
 // with its thin ring. One clock for all of them: every change steps on the heart (HS: one step per lub and per dub; HT: the heart's own time; the ring
 // flares on each lub). ?still and reduced motion draw one frame and hold it.
-const ROSE = [255, 115, 184], GL = new Set();
+const ROSE = [195,204,214], GL = new Set();
 const each = (w, h, p, fn) => { const ox = (w % p)/2 + p/2, oy = (h % p)/2 + p/2; for (let y = oy; y < h; y += p) for (let x = ox; x < w; x += p) fn(x, y); };
 const lens = (r, E) => (r + Math.sqrt(r*r + 4*E*E))/2;                              // where a point lens moves a dot at distance r (the outer image)
 const GRID_RS = [2.9, 3.2, 3.45, 3.56, 3.71, 3.83, 3.92, 4.0], GRID_ORB = [];      // as in the piece (index.html GRID_RS): r along the long side; each r's beats, made once
@@ -1118,7 +1118,7 @@ function drawGlyph(el, now){ const S = el._g; if (!S) return; const x = el.getCo
     x.fillStyle = rgb(c, (0.55 + 0.45*Math.min(1, r/2))*dim); x.beginPath(); x.arc(px, py, r, 0, 6.2832); x.fill();
     if (r > 1.9) { x.fillStyle = rgb(mixc(c, BONE, 0.6), dim); x.beginPath(); x.arc(px, py, r*0.5, 0, 6.2832); x.fill(); } };
   const O = (px, py, R) => { x.fillStyle = '#030304'; x.beginPath(); x.arc(px, py, R, 0, 6.2832); x.fill();
-    const g = x.createLinearGradient(px - R, py - R, px + R, py + R); g.addColorStop(0, '#59e6ff'); g.addColorStop(0.5, '#9e7aff'); g.addColorStop(1, '#ff73b8');
+    const g = x.createLinearGradient(px - R, py - R, px + R, py + R); g.addColorStop(0, '#dfe9f2'); g.addColorStop(0.5, '#9fb0c2'); g.addColorStop(1, '#c3ccd6');
     x.strokeStyle = g; x.globalAlpha = (0.75 + 0.25*fl)*dim; x.lineWidth = 0.8 + 0.9*fl; x.beginPath(); x.arc(px, py, R*1.14, 0, 6.2832); x.stroke(); x.globalAlpha = 1; };
   const T = (s, px, py, al) => { x.font = '400 12px "IBM Plex Mono", ui-monospace, Menlo, monospace'; x.fillStyle = 'rgba(163,166,172,' + dim + ')'; x.textAlign = al || 'center'; x.fillText(s, px, py); };
   GLY[el.dataset.g](D, O, T, S.w, S.h, b, t, fl, x, el); }
@@ -1191,13 +1191,13 @@ function drawPrint(tl){
   x.strokeStyle = 'rgba(207,196,251,' + (0.4 + 0.45*fl).toFixed(3) + ')'; x.lineWidth = 0.7 + 0.6*fl; x.beginPath(); x.arc(hx, hy, RH*1.78, 0, 6.2832); x.stroke();
   if (PR.hs > 0.02) { x.strokeStyle = 'rgba(228,223,210,' + (0.55*PR.hs).toFixed(3) + ')'; x.lineWidth = 1; x.beginPath(); x.arc(hux, huy, 0.035*w, 0, 6.2832); x.stroke(); }   // the ghost hand
   const N = S.buf.length, y0 = bh + 6, Yv = (v) => y0 + 14 - v*11, gap = 6;                    // its heart, on a monitor of its own
-  const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(89,230,255,.7)'); gr.addColorStop(0.5, 'rgba(158,122,255,.8)'); gr.addColorStop(1, 'rgba(255,115,184,.9)');
+  const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(223,233,242,.7)'); gr.addColorStop(0.5, 'rgba(159,176,194,.8)'); gr.addColorStop(1, 'rgba(195,204,214,.9)');
   x.strokeStyle = gr; x.lineWidth = 1; x.lineJoin = 'round'; x.beginPath(); let up = true;
   for (let k = 0; k < N; k++) { if ((k - S.pen + N) % N < gap) { up = true; continue; } const y = Yv(S.buf[k]); if (up) { x.moveTo(k + 0.5, y); up = false; } else x.lineTo(k + 0.5, y); }
-  x.stroke(); const hk = (S.pen - 1 + N) % N; x.fillStyle = '#f7c6de'; x.beginPath(); x.arc(hk + 0.5, Yv(S.buf[hk]), 1.4, 0, 6.2832); x.fill();
+  x.stroke(); const hk = (S.pen - 1 + N) % N; x.fillStyle = '#dbe2ea'; x.beginPath(); x.arc(hk + 0.5, Yv(S.buf[hk]), 1.4, 0, 6.2832); x.fill();
   const yc = bh + 35, st = w < 90 ? 4.4 : 6.2, G = s.gs;                                   // and each beat's gap as a dot, newest at the right, higher when it ran long: the groove, readable in a still
   for (let k = 0; k < G.length && w - 4 - k*st > 2; k++) { const f = G[G.length - 1 - k], pause = f > 1.3, dy = pause ? 8 : Math.max(-8, Math.min(8, (f - 1)*70));
-    x.fillStyle = pause ? 'rgba(255,115,184,.95)' : rgb(mixc(BONE, film(0.2 + 0.6*k/G.length), 0.4), k === 0 ? 1 : 0.8 - 0.4*k/G.length); x.beginPath(); x.arc(w - 4 - k*st, yc - dy, k === 0 ? 1.6 : 1.15, 0, 6.2832); x.fill(); }
+    x.fillStyle = pause ? 'rgba(195,204,214,.95)' : rgb(mixc(BONE, film(0.2 + 0.6*k/G.length), 0.4), k === 0 ? 1 : 0.8 - 0.4*k/G.length); x.beginPath(); x.arc(w - 4 - k*st, yc - dy, k === 0 ? 1.6 : 1.15, 0, 6.2832); x.fill(); }
 }
 function buildPrints(){
   const box = document.getElementById('prints'), rd = document.getElementById('vread'); if (!box || PR.tiles.length) return;
