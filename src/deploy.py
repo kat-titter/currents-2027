@@ -21,24 +21,14 @@ DEST = HERE.parent                                             # the repo, which
 SITE = DEST / 'synkhole'                                       # the piece inside it
 HOME = 'https://kat-titter.github.io/currents-2027/synkhole/'  # the piece's public address: change it here and in the veritas forwarding pages
 
-FILM = ('#59e6ff', '#9e7aff', '#ff73b8')      # the water's film, cyan to violet to rose (kiri() in index.html); no gold
-PEARL = ('#bfe6ee', '#cfc9f2', '#f2c9dd')     # the hole's thin ring (--pearl in index.html)
-def film(t):                                  # a colour along the film, t from 0 (cyan) to 1 (rose)
-    a, b, u = (FILM[0], FILM[1], 2*t) if t < .5 else (FILM[1], FILM[2], 2*t - 1)
-    return '#' + ''.join(f'{round(int(a[k:k+2], 16)*(1 - u) + int(b[k:k+2], 16)*u):02x}' for k in (1, 3, 5))
-def icon(bleed=False):                        # the tab icon, the fall: the piece's dot grid swirling into the hole, in a squircle, on ink
-    dots = []
-    for i in range(8):
-        for j in range(8):                    # an 8 x 8 grid, pulled in toward the hole and turned a little as it falls
-            x, y = 4 + 8*j, 4 + 8*i; dx, dy = x - 32, y - 32; r = math.hypot(dx, dy); rr = r - 64/r
-            if rr < 11: continue
-            a = math.atan2(dy, dx) + 16/r; px, py = rr*math.cos(a), rr*math.sin(a); rad = 1.5 + 1.8*min(1, (rr - 11)/16)   # smaller as they fall in
-            if (abs(px)**3.2 + abs(py)**3.2)**(1/3.2) > 29.5 - rad: continue   # the field's edge: a squircle, between square and circle (Kat)
-            dots.append(f"<circle cx='{32 + px:.1f}' cy='{32 + py:.1f}' r='{rad:.1f}' fill='{film(min(1, max(0, (x + y - 8)/112)))}'/>")
-    ring = "<linearGradient id='p' x1='0' y1='0' x2='1' y2='1'>" + ''.join(f"<stop offset='{o}' stop-color='{c}'/>" for o, c in zip(('0', '.5', '1'), PEARL))
+STEEL = '#d6e2ed'                             # the wall's steel white, (0.84, 0.885, 0.93) in index.html, on pure black
+NET = 'M-2.9 35.1L2.0 49.8M56.5 57.7L42.3 63.9M65.5 29.0L65.7 44.7M56.5 57.7L57.5 49.1M65.7 44.7L57.5 49.1M36.9 -3.4L22.8 3.5M8.0 6.8L22.4 4.4M22.8 3.5L22.4 4.4M12.3 61.7L27.1 67.9M42.3 63.9L35.8 60.4M27.1 67.9L35.8 60.4M57.5 49.1L54.9 47.3M54.9 47.3L33.4 50.2M35.8 60.4L33.4 50.2M-0.5 19.7L3.2 17.6M-0.5 19.7L-1.6 33.5M3.2 17.6L11.7 22.5M11.7 22.5L11.1 33.9M-1.6 33.5L11.1 33.9M8.0 6.8L3.2 17.6M-2.9 35.1L-1.6 33.5M50.6 3.9L48.5 4.6M50.6 3.9L63.9 13.0M48.5 4.6L43.9 14.5M63.9 13.0L61.2 25.7M43.9 20.6L43.9 14.5M43.9 20.6L56.3 26.5M61.2 25.7L56.3 26.5M36.9 -3.4L48.5 4.6M23.3 6.6L43.9 14.5M22.4 4.4L23.3 6.6M65.5 29.0L61.2 25.7M50.1 38.2L56.3 26.5M40.7 37.8L50.1 38.2M40.7 37.8L40.5 23.1M40.5 23.1L43.9 20.6M54.9 47.3L50.1 38.2M12.3 61.7L11.3 53.3M33.4 50.2L32.5 48.9M32.5 48.9L11.3 53.3M11.1 33.9L15.0 36.7M2.0 49.8L9.9 51.9M15.0 36.7L9.9 51.9M9.9 51.9L11.3 53.3M11.7 22.5L23.6 21.1M23.3 6.6L24.1 20.5M23.6 21.1L24.1 20.5M40.5 23.1L37.0 23.4M24.1 20.5L37.0 23.4M21.3 35.1L32.5 48.1M21.3 35.1L22.7 32.0M22.7 32.0L32.0 32.0M32.0 32.0L37.1 40.8M37.1 40.8L32.5 48.1M32.5 48.9L32.5 48.1M15.0 36.7L21.3 35.1M23.6 21.1L22.7 32.0M37.0 23.4L32.0 32.0M40.7 37.8L37.1 40.8'   # the body's membranes: the edges of a foam of 13 cells in two rings round the hole, worked out once (a Voronoi net of jittered points) and kept as a path
+def icon(bleed=False):                        # the tab icon, the body: one round foam net of white membranes round the black hole, beads on its collar, in a squircle
+    beads = ''.join(f"<circle cx='{32 + 9.6*math.cos(math.tau*k/11):.1f}' cy='{32 + 9.6*math.sin(math.tau*k/11):.1f}' r='1.9'/>" for k in range(11))
     corner = '' if bleed else " rx='14'"      # full bleed for the home screen, whose corners iOS rounds itself
-    return (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs>{ring}</linearGradient></defs><rect width='64' height='64'{corner} fill='#030304'/>"
-            f"{''.join(dots)}<circle cx='32' cy='32' r='9.5' fill='url(#p)'/><circle cx='32' cy='32' r='7.5' fill='#000'/></svg>")
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64'{corner} fill='#000'/><clipPath id='b'><circle cx='32' cy='32' r='25.5'/></clipPath>"
+            f"<g fill='none' stroke='{STEEL}' stroke-linecap='round'><path clip-path='url(#b)' stroke-width='3.2' d='{NET}'/><circle cx='32' cy='32' r='24.6' stroke-width='3.4'/></g>"
+            f"<circle cx='32' cy='32' r='10.6' fill='#000'/><g fill='{STEEL}'>{beads}</g></svg>")
 ICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' + icon().replace('#', '%23').replace('<', '%3C').replace('>', '%3E') + '">\n'
         f'<link rel="apple-touch-icon" href="{HOME}apple-touch-icon.png">\n')   # that SVG at 180 px, drawn by the --icon recipe at the top
 
