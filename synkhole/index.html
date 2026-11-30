@@ -107,7 +107,6 @@ const KW = K > 0 ? kNum('kw', 0) : 0;   // warmth out: how much of a dream's gol
 const GRID_N = 48, WAVE_RIM = 0.8;   // the copies on the wall; how far out a drain's rim lies, as a share of a cell's half size (the heart pushes the water there, and the rim's light is drawn there)
 const WAVE_REST = 0.68, WAVE_SWELL = 0.2;   // a dot's size at rest, as a share of its cell's full size, and how much a passing crest adds (the shader reads them; the rest of the pulse is with waveStep)
 const WAVE_GLINT = 0.25;   // how much brighter the water standing on a rim makes it
-const WALL_CODE = 0.5;     // on the wall, how far the dots round a drain may turn to code: the share that turns out in the field (all the way was a black disc)
 const WALL_SHADE = 0.3;    // on the wall, how bright the wall's own lattice shows under the lens round a drain
 const QD = K > 0 ? kNum('qd', 0) : 0, QN = Math.max(24, Math.min(256, parseInt(params.get('qn')) || 128)), BH = K > 0 ? kNum('bh', 0) : 0;
 // ?r=<2.5 to 4>: the heart's own r, the logistic map that spaces its beats, held there (3.71 with ?r=off: past the edge of chaos). Concepts for many hearts (Kat 2026-11-20, "grid of heartbeats with different parameters"), each a way of choosing r:
@@ -318,7 +317,7 @@ uniform vec2 uCenter, uRes, uCursor, uTapQ;
 uniform float uS, uTime, uCursorOn, uHold, uGrip, uWater, uPlug, uDrip, uGlass;
 uniform float uOwn, uTw, uKAll, uCLit; uniform vec4 uBk, uBk2, uFar, uFar2; uniform vec2 uLatN; uniform vec4 uLens, uLens2, uWrap, uPt, uLat;    // the fall into a hole: the lens (its centre in pixels, its strength Re^2 in pixels^2, minus for the white hole, 1 when on); uCLit: how much of the corner's light and dimming shows (cornerLens's lit, 0 to 1); the wall's period in pixels and this copy's cell, half size in basin units, where it is cut; the one point (centre, radius, how bright). All 0: none
 uniform vec4 uRQ[4]; uniform float uRN;          // other hands: where (basin units), grip, and 1 if the hand is at the sink
-uniform vec4 uBub[16]; uniform float uBs[16]; uniform int uBubN;   // uBubN: how many there are now (the first uBubN slots): a pixel asks only those; uBs: each bubble's own seed, for its wobble and the way it tears                              // soap bubbles on the water: centre, radius, how present (they swell slowly, then pop)
+uniform vec4 uBub[16]; uniform float uBs[16], uBubK; uniform int uBubN;   // uBubN: how many there are now (the first uBubN slots): a pixel asks only those; uBubK: how present they all are (1; on the wall 0, rising as you go into a copy); uBs: each bubble's own seed, for its wobble and the way it tears                              // soap bubbles on the water: centre, radius, how present (they swell slowly, then pop)
 const vec3 BONE = vec3(0.95,0.91,0.82);
 vec3 kiri(float x){                // a soap film's colours by its thickness: cyan, violet, rose, and round again; no gold
   x = fract(x)*3.; vec3 a = vec3(0.35,0.90,1.00), b = vec3(0.62,0.48,1.00), c = vec3(1.00,0.45,0.72);
@@ -386,7 +385,7 @@ void main(){
     vec2 ql = q;                                                                             // a bare screen: the dream as it is
     { float rl = length(ql); ql += ql/max(rl, 1e-4)*0.00085/max(rl, RD*0.9); }    // light bent round the hole
     float rimL = 0., film = 0., men = 0.;                                                   // through a bubble the dream swells and bends: you see a form, barely
-    for (int i = 0; i < uBubN; i++) { vec4 bb = uBub[i]; if (bb.z <= 0.) continue;
+    for (int i = 0; i < uBubN; i++) { vec4 bb = uBub[i]; bb.w *= uBubK; if (bb.z <= 0.) continue;
       vec2 dq = ql-bb.xy; if (dot(dq, dq) > 4.5*bb.z*bb.z) continue;   // well outside this bubble (past 1.67 of its widest wobble, where its meniscus, rim and strands have all reached exactly 0): nothing of it here, so none of its sums
       float an = atan(dq.y, dq.x), sd_ = uBs[i];
       float wob = 1. + 0.14*sin(2.*an + sd_*6.3 + uTime*0.55) + 0.08*sin(3.*an + sd_*17. - uTime*0.4) + 0.05*sin(5.*an + sd_*29. + uTime*0.9);   // never round: a glob that wobbles
@@ -716,18 +715,15 @@ vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.
       put('display', 'float r0 = 0.085*(0.85 + 0.3*tw8);', 'float r0 = (0.085*(0.85 + 0.3*tw8) + 0.05*ks)*gEdge;', 'swap');   // the faint grid's dots are a little larger on the rim, always the same
       put('display', 'dq *= 1. - 0.85*smoothstep(0.2, 0.8, bMc);', ' dq *= 1. + 0.4*min(kr, 2.5); { float rr = 0.27; dq = max(dq, 0.4*min(kr, 2.2)*pearl(0.3 + 0.04*uTime + 0.5*kw)*smoothstep(rr + 0.5*fw, rr - 0.5*fw, g0)); }', 'after');   // every dot on the rim gives more light, and holds a pearl dot of its own whatever the dream is there (in the dream's light alone the ring was lost in its texture): larger and brighter on the beat
       put('display', 'dq = max(dq, uBH.w*mix(BONE, film, 0.5)*', 'dq = max(dq, uBH.w*(1. + 2.*min(kr, 2.5))*mix(BONE, film, 0.5)*', 'swap');   // on the rim the faint grid's dots are larger and brighter, so the ring reads over dark water too   // the faint grid fades with the rest
-      // the drain's ring of shade (Kat 2026-11-29: "sinkholes black ring around hole is too black"). Near a drain, where clocks run slow, a dot dies into a letter of the code. On the wall a cell is 5.5 pixels: a letter
-      // that small is no mark at all. Far from the drain only some dots turn, which gives the wall its scatter; within 0.09 of it every dot did, and the drain wore a black disc twice its own width. On the wall
-      // (kFar) the turning now stops at WALL_CODE, the share it has out in the field, so the disc keeps as many dots as the field does: shade. Inside a copy, where a letter can be read, nothing changes
-      put('display', 'max(1.4*(1. - bhClock), step(0.0001, uBH.x)*smoothstep(0.34, 0.09, bhr))', 'min(1. - ' + (1 - WALL_CODE).toFixed(2) + '*kFar, max(1.4*(1. - bhClock), step(0.0001, uBH.x)*smoothstep(0.34, 0.09, bhr)))', 'swap');
-      // and round the drain, where the lens shows the dark water at the drain's own centre a second time as a ring, and packs the dots finer than a pixel so they blur away to almost nothing, the wall's own
+      // the drain's ring of shade. Near a drain, where clocks run slow, a dot dies into a letter of the code; on the wall no dot turns to a letter (kFar, below), so the disc round a drain keeps its dots.
+      // Round the drain, where the lens shows the dark water at the drain's own centre a second time as a ring, and packs the dots finer than a pixel so they blur away to almost nothing, the wall's own
       // lattice shows through, dim: true dots, unbent, under whatever the lens brings there, fainter the slower their clock, gone at the drain's edge. Only where the copies are small (kFar) and only as far as the
       // lens reaches (coreF); inside a copy the lens is as it was
       put('display', 'float bhr = length(ql), bhClock = 1.,', 'vec2 qlU = ql; ', 'before');
       put('display', 'b = mix(b, mix(dq, b*0.8/(1. + 4.*lum(b))*(1. - 0.8*max(nac, bMc)),', 'vec2 gfU = fract((qlU + B)/(2.*B)*gs + uGS.zw) - 0.5; float fU = gs.x/(2.*B.x*uS); vec3 kShade = kFar*coreF*' + WALL_SHADE.toFixed(2) + '*bhClock*mix(BONE, film, 0.5)*smoothstep(0.3 + 0.5*fU, 0.3 - 0.5*fU, length(gfU)); dq = max(dq, kShade);\n      ', 'before');
       put('display', 'b = mix(b, mix(dq, b*0.8/(1. + 4.*lum(b))*(1. - 0.8*max(nac, bMc)),', 'b = mix(b, mix(dq, b*0.8/(1. + 4.*lum(b))*(1. - 0.8*max(nac, bMc)) + kShade,', 'swap');
       put('display', '+ uGX.z);', '+ uGX.z + 0.9*kdry);', 'swap');                      // a dry dot turns into a letter of the bracket words, faint: when the water is gone, the meaning shows
-      put('display', 'gon *= (1. - smoothstep(0., 0.3, bz))*(1. - uRound);', 'gon *= (1. - smoothstep(0., 0.3, bz))*(1. - uRound)*step(hash(gc + 2.9), gEdge);', 'swap');   // toward the edge fewer letters, never a cut one
+      put('display', 'gon *= (1. - smoothstep(0., 0.3, bz))*(1. - uRound);', 'gon *= (1. - smoothstep(0., 0.3, bz))*(1. - uRound)*step(hash(gc + 2.9), gEdge)*(1. - kFar);', 'swap');   // toward the edge fewer letters, never a cut one; and none on the wall (kFar), where a cell is 5.5 pixels and a letter draws nothing: there a dot stays a dot, and the code is read inside a copy
       put('display', 'dq = mix(dq, gq, gon); }', 'dq = mix(dq, gq*(1. - 0.5*kdry), gon); }', 'swap');
       put('display', 'uKE*(0.05 + 0.08*vnoise', 'uKE*0.4*(0.05 + 0.08*vnoise', 'swap');   // a bigger light in every copy (Kat 2026-11-21: "the light region should be bigger"): the uneven edge fade is narrower
       put('display', 'float bowl = mix(0.32,1.,smoothstep(0.,-0.07,sd))', 'float bowl = mix(0.7,1.,smoothstep(0.,-0.04,sd))', 'swap');   // the bowl's rim barely darker
@@ -1445,6 +1441,7 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
       gl.uniform4f(u.uLat, lat[0], lat[1], lat[2], lat[3]); gl.uniform2f(u.uLatN, Math.round(bx - lat[2]), Math.round(by - lat[3])); }
     gl.uniform4f(u.uKH, kh0, kh1, mips ? Math.log2(dye.read.w/(t.S*d)) : -99, kh3);
     gl.uniform4f(u.uKB, h.ph, kq.amp, simTime, K*kq.clear); gl.uniform3f(u.uKP, h.dub, 0, 0); inkUp(u, t);
+    gl.uniform1i(u.uBubN, sel && kin > 0 ? Math.min(NB, bubs.length) : 0); gl.uniform1f(u.uBubK, sel ? kin : 0);   // the wall carries dots, holes and the crest; bubbles live inside a copy, and swell into being as you go in
     if (QD > 0 || BH > 0) { gl.uniform4f(u.uQD, gsx, Math.max(0, Math.log2(dye.read.w*2*BX/gsx)), h.steps, QD); gl.uniform1f(u.uKStep, simTime - h.stepAt); gl.uniform1f(u.uDepth, grid.zt && t.hi === grid.sel ? grid.depth : 0);
       gl.uniform4f(u.uBH, HOLE*BH*(1 - plugAmt), 0.082*BH*(1 - plugAmt), BH*(0.9 + (0.15 + 0.3*kh(Math.floor(h.nb/32) + 0.5))*Math.sin(6.28318*((h.nb % 32) + h.bt/h.bl)/32)), 0.11*QD);
       if (QD > 0) gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/gsx*t.S*d))), 0.9*drainAmt, Math.floor(h.nb/32) % 991); }   // on the wall the rows of letters re-read once a phrase: every second beat was a jump
@@ -1643,7 +1640,7 @@ function render(){
   if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
   if (grid) waveStep();                                // ?r=grid: the wall's sheet of water steps first
   if (lat) latStep();                                  // ?r=field: the lattice steps first, then the water is drawn over it
-  blow(); const d = view.dpr, u = use(P.display); bind(u.uDye, dye.read.tex); gl.uniform4fv(u['uBub[0]'], BUB); gl.uniform1fv(u['uBs[0]'], BS); gl.uniform1i(u.uBubN, Math.min(NB, bubs.length));
+  blow(); const d = view.dpr, u = use(P.display); bind(u.uDye, dye.read.tex); gl.uniform4fv(u['uBub[0]'], BUB); gl.uniform1fv(u['uBs[0]'], BS); gl.uniform1i(u.uBubN, Math.min(NB, bubs.length)); gl.uniform1f(u.uBubK, 1);
   gl.uniform2f(u.uCenter, view.cx*d, (view.h-view.cy)*d); gl.uniform2f(u.uRes, pw, ph); gl.uniform1f(u.uS, view.S*d);
   gl.uniform2f(u.uCursor, hand.x*d, (view.h-hand.y)*d); gl.uniform1f(u.uCursorOn, hand.on ? 1 : 0);
   gl.uniform2f(u.uTapQ, TAP[0]-0.5, TAP[1]-0.5); gl.uniform1f(u.uTime, K > 0 ? kq.t : simTime);
