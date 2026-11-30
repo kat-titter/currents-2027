@@ -48,7 +48,8 @@
      of figures and notes, and the first screen carries the title, the verse and the seven steps; up to 960 px it is one column and the opening is as it was. Notes are numbered in reading order. -->
 
 <style>
-  :root { --ink:#030304; --bone:#dfe5ec; --text:#d8dee6; --dim:#a3a6ac; --cy:#dfe9f2; --vi:#9fb0c2; --ro:#c3ccd6;
+  :root { --page:1680px; --side:48px;   /* the page measure on a desk: its widest, and the room at each side. Sections and the opening both read it */
+    --ink:#030304; --bone:#dfe5ec; --text:#d8dee6; --dim:#a3a6ac; --cy:#dfe9f2; --vi:#9fb0c2; --ro:#c3ccd6;
     --serif:"IBM Plex Mono", ui-monospace, Menlo, monospace; --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
     --film:conic-gradient(from 210deg, var(--cy), var(--vi), var(--ro), var(--cy)); }
   * { box-sizing:border-box; }
@@ -97,7 +98,7 @@
   main { position:relative; z-index:1; }
   /* one spine, three columns (2026-11-30): a step rail, the text at 37 parts, a side column at 28 for the figures and notes that belong beside it. The two measures are written here and nowhere else.
      A .pair is one stretch of text with its side column, on the section's own tracks (subgrid); .wide runs across both; on a phone a pair stacks, text first, so a figure stays under its words */
-  section { --gap:clamp(24px, 2.8vw, 44px); position:relative; padding:0 48px; margin:15vh auto 0; max-width:1680px; display:grid; grid-template-columns:8.5rem minmax(0, 37fr) minmax(0, 28fr); column-gap:var(--gap); }
+  section { --gap:clamp(24px, 2.8vw, 44px); position:relative; padding:0 var(--side); margin:15vh auto 0; max-width:var(--page); display:grid; grid-template-columns:8.5rem minmax(0, 37fr) minmax(0, 28fr); column-gap:var(--gap); }
   section > * { grid-column:2; }
   .pair { grid-column:2 / 4; display:grid; grid-template-columns:subgrid; align-items:start; }
   .pair + .pair, .pair + .wide, .wide + .pair, .wide + .wide { margin-top:1.6em; }
@@ -149,7 +150,7 @@
   .toc .more a { grid-template-columns:2.2em minmax(0, 1fr); }
   /* a desk: the title and its one sentence stand top left, the heart top right (field(): on its floor), the verse and the seven steps under them, all on the first screen. Up to 960 px the opening is as it was: title and sentence at the foot, the rest a scroll down */
   @media (min-width:961px) {
-    .hero { min-height:0; display:block; max-width:1680px; margin:0 auto; padding:clamp(100px, 13vh, 124px) 48px 0; }
+    .hero { min-height:0; display:block; max-width:var(--page); margin:0 auto; padding:clamp(100px, 13vh, 124px) var(--side) 0; }
     .hero h1 { font-size:clamp(48px, 5vw, 64px); } .hero h1 br { display:none; }
     .hero .lede { margin:22px 0 0 .1em; font-size:17.5px; }
     .hero .cue { display:none; }
@@ -920,7 +921,7 @@ const ekg = (f, h, bl) => { f = (f % 1 + 1) % 1; const d = (f < 0.62 ? f : f - 1
 const HEART = { im:null, ok:false, N:64, AN:8, PX:416, LOOP:5.2, BL:1.07, DIA:1.38, FILL:0.9, DIM:0.45, PACE:0.5, SLIP:1.6, HURRY:0.8, SLIP_S:1.2, PAL_S:3, GLOW:0.5, SHADE:0.25, REST:4, F0:1.66, BODY:4.2, STEEL:[0.84, 0.885, 0.93] };   /* a copy of index.html's HEART_* and HSTEEL: node src/check.mjs --thirst fails when they part */
 function heartImg(then){ if (HEART.ok) return then(); if (!HEART.im) { HEART.im = new Image(); HEART.im.onload = () => { HEART.ok = true; }; HEART.im.src = 'heart.webp'; } HEART.im.addEventListener('load', then, { once:true }); }
 const hframe = (x, f, dx, dy, s) => x.drawImage(HEART.im, (f % HEART.AN)*HEART.PX, Math.floor(f/HEART.AN)*HEART.PX, HEART.PX, HEART.PX, dx, dy, s, s);
-// this page's heart. Its r is 3.71, as in the piece, until a hand takes the r axis in 06: then the page keeps that r for six seconds after the last move, and the monitor shows it
+// this page's heart. Its r is 3.71, as in the piece, until a hand takes the r axis in #heart: then the page keeps that r for six seconds after the last move, and the monitor shows it
 const HB = { t:0, len:0.8, lx:0.37, dub:0.16, ect:0, pend:0, post:0, nb:0, xs:[] }, RT = { r:3.71, until:0 };
 /* one heart for the first screen's body and the trace under it (2026-11-30). SLOW: this page's heart beats at half its old pace, as the wall plays the clip at half (HEART.PACE);
    SWELL: the clip swells five times a loop, so one beat is 64/5 of its frames; bodyF: the frame the body stands on now, F0 as the page opens (the piece's melt draws that frame too);
@@ -935,7 +936,7 @@ const lightAt = (f) => { if (!(f >= 0) || !LIGHT.ok) return 0; const a = Math.fl
 const tunedR = () => performance.now() < RT.until ? RT.r : 3.71;
 // the heart along the bottom, drawn as a monitor draws it: on the lub a small P, a sharp QRS and a rounded T; on the dub a second QRS, smaller and slightly wrong
 // (notched); now and then a stranger: early, unannounced, wide, with no second sound, and then a wait (kLaw). Gaps from a logistic map at r = 3.71 (the edge of chaos), as in the piece. It sweeps left to right with a gap ahead of the pen.
-// Once the live piece in 09 has loaded (same origin), the trace is the drain's own heart (its kq: faster as it drains) and the label says live; until then, the page's: rest; while r is retuned, that r.
+// Once the live piece in #link has loaded (same origin), the trace is the drain's own heart (its kq: faster as it drains) and the label says live; until then, the page's: rest; while r is retuned, that r.
 { const pc = document.getElementById('pulse'), px = pc.getContext('2d'), lab = document.getElementById('ekgl'), hb = HB, SPEED = 96/SLOW, GAP = 16, SW = 0.9;   /* SW: how tall the body's own light stands in the trace */
   const step = (dt) => { hb.t += dt; HT += dt; if (hb.t >= hb.len) { hb.t -= hb.len; const r = tunedR(); hb.lx = logi(r, hb.lx); hb.len = SLOW*kLaw(hb)/0.9; HS++; hb.nb++; hb.dd = false;
       hb.xs.push([HT, r, hb.lx]); if (hb.xs.length > 8) hb.xs.shift(); RIP.push([HT, (HS % 16 === 1 ? 1.3 : 1)*kLawBa(hb)]); if (RIP.length > 10) RIP.shift(); }
@@ -970,7 +971,8 @@ const tunedR = () => performance.now() < RT.until ? RT.r : 3.71;
 
 // where you are in the seven steps: 01 / 07 (the colophon after them reads ++)
 const countEl = document.getElementById('count'), secs = [...document.querySelectorAll('section[data-n]')];
-function where(){ const mid = innerHeight*0.5; let n = '00'; for (const s of secs) if (s.getBoundingClientRect().top < mid) n = s.dataset.n; countEl.textContent = `${n} / 07`; }
+const STEPS = String(secs.filter((s) => /^\d+$/.test(s.dataset.n)).length).padStart(2, '0');   // the numbered steps, counted; the bar's own text (00 / 07 in the markup) is what shows before this runs
+function where(){ const mid = innerHeight*0.5; let n = '00'; for (const s of secs) if (s.getBoundingClientRect().top < mid) n = s.dataset.n; countEl.textContent = `${n} / ${STEPS}`; }
 addEventListener('scroll', where, { passive:true }); where();
 // the title's readings: it rests whole, one word lights, it rests, the next lights (see .hero h1 .ch)
 (() => { const TITLE = document.querySelector('.hero h1'), txt = '[s[i|y]n[k][w]hole';
@@ -1020,7 +1022,7 @@ function field(t){
   fieldOff = false;
   cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, W, H);
   const small = W < 760, RH1 = small ? 22 : 32, E1 = small ? 56 : 80, top = TITLE.getBoundingClientRect().top + scrollY, fromL = fromLeft(), mixF = (a, b) => b + (a - b)*fromL;
-  const hx1 = small ? W*0.5 : W*0.72, hy1 = W > 960 ? E1*1.7 + 40 : Math.max(E1*1.7 + 40, Math.min(H*(small ? 0.31 : 0.40), top - E1*2.1));   // up to 960 px the hole sits above the title, never behind it; on a desk the title stands top left and the hole rests on its floor, top right, over the side column
+  const hx1 = small ? W*0.5 : W*0.72, hy1 = Math.max(E1*1.7 + 40, Math.min(H*(small ? 0.31 : 0.40), top - E1*2.1));   // the hole sits above the title, never behind it, and never under its floor. On a desk (min-width:961px) the title stands top left, at most 124 px down, so this rule lands the hole on its floor, top right, over the side column (index.html aboutHole returns that floor outright)
   const RH = fromL ? mixF(FROM.r, RH1) : RH1, E = fromL ? mixF(FROM.E, E1) : E1, hx = fromL ? mixF(FROM.x, hx1) : hx1, hy = (fromL ? mixF(FROM.y, hy1) : hy1) - sy;   // just come from the piece: from its last body's place and size to this page's own
   const on = hy > -E*4 && hy < H + E*4;
   window.__field = { x:hx, y:hy, r:RH, E, P, sized:W + 'x' + H, from:FROM, left:fromL };   // for the checks: the hole and the pitch this frame, and the window it was laid out for. The piece draws this same field in its melt to this page (index.html aboutHole), and check.mjs holds the two together at several window sizes
@@ -1254,7 +1256,7 @@ const CRESTS = { n:-1, xs:[2.9, 3.2, 3.83, 4.0].map((r) => { let x = 0.37; for (
 function beatAge(){ for (let i = RIP.length - 1; i >= 0; i--) if (RIP[i][1] >= 1) return HT - RIP[i][0]; return 9; }
 const GLY = {
   // 01: the object. The stainless sink of vanitas veritas, from above (doc/steel_sink.webp, a web copy of that page's own cut-out), legs and all, and the wall itself filling the floor of its basin, playing:
-  // the 02 figure's wall, drawn small on a sheet of its own and laid into the floor row by row, a little wider toward the viewer as the floor is
+  // the #x48 figure's wall, drawn small on a sheet of its own and laid into the floor row by row, a little wider toward the viewer as the floor is
   basin(D, O, T, w, h, b, t, fl, x, el){
     if (!SINK.im) { SINK.im = new Image(); SINK.im.onload = () => { SINK.ok = true; drawGlyph(el, STILL ? null : performance.now()); }; SINK.im.src = 'doc/steel_sink.webp'; }
     if (!SINK.ok) return;
@@ -1268,7 +1270,7 @@ const GLY = {
     for (let j = 0; j < n; j++) { const v = (j + 0.5)/n, half = (SINK.W0 + (SINK.W1 - SINK.W0)*v)*w; x.drawImage(SINK.off, 0, j*sh, ow, sh, SINK.X*w - half, y0 + j*dh, 2*half, dh + 0.6); }
     /* the screen's edge: a thin shadow where glass meets steel */
     x.strokeStyle = 'rgba(3,3,4,.7)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(SINK.X*w - SINK.W0*w, y0); x.lineTo(SINK.X*w + SINK.W0*w, y0); x.lineTo(SINK.X*w + SINK.W1*w, y1); x.lineTo(SINK.X*w - SINK.W1*w, y1); x.closePath(); x.stroke(); },
-  // 03: the palpitation, as the wall has it (index.html gridHearts; the 02 figure's wall above keeps the same lines): nine bodies of the clip, the middle one's heart the page's own (HB, the trace along the bottom).
+  // 03: the palpitation, as the wall has it (index.html gridHearts; the #x48 figure's wall above keeps the same lines): nine bodies of the clip, the middle one's heart the page's own (HB, the trace along the bottom).
   // When that heart beats early and the nine have had HEART.REST seconds of rest, the middle body slips back through its loop for HEART.PAL_S seconds, then hurries for as long,
   // lighter by HEART.GLOW the while, the eight round it darker by HEART.SHADE. It skips once when first seen, so nobody waits on an empty figure
   pal(D, O, T, w, h, b, t, fl, x, el){ const P = PAL, c = Math.min(w, h)/(3 + HEART.DIA/HEART.FILL - 1), s = HEART.DIA/HEART.FILL*c, x0 = w/2 - 1.5*c, y0 = h/2 - 1.5*c;
@@ -1410,7 +1412,7 @@ function drawGlyph(el, now){ const S = el._g; if (!S) return; const x = el.getCo
   const T = (s, px, py, al) => { x.font = '400 12px "IBM Plex Mono", ui-monospace, Menlo, monospace'; x.fillStyle = 'rgba(163,166,172,' + dim + ')'; x.textAlign = al || 'center'; x.fillText(s, px, py); };
   GLY[el.dataset.g](D, O, T, S.w, S.h, b, t, fl, x, el); }
 
-// 06, the prints: one basin printed again and again, one number nudged per print (after Warhol's Marilyn Diptych); the middle column is the piece as built, so its
+// the prints (#prints; not on the page since the wall became the clip): one basin printed again and again, one number nudged per print (after Warhol's Marilyn Diptych); the middle column is the piece as built, so its
 // hearts beat as one. Each print runs the piece's own heart (index.html kTick: the logistic groove, the phrase, the tempo's breath, touch) and ripples (kRip) at
 // its numbers, the same water and the same start in every print, and every print is touched at the same moments by one ghost hand: only the nudged number differs.
 const BUILT = { r:3.71, hz:0.9, v:0.13, g:0.2, e:0.046 };
