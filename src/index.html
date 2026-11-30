@@ -96,6 +96,14 @@ const KW = K > 0 ? kNum('kw', 0) : 0;   // warmth out: how much of a dream's gol
 const GRID_N = 48, WAVE_RIM = 0.8;   // the copies on the wall; how far out a drain's rim lies, as a share of a cell's half size (the heart pushes the water there, and the rim's light is drawn there)
 const WAVE_REST = 0.68, WAVE_SWELL = 0.2;   // a dot's size at rest, as a share of its cell's full size, and how much a passing crest adds (the shader reads them; the rest of the pulse is with waveStep)
 const WAVE_GLINT = 0.25;   // how much brighter the water standing on a rim makes it
+/* the wall's body (2026-11-29): every copy is one clip, "this alien hear[beat]", a ball of bone-white membranes beating round a beaded black hole, read from an atlas of its frames.
+   ?wall=water keeps the dotted water on the wall; ?s=<the ball's width in copy heights> */
+const HEART_ON = (new URLSearchParams(location.search).get('r') || 'grid') === 'grid' && new URLSearchParams(location.search).get('wall') !== 'water';
+/* the clip's numbers. The about page keeps a copy (its HEART), and node src/check.mjs --thirst fails when the two part.
+   DIA: a ball's width in copy heights; FILL: the share of its atlas frame the ball fills; NF frames, AN to a side, PX each; LOOP seconds a turn at a beat of BL seconds;
+   DIM: the most of its light a wholly dry body would lose; SLIP, HURRY: how far under and over its own pace a body runs after a skipped beat, eased over SLIP_S seconds */
+const HEART_DIA = 1.38, HEART_FILL = 0.9, HEART_NF = 64, HEART_AN = 8, HEART_PX = 416, HEART_LOOP = 5.2, HEART_BL = 1.07, HEART_DIM = 0.45, HEART_SLIP = 2.2, HEART_HURRY = 1.2, HEART_SLIP_S = 0.35;
+const heart = { tex:null, a:0, at:0 };
 const WALL_CODE = 0.5;     // on the wall, how far the dots round a drain may turn to code: the share that turns out in the field (all the way was a black disc)
 const WALL_SHADE = 0.3;    // on the wall, how bright the wall's own lattice shows under the lens round a drain
 const QD = K > 0 ? kNum('qd', 0) : 0, QN = Math.max(24, Math.min(256, parseInt(params.get('qn')) || 128)), BH = K > 0 ? kNum('bh', 0) : 0;
@@ -718,6 +726,24 @@ vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.
       put('display', 'uKE*(0.05 + 0.08*vnoise', 'uKE*0.4*(0.05 + 0.08*vnoise', 'swap');   // a bigger light in every copy (Kat 2026-11-21: "the light region should be bigger"): the uneven edge fade is narrower
       put('display', 'float bowl = mix(0.32,1.,smoothstep(0.,-0.07,sd))', 'float bowl = mix(0.7,1.,smoothstep(0.,-0.04,sd))', 'swap');   // the bowl's rim barely darker
       put('display', 'col *= 1.-0.75*dot(sc,sc);', 'col *= 1.-0.1*dot(sc,sc);', 'swap');   // and no screen-wide vignette: the outer copies are as bright as the middle ones, as prints are
+      if (HEART_ON) {   /* the wall's body: the lighter of this copy's clip and its eight neighbours', each at its own heart's place in the loop, so the membranes of overlapping bodies weave */
+        put('display', 'uniform vec4 uKH;', 'uniform sampler2D uHA; uniform float uHP[9]; uniform vec4 uHB;   /* the clip: its atlas of frames; where in the loop this copy and its eight neighbours are; how much of it shows, its square in cell heights, how lit */\n', 'before');
+        put('display', 'void main(){', `const vec3 HSTEEL = vec3(0.84, 0.885, 0.93);   /* the body's light: the cool white of the stainless sink, its steel's own tint (0.10, 0.105, 0.11) made bright */
+float hframe(vec2 uv, float f){ return textureLod(uHA, (vec2(mod(f, ${HEART_AN}.), floor(f/${HEART_AN}.)) + clamp(uv, 0.004, 0.996))/${HEART_AN}., uHB.w).r; }
+float hbody(vec2 uv, float ph){ float x = ph*${HEART_NF}., f0 = floor(x), f1 = mod(f0 + 1., ${HEART_NF}.); return mix(hframe(uv, f0), hframe(uv, f1), x - f0); }
+`, 'before');
+        put('display', 'vec2 fc = gl_FragCoord.xy; float lpx = 1.', 'vec3 hcol = vec3(0.); float hmix = 0.; ', 'before');
+        put('display', 'float rc = max(min(uCW.x, uCW.y) - uCW.z, 0.11);', `if (uHB.x > 0.) { vec2 hq = q; float hb = 0., hsz = uHB.y*2.*uCW.y;
+      if (uHG.z > 0.) { vec2 hd = hq - uHG.xy; hq -= hd*2.5*uHG.z*uHG.z/(dot(hd, hd) + uHG.w*uHG.w); }
+      for (int j = 0; j < 9; j++) { vec2 huv = (hq - vec2(float(j % 3 - 1)*2.*uCW.x, -float(j/3 - 1)*2.*uCW.y))/hsz; huv.y = -huv.y; huv += 0.5;
+        if (huv.x <= 0. || huv.y <= 0. || huv.x >= 1. || huv.y >= 1.) continue;
+        hb = max(hb, hbody(huv, uHP[j])*(1. - ${HEART_DIM}*uInkN[j])); }
+      hcol = HSTEEL*smoothstep(0.05, 0.92, hb)*uHB.z*cdim; hmix = uHB.x;
+      if (cm > 0.) hcol += HSTEEL*(0.25 + hb)*0.14*uCLit*smoothstep(0.05, 0.9, cm)*inversesqrt((1. - cm*cm)*(1. - cm*cm) + 0.02)*(1. - smoothstep(0.96, 1.12, cm));
+      if (hmix >= 1.) { o = vec4(hcol, 1.); return; } }
+    `, 'before');
+        put('display', 'o = vec4(max(col,0.)*cdim + cadd,1.);', 'o = vec4(mix(max(col,0.)*cdim + cadd, hcol, hmix),1.);', 'swap');
+      }
     }
     if (RCON === 'field') FS.lattice = `
 uniform highp sampler2D uL; uniform vec2 uLN, uLT; uniform vec4 uLH; uniform float uInit, uStepNow, uSteps, uDt, uBHr;
@@ -1258,13 +1284,18 @@ const BACK_PAST_REST = 1.00005;                       // the fabric's back is dr
 function aboutHole(W, H){                             // the about page's field (about.html field(), size()): its pitch and its hole, for a window W by H. That page measures its title; here the title's top is summed from its .hero rules, each a named value below.
   // Change a rule there and src/check.mjs says so: it reads the hole from both pages at six window sizes and fails when they part
   const small = W < 760, E = small ? 56 : 80;
-  const titleSize = Math.max(42, Math.min(190, 0.104*W));                    // .hero h1: clamp(42px, 10.4vw, 190px), one line, 0.86 of it high
+  /* .hero h1: clamp(26px, 6.3vw, 116px), one line, 0.95 of it high; the lede's margin above it is still 0.3 of clamp(42px, 10.4vw, 190px) */
+  const titleSize = Math.max(26, Math.min(116, 0.063*W)), gapSize = Math.max(42, Math.min(190, 0.104*W));
   const heroFoot = (W <= 600 ? 0.17 : W <= 960 ? 0.15 : 0.13)*H;             // .hero --hb: the room under the lede
   const heroSide = W <= 600 ? 20 : W <= 960 ? 28 : 48, ledeSize = W <= 600 ? 19 : 21;   // .hero's padding left and right; .hero .lede's type
-  const LEDE_LINE = 18.775, LEDE_INDENT = 0.1;                               // in the lede's own type size: how wide its first sentence sets in Cormorant Garamond (356.7 px at 19 px, measured 2026-11-29), and its left margin
-  const ledeLines = W - 2*heroSide - LEDE_INDENT*ledeSize < LEDE_LINE*ledeSize ? 3 : 2;   // two sentences, two lines; under about 399 px wide the first one wraps
+  /* the lede sets in IBM Plex Mono, 0.6 of its size a letter, at most 24em wide: its three lines wrap by whole words (their lengths below), so the line count is worked out, not measured */
+  const LEDE_WORDS = [[3, 5, 10], [6, 2, 6], [4, 5, 1, 5, 5]], LEDE_INDENT = 0.1, LEDE_EM = 24, MONO = 0.6;
+  const ledeCols = Math.floor(Math.min(LEDE_EM*ledeSize, W - 2*heroSide - LEDE_INDENT*ledeSize)/(MONO*ledeSize) + 1e-6);
+  const wrap = (ws) => { let n = 1, c = 0; for (const w of ws) { if (!c) c = w; else if (c + 1 + w <= ledeCols) c += 1 + w; else { n++; c = w; } } return n; };
+  const ledeLines = LEDE_WORDS.reduce((n, ws) => n + wrap(ws), 0);
   const ledeHigh = ledeLines*1.62*ledeSize;                                  // body line-height 1.62
-  const titleTop = H - heroFoot - ledeHigh - (0.3 + 0.86)*titleSize;         // from the foot up: the room under the lede, the lede, its margin (0.3 of the title's size), the title's one line
+  /* from the foot up: the room under the lede, the lede, its margin, the title's one line */
+  const titleTop = H - heroFoot - ledeHigh - 0.3*gapSize - 0.95*titleSize;
   const holeY = Math.max(E*1.7 + 40, Math.min(H*(small ? 0.31 : 0.40), titleTop - E*2.1));   // above the title, never behind it
   return { x:small ? W*0.5 : W*0.72, y:holeY, r:small ? 22 : 32, E, P:W < 600 ? 9 : 10 };
 }
@@ -1371,6 +1402,23 @@ function inkUp(u, t){                                 // a copy's cell and how d
   gl.uniform1fv(u['uInkN[0]'], INKN); gl.uniform1f(u.uInkSeed, INK_SEED); gl.uniform4f(u.uCellE, t.hw/t.S, t.hh/t.S, x, y);
 }
 const NORIP = [];
+const HEARTP = new Float32Array(9);
+function heartUp(u, t, kin){                          /* the clip for one copy: where in the loop it and its eight neighbours are (row by row down the screen, as inkUp); the copy you are going into gives way to its water */
+  if (!u['uHP[0]']) return;
+  const c = grid.cr, rows = GRID_N/c, x = t.hi % c, y = Math.floor(t.hi/c), w = (v, n) => ((v % n) + n) % n;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const p = grid.hearts[w(y + dy, rows)*c + w(x + dx, c)].hb || 0; HEARTP[(dy + 1)*3 + dx + 1] = p - Math.floor(p); }
+  gl.uniform1fv(u['uHP[0]'], HEARTP);
+  /* how much of the body shows: none until the clip is in (the wall keeps its water, and keeps it if the clip never comes), then it fades in */
+  gl.uniform4f(u.uHB, (1 - kss(0, 1, kin))*heart.a, HEART_DIA/HEART_FILL, 1, Math.max(0, Math.min(3, Math.log2(HEART_PX/(HEART_DIA/HEART_FILL*2*t.hh*view.dpr)))));
+}
+function heartLoad(){                                 /* the atlas: 64 frames of the clip, 8 by 8, one grey channel */
+  const t = heart.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([0]));
+  const im = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); heart.at = performance.now(); };
+  im.onerror = () => console.warn('heart.webp did not load: the wall keeps its water');
+  im.src = 'heart.webp';
+}
 const LATTICE_OFF_PX = 0.2371;                        // how far the lattice sits off the cells' edges, in device pixels: not 0, 0.25 or 0.5, which a cell edge at a whole, quarter or half pixel would meet again
 // the wall's sheet of water (FS.wave): one field for all 48 copies, round the torus, about 0.008 of a basin to a point. Each frame it is stepped by the wave equation, in steps short enough to stay stable,
 // and each heart pushes on it along its own rim in one slow swell about WAVE_AT after its beat, the dub a shoulder on its back (WAVE_LUB, WAVE_DUB below): the push is the heart's, everything after it is the water's.
@@ -1432,6 +1480,7 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
       gl.uniform4f(u.uLat, lat[0], lat[1], lat[2], lat[3]); gl.uniform2f(u.uLatN, Math.round(bx - lat[2]), Math.round(by - lat[3])); }
     gl.uniform4f(u.uKH, kh0, kh1, mips ? Math.log2(dye.read.w/(t.S*d)) : -99, kh3);
     gl.uniform4f(u.uKB, h.ph, kq.amp, simTime, K*kq.clear); gl.uniform3f(u.uKP, h.dub, 0, 0); ripUp(u, NORIP); inkUp(u, t);   // the wall's beats are kwave's crests: the one basin's ripple rings are not drawn here
+    heartUp(u, t, sel ? kin : 0);
     if (QD > 0 || BH > 0) { gl.uniform4f(u.uQD, gsx, Math.max(0, Math.log2(dye.read.w*2*BX/gsx)), h.steps, QD); gl.uniform1f(u.uKStep, simTime - h.stepAt); gl.uniform1f(u.uDepth, grid.zt && t.hi === grid.sel ? grid.depth : 0);
       gl.uniform4f(u.uBH, HOLE*BH*(1 - plugAmt), 0.082*BH*(1 - plugAmt), BH*(0.9 + (0.15 + 0.3*kh(Math.floor(h.nb/32) + 0.5))*Math.sin(6.28318*((h.nb % 32) + h.bt/h.bl)/32)), 0.11*QD);
       if (QD > 0) gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/gsx*t.S*d))), 0.9*drainAmt, Math.floor(h.nb/32) % 991); }   // on the wall the rows of letters re-read once a phrase: every second beat was a jump
@@ -1505,6 +1554,12 @@ function gridHearts(dt){
     if (hBeat(h, dt, h.rip, 0, 0, true)) { h.inkT = dryAt(i);   // a copy drinks on its beat
       if (c) for (const [dx, dy] of NB4) { const n = grid.hearts[((y + dy + rows) % rows)*c + (x + dx + c) % c], f = n.bt/n.bl; if (f > 0.2 && f < 1) n.bt = Math.min(1, f + n.eps*f*f)*n.bl; } }
     h.ink += ((h.inkT ?? 0) - (h.ink ?? 0))*(1 - Math.exp(-dt/0.14)); });
+  /* each body's place in the clip's loop: its pace follows its heart's own beat length (a short beat, a faster loop), eased over two seconds, so a pulled or skipped beat is a drift and never a jump */
+  grid.hearts.forEach((h, i) => { if (h.hb === undefined) { h.hb = kh(i*1.7 + 0.37); h.hr = 1/HEART_LOOP; h.hs = 1; }
+    h.hr += (Math.sqrt(HEART_BL/Math.max(0.3, h.bl))/HEART_LOOP - h.hr)*(1 - Math.exp(-dt/2));
+    /* the palpitation: after a beat that came early (kLaw's stranger) the body slips back through its loop while the heart waits, then hurries to make up the time. Only hearts past the edge of chaos ever beat early (x over 0.92 needs r over 3.68) */
+    const pace = h.ect ? 1 - HEART_SLIP : h.post ? 1 + HEART_HURRY : 1;   /* slipping back, hurrying, or in step with its heart */
+    h.hs += (pace - h.hs)*(1 - Math.exp(-dt/HEART_SLIP_S)); h.hb += h.hr*h.hs*dt; });
 }
 function gridSync(){                                  // how many neighbours are in step right now: the share of side-by-side pairs within a tenth of a beat of each other (0.2 by chance)
   const c = grid.cr, rows = GRID_N/c, f = grid.hearts.map((h) => h.bt/h.bl); let n = 0;
@@ -1652,6 +1707,7 @@ function render(){
       const nowH = performance.now(), dtH = Math.min(0.1, (nowH - (hg.t || nowH))/1000); hg.t = nowH;   // the hand's pull eases in and out: a little while it hovers, more while it is in the water
       hg.a += ((hand.on ? 0.35 + 0.65*holdAmt : 0) - hg.a)*(1 - Math.exp(-dtH/0.3));
       gl.uniform4f(u.uHG, hand.u - 0.5, hand.v - 0.5, 0.030*BH*hg.a, 0.022);
+      if (HEART_ON && u.uHA) { if (!heart.tex) heartLoad(); heart.a = heart.at ? kss(0, 1, (performance.now() - heart.at)/2500) : 0; bind(u.uHA, heart.tex); }
       if (QD > 0) { if (!gx.tex) gx.tex = gxAtlas(); gxLine(); bind(u.uGA, gx.tex); gl.uniform4fv(u['uGC[0]'], gx.codes);   // the glyphs: the atlas read at the size of one cell on screen; the rows re-rolled every other beat, on the heart
         gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/QN*view.S*view.dpr))), 0.9*drainAmt, Math.floor(kq.nb/2) % 991); } } }   // 8: up for a few seconds in every 22
   if (lat) bind(u.uL, lat.read.tex);
@@ -1689,7 +1745,8 @@ function frame(now){
 }
 addEventListener('resize', layout);
 window.__snap = (q) => canvas.toDataURL('image/jpeg', q || 0.82);
-window.__basin = { get t(){ return simTime; }, get thirst(){ return grid ? { day:+dayP().toFixed(3), cols:grid.cr, wet:+(1 - grid.hearts.reduce((a, h) => a + (h.ink || 0), 0)/GRID_N).toFixed(3), beating:grid.hearts.filter((h) => Number.isFinite(h.bl) && h.lx >= 0 && h.lx <= 1).length } : null; }, get water(){ return water; }, get seq(){ return live.seq; }, get grip(){ return grip; }, get prompt(){ return live.prompt; }, get have(){ return live.have; }, get others(){ return net.remote.size; }, get net(){ return net.socks.filter((x) => x.open).length; },
+window.__basin = { get t(){ return simTime; }, get heart(){ return heart.at > 0; }, get stumble(){ return grid ? grid.hearts.map((h) => +(h.hs ?? 1).toFixed(2)) : null; },   /* each body's pace against its heart's: under 0, slipping back after a skipped beat */
+  get thirst(){ return grid ? { day:+dayP().toFixed(3), cols:grid.cr, wet:+(1 - grid.hearts.reduce((a, h) => a + (h.ink || 0), 0)/GRID_N).toFixed(3), beating:grid.hearts.filter((h) => Number.isFinite(h.bl) && h.lx >= 0 && h.lx <= 1).length } : null; }, get water(){ return water; }, get seq(){ return live.seq; }, get grip(){ return grip; }, get prompt(){ return live.prompt; }, get have(){ return live.have; }, get others(){ return net.remote.size; }, get net(){ return net.socks.filter((x) => x.open).length; },
   get drain(){ return drainAmt; }, get k(){ return K; }, get kq(){ return kq; },
   get res(){ return RES ? { on:res.on, runs:res.runs ? res.runs.length : 0, order:res.order.join(' '), run:res.order[res.i], frame:res.j } : null; } };
 if (RCON) Object.defineProperty(window.__basin, 'hearts', { get: () => ({ grid, sync, lat }) });
