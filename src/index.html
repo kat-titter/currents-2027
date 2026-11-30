@@ -6,7 +6,7 @@
 <title>[s[i|y]n[k][w]hole, CURRENTS 2027</title>
 <meta name="description" content="[s[i|y]n[k][w]hole, for CURRENTS 2027 in Santa Fe: a basin whose water is a machine dreaming. Every frame pours from the tap to the drain. Reach in and it follows your hand, then slips away.">
 <style>
-  :root { --bone:#e4dfd2; --pearl:linear-gradient(90deg, #bfe6ee, #cfc9f2, #f2c9dd); --ink:#030304; --dim:#8a8d93;
+  :root { --bone:#d6e2ed; --pearl:linear-gradient(90deg, #dfe9f2, #9fb0c2, #c3ccd6); --ink:#030304; --dim:#8a8d93;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
   * { box-sizing:border-box; }
   html, body { height:100%; }
@@ -101,8 +101,10 @@ const WAVE_GLINT = 0.25;   // how much brighter the water standing on a rim make
 const HEART_ON = (new URLSearchParams(location.search).get('r') || 'grid') === 'grid' && new URLSearchParams(location.search).get('wall') !== 'water';
 /* the clip's numbers. The about page keeps a copy (its HEART), and node src/check.mjs --thirst fails when the two part.
    DIA: a ball's width in copy heights; FILL: the share of its atlas frame the ball fills; NF frames, AN to a side, PX each; LOOP seconds a turn at a beat of BL seconds;
-   DIM: the most of its light a wholly dry body would lose; SLIP, HURRY: how far under and over its own pace a body runs after a skipped beat, eased over SLIP_S seconds */
-const HEART_DIA = 1.38, HEART_FILL = 0.9, HEART_NF = 64, HEART_AN = 8, HEART_PX = 416, HEART_LOOP = 5.2, HEART_BL = 1.07, HEART_DIM = 0.45, HEART_SLIP = 2.2, HEART_HURRY = 1.2, HEART_SLIP_S = 0.35;
+   DIM: the most of its light a wholly dry body would lose; PACE: how fast the wall plays the clip (half: the clip swells five times a loop, once a second, which read as blinking; at half, a swell every two seconds);
+   the palpitation, one body at a time: SLIP, HURRY: how far under and over its own pace that body runs, each for PAL_S seconds, eased over SLIP_S seconds; GLOW: how much lighter it is meanwhile;
+   REST: seconds the wall keeps before another body may take one; F0: the frame the about page's first body stands on as it opens (the corner's back draws it there too) */
+const HEART_DIA = 1.38, HEART_FILL = 0.9, HEART_NF = 64, HEART_AN = 8, HEART_PX = 416, HEART_LOOP = 5.2, HEART_BL = 1.07, HEART_DIM = 0.45, HEART_PACE = 0.5, HEART_SLIP = 1.6, HEART_HURRY = 0.8, HEART_SLIP_S = 1.2, HEART_PAL_S = 3, HEART_GLOW = 0.35, HEART_REST = 4, HEART_F0 = 1.66, HEART_BODY = 4.2;
 const heart = { tex:null, a:0, at:0 };
 const WALL_CODE = 0.5;     // on the wall, how far the dots round a drain may turn to code: the share that turns out in the field (all the way was a black disc)
 const WALL_SHADE = 0.3;    // on the wall, how bright the wall's own lattice shows under the lens round a drain
@@ -122,7 +124,7 @@ function gxAtlas(){                       // printable ASCII and a dot, 16 by 6 
   const P = 48, cv = document.createElement('canvas'); cv.width = 16*P; cv.height = 6*P;
   const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height);
   x.font = `${Math.round(P*0.72)}px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;
-  x.fillStyle = '#e4dfd2'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#d6e2ed'; x.textAlign = 'center'; x.textBaseline = 'middle';
   for (let i = 0; i < 96; i++) x.fillText(i < 95 ? String.fromCharCode(32 + i) : '·', (i % 16 + 0.5)*P, (Math.floor(i/16) + 0.55)*P);
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D);
@@ -315,11 +317,12 @@ uniform float uS, uTime, uCursorOn, uHold, uGrip, uWater, uPlug, uDrip, uGlass;
 uniform float uOwn, uTw, uKAll, uCLit; uniform vec4 uBk, uBk2, uFar, uFar2; uniform vec2 uLatN; uniform vec4 uLens, uLens2, uWrap, uPt, uLat;    // the fall into a hole: the lens (its centre in pixels, its strength Re^2 in pixels^2, minus for the white hole, 1 when on); uCLit: how much of the corner's light and dimming shows (cornerLens's lit, 0 to 1); the wall's period in pixels and this copy's cell, half size in basin units, where it is cut; the one point (centre, radius, how bright). All 0: none
 uniform vec4 uRQ[4]; uniform float uRN;          // other hands: where (basin units), grip, and 1 if the hand is at the sink
 uniform vec4 uBub[16]; uniform float uBs[16];       // uBs: each bubble's own seed, for its wobble and the way it tears                              // soap bubbles on the water: centre, radius, how present (they swell slowly, then pop)
-const vec3 BONE = vec3(0.95,0.91,0.82);
-vec3 kiri(float x){                // a soap film's colours by its thickness: cyan, violet, rose, and round again; no gold
-  x = fract(x)*3.; vec3 a = vec3(0.35,0.90,1.00), b = vec3(0.62,0.48,1.00), c = vec3(1.00,0.45,0.72);
-  return x < 1. ? mix(a, b, smoothstep(0., 1., x)) : x < 2. ? mix(b, c, smoothstep(0., 1., x - 1.)) : mix(c, a, smoothstep(0., 1., x - 2.));
+const vec3 BONE = vec3(0.84, 0.885, 0.93);   /* one light for the whole piece: the cool white of the stainless sink, the wall's HSTEEL (2026-11-30: no film colours after the redesign) */
+vec3 kiri(float x){                /* a soap film by its thickness, told in light alone: the three shades the old cyan, violet and rose had, in steel, and round again */
+  x = fract(x)*3.; float a = 0.94, b = 0.62, c = 0.72;
+  return BONE*(x < 1. ? mix(a, b, smoothstep(0., 1., x)) : x < 2. ? mix(b, c, smoothstep(0., 1., x - 1.)) : mix(c, a, smoothstep(0., 1., x - 2.)));
 }
+vec3 mono(vec3 c){ return BONE*(lum(c)/0.879); }   /* what the eye is given: a dream's own colours as light alone, in the steel white (0.879: BONE's own brightness) */
 vec3 pearl(float x){ return mix(BONE, kiri(x), 0.42); }   // the inside of a shell: bone under a thin film
 float caustic(vec2 p, float t){                 // light focused by the moving surface: a slow net, brightest where the dream is
   vec2 i = p; float c = 1.;
@@ -346,7 +349,7 @@ void main(){
     // the same swells of light, the same hole bending the dots behind it), turned about the corner's mass by uTw/m, which at the ring is the wall's own turn uTw*m. uBk: how present, the pitch, pixels to a point, the hole's Einstein radius; uBk2: the hole (from the top left), its dark radius
     vec2 t = gl_FragCoord.xy - uLens2.xy; float m = uLens2.z/max(dot(t, t), 1e-3), w = smoothstep(1.0, 1.4, m)*uBk.x; if (w < 0.003) discard;
     float a = uTw/m, ca = cos(a), sa = sin(a); vec2 g = uLens2.xy + mat2(ca, sa, -sa, ca)*t; g.y = uRes.y - g.y;
-    float P = uBk.y, E = uBk.w, RH = uBk2.z; vec2 p = g - uBk2.xy; float th = max(length(p), 1e-3); vec3 c = vec3(0.); const vec3 BB = vec3(0.894, 0.875, 0.824);
+    float P = uBk.y, E = uBk.w, RH = uBk2.z; vec2 p = g - uBk2.xy; float th = max(length(p), 1e-3); vec3 c = vec3(0.); const vec3 BB = vec3(0.84, 0.885, 0.93);
     if (th >= RH*1.04) { float an = 0.9*RH*RH/(th*th), b = th - E*E/th; ca = cos(an); sa = sin(an);   // which dot's light comes here: the point lens read backwards, to the lattice, and that dot's image forwards again, so it lands as a round disc where the about page draws it
       vec2 s = uBk2.xy + mat2(ca, -sa, sa, ca)*p/th*b, cp = vec2((floor(s.x/P) + 0.5)*P, floor(s.y/P + 0.5)*P), bv = cp - uBk2.xy; float bl = length(bv);
       if (bl > 0.5) { float tc = 0.5*(b >= 0. ? bl + sqrt(bl*bl + 4.*E*E) : bl - sqrt(bl*bl + 4.*E*E)), at = abs(tc), mag = min(2.4, sqrt(at/bl));
@@ -464,7 +467,7 @@ void main(){
     vec3 g = clamp(textureLod(uDye, C + q0, ${QD > 0 || BH > 0 ? 'uQD.y + 2.' : '3.'}).rgb, 0., 1.)*smoothstep(0.012, -0.03, sdBox(q0)); g = mix(g, vec3(lum(g)), clamp((min(g.r, g.g) - g.b)*6., 0., 1.));   // a few dots' worth of water, its warmth out as on the wall: no gold
     float lg = lum(g), mag = inversesqrt((1. - cm*cm)*(1. - cm*cm) + 0.02);
     cadd = mix(BONE*lg, g, 0.4)*mix(vec3(1.), 1.6*kiri(1.6*lg + 1.5*dot(q0, vec2(0.78, 0.52))), 0.42)*0.16*uCLit*smoothstep(0.05, 0.9, cm)*mag*(1. - smoothstep(0.96, 1.12, cm)); }   // bone under the film, the film as thick as the water is bright, as on every dot
-  o = vec4(max(col,0.)*cdim + cadd,1.);
+  o = vec4(mono(max(col,0.)*cdim + cadd),1.);
 }`,
 };
 if (K > 0) {                                           // ?k: the k lines join the shaders here, so with no flag every shader is today's, letter for letter
@@ -601,7 +604,7 @@ vec2 khole(vec2 q, float r){       // 2 inside the ring the basin is seen again,
         vec3 gq = mix(BONE, film, 0.5)*ga*max(0.12 + 1.35*lq, 0.30 + 0.25*(1. - bhClock));   // the code gives its own light, a little more the slower its clock
         dq = mix(dq, gq, gon); }
       dq *= 1. - 0.85*smoothstep(0.2, 0.8, bMc);         // a bubble's rim, where its dome squeezes the dots one way and stretches them the other into arcs of light (a glass rim), falls into the water's shadow instead
-      float z = 1. - bhClock; dq *= mix(vec3(1.), vec3(1.0, 0.40, 0.66), 0.75*z*z)*(1. - 0.55*z*z*z);   // light climbing out of the hole loses its blue, then itself
+      float z = 1. - bhClock; dq *= mix(1., 0.55, 0.75*z*z)*(1. - 0.55*z*z*z);   // light climbing out of the hole dims, then loses itself
       b = mix(b, mix(dq, b*0.8/(1. + 4.*lum(b))*(1. - 0.8*max(nac, bMc)), smoothstep(0.30, 0.75, fw)*(1. - uRound)), uQD.w); }   // where the lens packs the dots finer than a pixel, they blur into the light they carry, its bright end held down so a smear never outshines the dots (a bright smooth smear read as chrome); round a bubble, barely
     if (uBH.x > 0.) { float a = atan(q.y, q.x);           // the edge of the dark, and one thin ring of light at it, brighter on the side that turns toward you
       float px = lpx/uS;                                  // one pixel in basin units: under the lens, the edge and its ring stay as fine on the screen as they were, never a soft band of glass
@@ -727,22 +730,28 @@ vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.
       put('display', 'float bowl = mix(0.32,1.,smoothstep(0.,-0.07,sd))', 'float bowl = mix(0.7,1.,smoothstep(0.,-0.04,sd))', 'swap');   // the bowl's rim barely darker
       put('display', 'col *= 1.-0.75*dot(sc,sc);', 'col *= 1.-0.1*dot(sc,sc);', 'swap');   // and no screen-wide vignette: the outer copies are as bright as the middle ones, as prints are
       if (HEART_ON) {   /* the wall's body: the lighter of this copy's clip and its eight neighbours', each at its own heart's place in the loop, so the membranes of overlapping bodies weave */
-        put('display', 'uniform vec4 uKH;', 'uniform sampler2D uHA; uniform float uHP[9]; uniform vec4 uHB;   /* the clip: its atlas of frames; where in the loop this copy and its eight neighbours are; how much of it shows, its square in cell heights, how lit */\n', 'before');
+        put('display', 'uniform vec4 uKH;', 'uniform sampler2D uHA; uniform float uHP[9], uHL[9]; uniform vec4 uHB;   /* the clip: its atlas of frames; where in the loop this copy and its eight neighbours are; how much of it shows, its square in cell heights, how lit */\n', 'before');
         put('display', 'void main(){', `const vec3 HSTEEL = vec3(0.84, 0.885, 0.93);   /* the body's light: the cool white of the stainless sink, its steel's own tint (0.10, 0.105, 0.11) made bright */
 float hframe(vec2 uv, float f){ return textureLod(uHA, (vec2(mod(f, ${HEART_AN}.), floor(f/${HEART_AN}.)) + clamp(uv, 0.004, 0.996))/${HEART_AN}., uHB.w).r; }
 float hbody(vec2 uv, float ph){ float x = ph*${HEART_NF}., f0 = floor(x), f1 = mod(f0 + 1., ${HEART_NF}.); return mix(hframe(uv, f0), hframe(uv, f1), x - f0); }
 `, 'before');
         put('display', 'vec2 fc = gl_FragCoord.xy; float lpx = 1.', 'vec3 hcol = vec3(0.); float hmix = 0.; ', 'before');
+        /* the back of the corner: the about page opens on one body of the clip where its hole was (about.html field()), ${HEART_BODY} dark radii wide each way, on frame ${HEART_F0}; the dots give way to it */
+        put('display', 'float r = P*(0.085 + 0.19*v)*mag*0.85;', `float r = P*(0.085 + 0.19*v)*mag*0.85*smoothstep(0.85, 1.05, at/(${HEART_BODY}*RH));`, 'swap');
+        put('display', 'c += kiri(pa/6.28318 + 1.)*0.8*smoothstep(1.0, 0.0, d1)', `{ vec2 buv = p/(2.*${HEART_BODY}*RH/${HEART_FILL}) + 0.5; if (buv.x > 0. && buv.y > 0. && buv.x < 1. && buv.y < 1.) { float f0 = floor(${HEART_F0}), f1 = f0 + 1.;
+      vec2 a0 = (vec2(mod(f0, ${HEART_AN}.), floor(f0/${HEART_AN}.)) + clamp(buv, 0.004, 0.996))/${HEART_AN}., a1 = (vec2(mod(f1, ${HEART_AN}.), floor(f1/${HEART_AN}.)) + clamp(buv, 0.004, 0.996))/${HEART_AN}.;
+      c = max(c, HSTEEL*smoothstep(0.05, 0.92, mix(textureLod(uHA, a0, 0.).r, textureLod(uHA, a1, 0.).r, ${HEART_F0} - f0))*uBk2.w); } }
+    if (uBk2.w <= 0.) `, 'before');   /* the old ring of light only until the clip is in */
         put('display', 'float rc = max(min(uCW.x, uCW.y) - uCW.z, 0.11);', `if (uHB.x > 0.) { vec2 hq = q; float hb = 0., hsz = uHB.y*2.*uCW.y;
       if (uHG.z > 0.) { vec2 hd = hq - uHG.xy; hq -= hd*2.5*uHG.z*uHG.z/(dot(hd, hd) + uHG.w*uHG.w); }
       for (int j = 0; j < 9; j++) { vec2 huv = (hq - vec2(float(j % 3 - 1)*2.*uCW.x, -float(j/3 - 1)*2.*uCW.y))/hsz; huv.y = -huv.y; huv += 0.5;
         if (huv.x <= 0. || huv.y <= 0. || huv.x >= 1. || huv.y >= 1.) continue;
-        hb = max(hb, hbody(huv, uHP[j])*(1. - ${HEART_DIM}*uInkN[j])); }
+        hb = max(hb, hbody(huv, uHP[j])*(1. - ${HEART_DIM}*uInkN[j])*uHL[j]); }
       hcol = HSTEEL*smoothstep(0.05, 0.92, hb)*uHB.z*cdim; hmix = uHB.x;
       if (cm > 0.) hcol += HSTEEL*(0.25 + hb)*0.14*uCLit*smoothstep(0.05, 0.9, cm)*inversesqrt((1. - cm*cm)*(1. - cm*cm) + 0.02)*(1. - smoothstep(0.96, 1.12, cm));
       if (hmix >= 1.) { o = vec4(hcol, 1.); return; } }
     `, 'before');
-        put('display', 'o = vec4(max(col,0.)*cdim + cadd,1.);', 'o = vec4(mix(max(col,0.)*cdim + cadd, hcol, hmix),1.);', 'swap');
+        put('display', 'o = vec4(mono(max(col,0.)*cdim + cadd),1.);', 'o = vec4(mix(mono(max(col,0.)*cdim + cadd), hcol, hmix),1.);', 'swap');
       }
     }
     if (RCON === 'field') FS.lattice = `
@@ -1402,12 +1411,12 @@ function inkUp(u, t){                                 // a copy's cell and how d
   gl.uniform1fv(u['uInkN[0]'], INKN); gl.uniform1f(u.uInkSeed, INK_SEED); gl.uniform4f(u.uCellE, t.hw/t.S, t.hh/t.S, x, y);
 }
 const NORIP = [];
-const HEARTP = new Float32Array(9);
+const HEARTP = new Float32Array(9), HEARTL = new Float32Array(9);   /* each one's place in the loop, and its light (the palpitating body's is a little more) */
 function heartUp(u, t, kin){                          /* the clip for one copy: where in the loop it and its eight neighbours are (row by row down the screen, as inkUp); the copy you are going into gives way to its water */
   if (!u['uHP[0]']) return;
   const c = grid.cr, rows = GRID_N/c, x = t.hi % c, y = Math.floor(t.hi/c), w = (v, n) => ((v % n) + n) % n;
-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const p = grid.hearts[w(y + dy, rows)*c + w(x + dx, c)].hb || 0; HEARTP[(dy + 1)*3 + dx + 1] = p - Math.floor(p); }
-  gl.uniform1fv(u['uHP[0]'], HEARTP);
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const n = grid.hearts[w(y + dy, rows)*c + w(x + dx, c)], p = n.hb || 0, k = (dy + 1)*3 + dx + 1; HEARTP[k] = p - Math.floor(p); HEARTL[k] = 1 + HEART_GLOW*(n.hl || 0); }
+  gl.uniform1fv(u['uHP[0]'], HEARTP); if (u['uHL[0]']) gl.uniform1fv(u['uHL[0]'], HEARTL);
   /* how much of the body shows: none until the clip is in (the wall keeps its water, and keeps it if the clip never comes), then it fades in */
   gl.uniform4f(u.uHB, (1 - kss(0, 1, kin))*heart.a, HEART_DIA/HEART_FILL, 1, Math.max(0, Math.min(3, Math.log2(HEART_PX/(HEART_DIA/HEART_FILL*2*t.hh*view.dpr)))));
 }
@@ -1486,7 +1495,7 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
       if (QD > 0) gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/gsx*t.S*d))), 0.9*drainAmt, Math.floor(h.nb/32) % 991); }   // on the wall the rows of letters re-read once a phrase: every second beat was a jump
     draw(null); }
   if (cl && !probe && cl.showsBack) { const o = cl.hole, x0 = Math.max(0, Math.floor((cl.x - cl.R)*d)), y1 = Math.min(canvas.height, Math.ceil((view.h - cl.y + cl.R)*d));   // the back of the fabric, once, over the inside of the ring (added: the copies leave it black but for the ring's last light)
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.scissor(x0, 0, canvas.width - x0, y1); gl.uniform4f(u.uBk, 0.6 + 0.4*cl.fp, o.P*d, d, o.E*d); gl.uniform4f(u.uBk2, o.x*d, o.y*d, o.r*d, 0); draw(null); gl.uniform4f(u.uBk, 0, 0, 0, 0); gl.disable(gl.BLEND); }
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.scissor(x0, 0, canvas.width - x0, y1); gl.uniform4f(u.uBk, 0.6 + 0.4*cl.fp, o.P*d, d, o.E*d); gl.uniform4f(u.uBk2, o.x*d, o.y*d, o.r*d, HEART_ON ? heart.a : 0); draw(null); gl.uniform4f(u.uBk, 0, 0, 0, 0); gl.disable(gl.BLEND); }
   if (fl && fl.fm && !probe) { const R = Math.sqrt(Math.abs(fl.fm)/FAR_FROM), x0 = Math.max(0, Math.floor((fl.x - R)*d)), y0 = Math.max(0, Math.floor((view.h - fl.y - R)*d));   // only where the lens packs the lattice at all (m over FAR_FROM: nearer the point than R)
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.scissor(x0, y0, Math.max(1, Math.min(canvas.width, Math.ceil((fl.x + R)*d)) - x0), Math.max(1, Math.min(canvas.height, Math.ceil((view.h - fl.y + R)*d)) - y0));   // the far field: the light of every copy too small to draw, as dots (FS.display, uFar)
     gl.uniform4f(u.uFar, fl.x*d, (view.h - fl.y)*d, fl.fm*d*d, 1); gl.uniform4f(u.uFar2, fl.fk, FAR_PITCH, 0, 0); draw(null); gl.uniform4f(u.uFar, 0, 0, 0, 0); gl.disable(gl.BLEND); }
@@ -1553,13 +1562,17 @@ function gridHearts(dt){
     h.eps = GRID_EPS*kss(0.42, 0.62, 0.5*kNoise(0.37*x + 0.21*y + simTime/29) + 0.5*kNoise(0.41*y - 0.17*x + simTime/37 + 5.3));
     if (hBeat(h, dt, h.rip, 0, 0, true)) { h.inkT = dryAt(i);   // a copy drinks on its beat
       if (c) for (const [dx, dy] of NB4) { const n = grid.hearts[((y + dy + rows) % rows)*c + (x + dx + c) % c], f = n.bt/n.bl; if (f > 0.2 && f < 1) n.bt = Math.min(1, f + n.eps*f*f)*n.bl; } }
-    h.ink += ((h.inkT ?? 0) - (h.ink ?? 0))*(1 - Math.exp(-dt/0.14)); });
+    h.ink += ((h.inkT ?? 0) - (h.ink ?? 0))*(1 - Math.exp(-dt/1.2)); });   /* a drink shows over a second and more (it was 0.14 s: a blink) */
   /* each body's place in the clip's loop: its pace follows its heart's own beat length (a short beat, a faster loop), eased over two seconds, so a pulled or skipped beat is a drift and never a jump */
-  grid.hearts.forEach((h, i) => { if (h.hb === undefined) { h.hb = kh(i*1.7 + 0.37); h.hr = 1/HEART_LOOP; h.hs = 1; }
-    h.hr += (Math.sqrt(HEART_BL/Math.max(0.3, h.bl))/HEART_LOOP - h.hr)*(1 - Math.exp(-dt/2));
-    /* the palpitation: after a beat that came early (kLaw's stranger) the body slips back through its loop while the heart waits, then hurries to make up the time. Only hearts past the edge of chaos ever beat early (x over 0.92 needs r over 3.68) */
-    const pace = h.ect ? 1 - HEART_SLIP : h.post ? 1 + HEART_HURRY : 1;   /* slipping back, hurrying, or in step with its heart */
-    h.hs += (pace - h.hs)*(1 - Math.exp(-dt/HEART_SLIP_S)); h.hb += h.hr*h.hs*dt; });
+  /* the palpitation, one body at a time (2026-11-30: with five at once, each over in a third of a second, none could be found): a beat that comes early (kLaw's stranger) starts one if the wall has had its rest.
+     That body slips slowly back through its loop, then hurries to make up the time, and is a little lighter the while. Only hearts past the edge of chaos ever beat early (x over 0.92 needs r over 3.68) */
+  grid.palT = (grid.palT ?? 0) + dt;
+  grid.hearts.forEach((h, i) => { if (h.hb === undefined) { h.hb = kh(i*1.7 + 0.37); h.hr = HEART_PACE/HEART_LOOP; h.hs = 1; h.hl = 0; h.pal = -1; h.was = h.ect; }
+    h.hr += (HEART_PACE*Math.sqrt(HEART_BL/Math.max(0.3, h.bl))/HEART_LOOP - h.hr)*(1 - Math.exp(-dt/2));
+    if (h.ect && !h.was && grid.pal == null && grid.palT > HEART_REST) { grid.pal = i; h.pal = 0; } h.was = h.ect;
+    if (h.pal >= 0) { h.pal += dt; if (h.pal > 2*HEART_PAL_S) { h.pal = -1; grid.pal = null; grid.palT = 0; } }
+    const pace = h.pal < 0 ? 1 : h.pal < HEART_PAL_S ? 1 - HEART_SLIP : 1 + HEART_HURRY;   /* in step with its heart, slipping back, or hurrying */
+    h.hs += (pace - h.hs)*(1 - Math.exp(-dt/HEART_SLIP_S)); h.hl += ((h.pal >= 0 ? 1 : 0) - h.hl)*(1 - Math.exp(-dt/1.5)); h.hb += h.hr*h.hs*dt; });
 }
 function gridSync(){                                  // how many neighbours are in step right now: the share of side-by-side pairs within a tenth of a beat of each other (0.2 by chance)
   const c = grid.cr, rows = GRID_N/c, f = grid.hearts.map((h) => h.bt/h.bl); let n = 0;
@@ -1745,7 +1758,7 @@ function frame(now){
 }
 addEventListener('resize', layout);
 window.__snap = (q) => canvas.toDataURL('image/jpeg', q || 0.82);
-window.__basin = { get t(){ return simTime; }, get heart(){ return heart.at > 0; }, get stumble(){ return grid ? grid.hearts.map((h) => +(h.hs ?? 1).toFixed(2)) : null; },   /* each body's pace against its heart's: under 0, slipping back after a skipped beat */
+window.__basin = { get t(){ return simTime; }, get heart(){ return heart.at > 0; }, get stumble(){ return grid ? grid.hearts.map((h) => +(h.hs ?? 1).toFixed(2)) : null; }, get palp(){ return grid ? { body:grid.pal ?? -1, light:grid.hearts.map((h) => +(h.hl ?? 0).toFixed(2)) } : null; }, palpNow(i){ if (!grid || grid.pal != null) return false; grid.pal = i; grid.hearts[i].pal = 0; return true; },   /* palp: which body has the palpitation (-1: none) and each body's extra light; palpNow: the check gives one body a palpitation */   /* each body's pace against its heart's: under 0, slipping back after a skipped beat */
   get thirst(){ return grid ? { day:+dayP().toFixed(3), cols:grid.cr, wet:+(1 - grid.hearts.reduce((a, h) => a + (h.ink || 0), 0)/GRID_N).toFixed(3), beating:grid.hearts.filter((h) => Number.isFinite(h.bl) && h.lx >= 0 && h.lx <= 1).length } : null; }, get water(){ return water; }, get seq(){ return live.seq; }, get grip(){ return grip; }, get prompt(){ return live.prompt; }, get have(){ return live.have; }, get others(){ return net.remote.size; }, get net(){ return net.socks.filter((x) => x.open).length; },
   get drain(){ return drainAmt; }, get k(){ return K; }, get kq(){ return kq; },
   get res(){ return RES ? { on:res.on, runs:res.runs ? res.runs.length : 0, order:res.order.join(' '), run:res.order[res.i], frame:res.j } : null; } };

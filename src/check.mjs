@@ -44,7 +44,7 @@ if (THIRST) {                                                       // the drift
   const OLD = ['every day, each copy runs dry', 'the dry passes over it', 'each copy dry once', 'half past eight and the thirstiest copy', 'dry, a copy is black glass'].filter((w) => abt.replace(/<!--[\s\S]*?-->/g, '').includes(w));   // the page's words, not its dated notes to itself
   // the clip's numbers live in both pages (index.html HEART_* and HSTEEL, about.html HEART): the about page's figures draw the wall from its copy, so the two must agree
   const hrt = (abt.match(/^const HEART = \{.*$/m) || [''])[0], pick = (src, re) => { const m = src.match(re); return m ? m[1].replace(/\s/g, '') : null; };
-  for (const [k, name] of [['N', 'NF'], ['AN', 'AN'], ['PX', 'PX'], ['LOOP', 'LOOP'], ['BL', 'BL'], ['DIA', 'DIA'], ['FILL', 'FILL'], ['DIM', 'DIM'], ['SLIP', 'SLIP'], ['HURRY', 'HURRY'], ['SLIP_S', 'SLIP_S']]) {
+  for (const [k, name] of [['N', 'NF'], ['AN', 'AN'], ['PX', 'PX'], ['LOOP', 'LOOP'], ['BL', 'BL'], ['DIA', 'DIA'], ['FILL', 'FILL'], ['DIM', 'DIM'], ['PACE', 'PACE'], ['SLIP', 'SLIP'], ['HURRY', 'HURRY'], ['SLIP_S', 'SLIP_S'], ['PAL_S', 'PAL_S'], ['GLOW', 'GLOW'], ['REST', 'REST'], ['F0', 'F0'], ['BODY', 'BODY']]) {
     const a = pick(hrt, new RegExp(`\\b${k}:([\\d.]+)`)), b = pick(idx, new RegExp(`\\bHEART_${name} = ([\\d.]+)`)); need(a !== null && a === b, `the clip's ${name}: about.html HEART.${k} is ${a}, index.html HEART_${name} is ${b}`); }
   { const a = pick(hrt, /STEEL:\[([^\]]+)\]/), b = pick(idx, /HSTEEL = vec3\(([^)]+)\)/); need(a !== null && a === b, `the body's steel: about.html has ${a}, index.html ${b}`); }
   need(!OLD.length, `about.html still tells the daily thirst in ${OLD.length} places the drift has made untrue: ${OLD.map((w) => `"${w}"`).join(', ')}`);
@@ -179,10 +179,17 @@ try {
     console.log('hearts  ', JSON.stringify(hs));
     need(hs.alive === 48 && hs.least > STALL, `a heart stopped or stalled in 30 minutes: ${hs.alive} of 48 beating, the slowest ${hs.least} beats`);
     need(hs.hi > 0.55, `the hearts never fall into step: the share of neighbours in step never passes ${hs.hi}`);
-    // the wall's body: the clip must be in, and within 8 s some body must slip back through its loop after a skipped beat (the palpitation), every pace a number
-    const pal = await js(`new Promise((done) => { let n = 0, mn = 9, bad = 0; const id = setInterval(() => { for (const v of __basin.stumble) { if (!Number.isFinite(v)) bad++; mn = Math.min(mn, v); } if (++n >= 80) { clearInterval(id); done({ clip:__basin.heart, min:mn, bad }); } }, 100); })`);
+    // the wall's body: the clip must be in, every pace a number. The palpitation is one body at a time (2026-11-30: five at once, each a third of a second, could not be found): watched for 6 s and more (until the wall is free), never more than one body
+    // off its pace or lit; then one body is given a palpitation (__basin.palpNow, once the wall is free) and within 9 s it alone must slip back under 0, grow lighter, and hurry past its pace; and no pace may move faster than 2.5 a second (nothing sudden)
+    const pal = await js(`new Promise((done) => { let n = 0, bad = 0, most = 0, mn = 9, mx = 0, lit = 0, fast = 0, given = -1, others = 0, prev = null; const id = setInterval(() => { const s = __basin.stumble, p = __basin.palp;
+      for (const v of s) if (!Number.isFinite(v)) bad++; if (given < 0) most = Math.max(most, s.filter((v) => Math.abs(v - 1) > 0.25).length, p.light.filter((v) => v > 0.3).length);
+      if (prev) s.forEach((v, i) => { fast = Math.max(fast, Math.abs(v - prev[i])/0.1); }); prev = s;
+      if (n >= 60 && given < 0 && p.body < 0) { given = 7; if (!__basin.palpNow(7)) given = -1; }
+      if (given >= 0) { mn = Math.min(mn, s[given]); mx = Math.max(mx, s[given]); lit = Math.max(lit, p.light[given]); others = Math.max(others, s.filter((v, i) => i !== given && Math.abs(v - 1) > 0.25).length); }
+      if (++n >= 260 || (given >= 0 && mn < 0 && mx > 1.3 && lit > 0.6 && p.body < 0)) { clearInterval(id); done({ clip:__basin.heart, bad, most, given, min:mn, max:mx, lit, others, fast:+fast.toFixed(2) }); } }, 100); })`);
     console.log('body    ', JSON.stringify(pal));
-    need(pal.clip, 'the clip (heart.webp) is not in: the wall is still its water'); need(pal.bad === 0, `${pal.bad} body paces are not numbers`); need(pal.min < 0, `no body slipped back in 8 s: the least pace was ${pal.min}`);
+    need(pal.clip, 'the clip (heart.webp) is not in: the wall is still its water'); need(pal.bad === 0, `${pal.bad} body paces are not numbers`); need(pal.most <= 1, `${pal.most} bodies were off their pace or lit at once: the palpitation is one body at a time`);
+    need(pal.given >= 0 && pal.min < 0 && pal.max > 1.3 && pal.lit > 0.6 && pal.others <= 1, `the body given a palpitation did not slip back, hurry and grow lighter alone: ${JSON.stringify(pal)}`); need(pal.fast <= 2.5, `a body's pace moved by ${pal.fast} a second: sudden`);
     need(hs.slipsAfterLock && hs.lockings >= 2, `the hearts lock and never slip: after first falling into step the share never drops under 0.3 and rises again (${hs.lockings} lockings)`);
   } else {                                                         // one basin: a hand in the water, then the rim tells its time
     await js(HAND('pointermove', 0.62, 0.60)); await js(HAND('pointerdown', 0.62, 0.60));
