@@ -110,7 +110,7 @@ const WAVE_GLINT = 0.25;   // how much brighter the water standing on a rim make
 /* the wall's body (2026-11-29): every copy is one clip, "this alien hear[beat]", a ball of bone-white membranes beating round a beaded black hole, read from an atlas of its frames.
    ?wall=water keeps the dotted water on the wall; ?s=<the ball's width in copy heights> */
 const HEART_ON = (new URLSearchParams(location.search).get('r') || 'grid') === 'grid' && new URLSearchParams(location.search).get('wall') !== 'water';
-const HEART_DIA = Math.max(0.8, Math.min(2.4, parseFloat(new URLSearchParams(location.search).get('s')) || 1.6)), HEART_NF = 64, HEART_AN = 8, HEART_LOOP = 5.2, HEART_BL = 1.07;
+const HEART_DIA = Math.max(0.8, Math.min(2.4, parseFloat(new URLSearchParams(location.search).get('s')) || 1.45)), HEART_NF = 64, HEART_AN = 8, HEART_LOOP = 5.2, HEART_BL = 1.07;
 const heart = { tex:null, a:0, at:0 };
 const WALL_CODE = 0.5;     // on the wall, how far the dots round a drain may turn to code: the share that turns out in the field (all the way was a black disc)
 const WALL_SHADE = 0.3;    // on the wall, how bright the wall's own lattice shows under the lens round a drain
@@ -736,7 +736,8 @@ vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.
       put('display', 'col *= 1.-0.75*dot(sc,sc);', 'col *= 1.-0.1*dot(sc,sc);', 'swap');   // and no screen-wide vignette: the outer copies are as bright as the middle ones, as prints are
       if (HEART_ON) {   /* the wall's body: the lighter of this copy's clip and its eight neighbours', each at its own heart's place in the loop, so the membranes of overlapping bodies weave */
         put('display', 'uniform vec4 uKH;', 'uniform sampler2D uHA; uniform float uHP[9]; uniform vec4 uHB;   /* the clip: its atlas of frames; where in the loop this copy and its eight neighbours are; how much of it shows, its square in cell heights, how lit */\n', 'before');
-        put('display', 'void main(){', `float hframe(vec2 uv, float f){ return textureLod(uHA, (vec2(mod(f, ${HEART_AN}.), floor(f/${HEART_AN}.)) + clamp(uv, 0.004, 0.996))/${HEART_AN}., uHB.w).r; }
+        put('display', 'void main(){', `const vec3 HSTEEL = vec3(0.84, 0.885, 0.93);   /* the body's light: the cool white of the stainless sink, its steel's own tint (0.10, 0.105, 0.11) made bright */
+float hframe(vec2 uv, float f){ return textureLod(uHA, (vec2(mod(f, ${HEART_AN}.), floor(f/${HEART_AN}.)) + clamp(uv, 0.004, 0.996))/${HEART_AN}., uHB.w).r; }
 float hbody(vec2 uv, float ph){ float x = ph*${HEART_NF}., f0 = floor(x), f1 = mod(f0 + 1., ${HEART_NF}.); return mix(hframe(uv, f0), hframe(uv, f1), x - f0); }
 `, 'before');
         put('display', 'vec2 fc = gl_FragCoord.xy; float lpx = 1.', 'vec3 hcol = vec3(0.); float hmix = 0.; ', 'before');
@@ -745,8 +746,8 @@ float hbody(vec2 uv, float ph){ float x = ph*${HEART_NF}., f0 = floor(x), f1 = m
       for (int j = 0; j < 9; j++) { vec2 huv = (hq - vec2(float(j % 3 - 1)*2.*uCW.x, -float(j/3 - 1)*2.*uCW.y))/hsz; huv.y = -huv.y; huv += 0.5;
         if (huv.x <= 0. || huv.y <= 0. || huv.x >= 1. || huv.y >= 1.) continue;
         hb = max(hb, hbody(huv, uHP[j])*(1. - 0.45*uInkN[j])); }
-      hcol = BONE*smoothstep(0.05, 0.92, hb)*uHB.z*cdim; hmix = uHB.x;
-      if (cm > 0.) hcol += BONE*(0.25 + hb)*0.14*uCLit*smoothstep(0.05, 0.9, cm)*inversesqrt((1. - cm*cm)*(1. - cm*cm) + 0.02)*(1. - smoothstep(0.96, 1.12, cm));
+      hcol = HSTEEL*smoothstep(0.05, 0.92, hb)*uHB.z*cdim; hmix = uHB.x;
+      if (cm > 0.) hcol += HSTEEL*(0.25 + hb)*0.14*uCLit*smoothstep(0.05, 0.9, cm)*inversesqrt((1. - cm*cm)*(1. - cm*cm) + 0.02)*(1. - smoothstep(0.96, 1.12, cm));
       if (hmix >= 1.) { o = vec4(hcol, 1.); return; } }
     `, 'before');
         put('display', 'o = vec4(max(col,0.)*cdim + cadd,1.);', 'o = vec4(mix(max(col,0.)*cdim + cadd, hcol, hmix),1.);', 'swap');
