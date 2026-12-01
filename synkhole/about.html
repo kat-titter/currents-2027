@@ -117,8 +117,8 @@
   #home:hover i, #home:focus-visible i { opacity:1; }
   #home:focus-visible { outline:none; }
   @media print, (prefers-reduced-motion:reduce) { #home i { transition:none; } }
-  /* the way out at the end: the drop again, leading the one plain line that opens the live piece (the same pearl mark as the first screen's portal) */
-  .say.out { font-size:21px; }
+  /* the way out at the end: the drop again, leading the one plain line that opens the live piece (the same pearl mark as the first screen's portal). sized like any .say, so it stays two lines at a phone's width */
+  .say.out { margin-bottom:.2em; }
   .say.out a { display:inline-flex; align-items:baseline; gap:.5em; text-decoration:none; color:var(--bone); }
   .say.out a:hover, .say.out a:focus-visible { color:#fff; }
   .say.out .ring { align-self:center; }
@@ -833,7 +833,8 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <h2 class="kick"><span class="mono">++</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">c</i><span class="br">]</span>lock</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">live</span><span class="two">clock / lock</span></span></h2>
 <div class="pair">
 <div class="tx">
-<p class="say out" data-r><a data-piece="home" href="index.html"><span class="ring" aria-hidden="true"></span>dive into the piece, live</a> — a browser, not a recording.</p>
+<p class="say out" data-r><a data-piece="home" href="index.html"><span class="ring" aria-hidden="true"></span>dive into the piece, live</a></p>
+<p class="quiet" data-r>a browser, not a recording.</p>
 </div>
 </div>
 <div class="live full" data-r><iframe data-piece="frame" loading="lazy" title="the piece, live: one body printed 48 times, each copy on its own heart, a step further from steady than the last. tap a body to go in, to a basin of dots of light round its drain; tap the drain to fall through, pull from the drain to the rim to climb out; press and hold to reach into the water."></iframe></div>
