@@ -114,6 +114,14 @@
   .quiet { color:var(--dim); }
   .say { font-size:19px; line-height:1.42; font-weight:300; color:var(--bone); }
   .tx > .say:not(:first-child) { margin-top:1.5em; }
+  /* house-of-leaves type diversity: verse, pull-quote, highlight, inline emphasis — to break the wall of text and let it move */
+  .verse { margin:1.3em 0 1.5em; font:300 clamp(21px,2.5vw,26px)/1.46 var(--serif); letter-spacing:-.012em; color:var(--bone); }
+  .verse span { display:block; } .verse span:nth-child(2) { padding-left:1.4em; } .verse span:nth-child(3) { padding-left:2.8em; }
+  .pull { margin:1em 0 1.1em; font:300 clamp(27px,3.6vw,42px)/1.08 var(--serif); letter-spacing:-.022em; color:var(--bone); }
+  .hl { color:var(--bone); box-shadow:inset 0 -.46em 0 rgba(159,176,194,.17); }
+  main .tx b, main .tx strong { font-weight:600; color:var(--bone); }
+  main .tx em { font-style:italic; color:var(--bone); }
+  @media print { .hl { box-shadow:none; text-decoration:underline; text-decoration-color:rgba(0,0,0,.4); } }
 
   /* the opening */
   .hero { --hb:13vh; min-height:100vh; margin:0; display:flex; flex-direction:column; justify-content:flex-end; padding:0 48px var(--hb); }
@@ -499,11 +507,11 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <h2 class="kick"><span class="mono">01</span><span class="bw" tabindex="0">hear<span class="br">[</span><i class="h">t</i><span class="br">]</span></span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">beat</span><span class="two">heart / hear</span></span></h2>
 <div class="pair">
 <div class="tx">
-<p class="say" data-r>one heartbeat, printed 48 times, tuned to the edge of chaos.</p>
-<p data-r>under the glass, a heartbeat with nobody in it: a ball of white membranes round a black hole. a cell, an eye, a heart; none of them, quite. i made it in midjourney — one loop, 5.2 s, the length of a breath<sup class="fn">1</sup> — a pulse with no blood. [s[i|y]n[k][w]hole is that heartbeat, printed 48 times in a steel basin, each body stepped from steady, through doubling, into chaos. now and then, one skips.</p>
-<p data-r>warhol pulled 50 marilyns from one photograph, and the ink never landed the same way twice.<sup class="fn">2</sup> his trick was insistence, the way techno insists: repeat a thing until it turns beautiful. the uncanny lives between neighbours — one small step, and the system behaves like someone else.</p>
-<p class="say" data-r>the most beautiful things usually have something nasty about them.</p>
-<p data-r>by day i image cells, and teach machines to find where one ends. a machine drew this body, and i can't find where it ends. tap one and you fall into its hole, where time goes missing. endless feeds have no bottom; this hole does — its water runs thin, never out, and you climb back up.</p>
+<p class="verse" data-r><span>one heartbeat,</span><span>printed 48 times,</span><span>tuned to the edge of chaos.</span></p>
+<p data-r>under the glass, a heartbeat with nobody in it: a ball of white membranes round a black hole. <em>a cell, an eye, a heart; none of them, quite.</em> i made it in midjourney — one loop, 5.2 s, the length of a breath<sup class="fn">1</sup> — <b>a pulse with no blood.</b> [s[i|y]n[k][w]hole is that heartbeat, printed 48 times in a steel basin, each body stepped from steady, through doubling, <span class="hl">into chaos</span>. now and then, one skips.</p>
+<p data-r>warhol pulled 50 marilyns from one photograph, and the ink never landed the same way twice.<sup class="fn">2</sup> his trick was insistence, the way techno insists: <em>repeat a thing until it turns beautiful.</em> the uncanny lives between neighbours — one small step, and the system behaves like <span class="hl">someone else</span>.</p>
+<p class="pull" data-r>the most beautiful things usually have something nasty about them.</p>
+<p data-r>by day i image cells, and teach machines to find where one ends. a machine drew this body, and <em>i can't find where it ends.</em> tap one and you fall into its hole, where time goes missing. endless feeds have no bottom; this hole does — its water runs thin, never out, and you climb back up.</p>
 <p class="quiet" data-r>three ais made it with me: midjourney drew the heartbeat and set it beating; claude wrote the code and drafted these words, i set the thesis and kept or cut the rest; stable diffusion 1.5 dreamed the water inside each copy on my laptop.</p>
 </div>
 <div class="sd">
