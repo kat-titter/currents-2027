@@ -259,7 +259,7 @@ try {
     await settle('Escape during the melt');
     // the field the melt brings up is the about page's own, drawn a second time by the piece (index.html aboutHole, the uBk pass): the two must put the hole and the dots in one place, at every window size.
     // The piece sums the about page's title from its .hero rules; each size here stands on another branch of that sum
-    const SIZES = [[W, H], [390, 844], [700, 800], [1280, 800], [560, 500], [320, 480]];   // this window; a phone (the lede in 3 lines); the middle layout; the wide one; narrow and short (the lede in 2 lines, once summed as 3); small enough that the hole rests on its floor
+    const SIZES = [[W, H], [390, 844], [700, 800], [1280, 800], [560, 500], [320, 480], [960, 800], [961, 800]];   // this window; a phone (the lede in 3 lines); the middle layout; the wide one; narrow and short (the lede in 2 lines, once summed as 3); small enough that the hole rests on its floor; and either side of the desk layout's start, 961 px
     const atSize = async ([w, h], read) => { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:false }); let v = null; for (let i = 0; i < 30 && !v; i++) { await nap(150); v = await js(`innerWidth === ${w} && innerHeight === ${h} ? (${read}) : null`).catch(() => null); } return v; };
     const holes = []; for (const s of SIZES) holes.push(await atSize(s, 'window.__basin && __basin.melt.hole'));
     await send('Emulation.clearDeviceMetricsOverride'); await nap(900); await settle('back at the first window size');
