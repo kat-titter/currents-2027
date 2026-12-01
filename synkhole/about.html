@@ -370,15 +370,14 @@
   .note.lit { color:var(--text); } .note.lit .note:not(.lit) { color:var(--dim); }
   /* an axis you can take hold of */
   .axis .drag { position:absolute; left:-8px; top:-22px; width:calc(100% + 16px); height:44px; margin:0; opacity:0; cursor:ew-resize; }
-  /* ++: three of the tuned numbers, movable; the live piece under them follows, and the links back to the piece carry them (script: .tune) */
-  .tune { margin:1.4em 0 0; display:grid; } .tune .axis { grid-template-columns:3.6em minmax(0, 1fr) 2.6em; margin-top:10px; padding-bottom:22px; }
-  .axis .tick.start { transform:none; } .axis .tick.start::before { left:0; }
-  .tune .mark { animation:cue 3.4s ease-in-out infinite; } .tune.used .mark { animation:none; }
+  /* the chaos tree's r is a held control: drag to push the heart from order into chaos, a reset returns it to the piece's own 3.71 (script: figure.edge) */
+  .edge .axis { grid-template-columns:auto minmax(0, 1fr) 4.2em 34px; column-gap:12px; }
+  .edge .mark { animation:cue 3.4s ease-in-out infinite; } .edge.used .mark { animation:none; }
   @keyframes cue { 50% { box-shadow:0 0 0 5px rgba(159,176,194,.2), 0 0 12px rgba(159,176,194,.85); } }
-  .tune .asis { justify-self:end; width:44px; height:44px; margin:-8px -14px 0 0; padding:0; border:0; background:none; color:var(--bone); cursor:pointer; display:grid; place-items:center; transition:opacity .6s; }
-  .tune .asis svg { width:16px; height:16px; } .tune .asis:disabled { opacity:.2; cursor:default; } .tune .asis:focus-visible { outline:1px solid var(--dim); outline-offset:-8px; border-radius:50%; }
-  @media (prefers-reduced-motion: reduce) { .tune .mark { animation:none; } }
-  @media print { .tune { display:none !important; } }
+  .asis { width:34px; height:34px; padding:0; border:0; background:none; color:var(--dim); cursor:pointer; display:inline-grid; place-items:center; vertical-align:middle; transition:opacity .5s, color .3s; }
+  .asis:hover { color:var(--bone); } .asis svg { width:15px; height:15px; } .asis:disabled { opacity:.22; cursor:default; } .asis:focus-visible { outline:1px solid var(--dim); outline-offset:-5px; border-radius:50%; }
+  @media (prefers-reduced-motion: reduce) { .edge .mark { animation:none; } }
+  @media print { .asis { display:none !important; } }
   .axis .drag:focus-visible + .mark, .axis .track:hover .mark { box-shadow:0 0 0 4px rgba(159,176,194,.25), 0 0 10px rgba(159,176,194,.8); }
   .axis .tick.was { text-decoration:line-through; text-decoration-color:var(--ro); }
   @media (max-width:960px) {
@@ -552,7 +551,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <p data-r>of all these numbers, one decides whether the heart sounds alive. each gap between beats comes from the one before, by the logistic map. below r = 3 the beat settles; past it the loop doubles, two beats long, then four, then eight. past 3.57 it never closes. at 3.71 two hearts started a thousandth apart fall out of step within about 12 beats, and each still sounds like a heart, almost.</p>
 <figure class="edge" data-r>
   <div class="bif"><span><canvas role="img" aria-label="the logistic map from r = 3 to 4, drawn as dots: one line splits into two, four, eight, then dissolves into chaos past 3.57, with a window of three near 3.83. The heart's own values light up where each print in the groove row beats."></canvas><i class="lo">repeats</i><i class="hi">chaos</i></span></div>
-  <div class="axis mono"><span class="nm">r</span><span class="track"><i class="tick" style="left:0%">3</i><i class="tick" style="left:20%">3.2</i><i class="tick" style="left:50%">3.5</i><i class="tick here" style="left:71%">3.71</i><i class="tick" style="left:83%">3.83</i><i class="tick end" style="left:100%">4</i><input class="drag" type="range" min="3" max="4" step="0.01" value="3.71" aria-label="r, from 3 to 4: retunes this page's heart"><b class="mark" style="left:71%"></b></span><span class="val">3.71</span></div>
+  <div class="axis mono"><span class="nm">r</span><span class="track"><i class="tick" style="left:0%">3</i><i class="tick" style="left:20%">3.2</i><i class="tick" style="left:50%">3.5</i><i class="tick here" style="left:71%">3.71</i><i class="tick" style="left:83%">3.83</i><i class="tick end" style="left:100%">4</i><input class="drag" type="range" min="3" max="4" step="0.01" value="3.71" aria-label="r, from 3 to 4: retunes this page's heart, and the piece you dive into"><b class="mark" style="left:71%"></b></span><span class="val">3.71</span><button class="asis" type="button" disabled aria-label="back to the piece's own r, 3.71" title="the piece's own r"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5M4.7 1.6v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <figcaption class="mono">x = r*x*(1 - x);</figcaption>
 </figure>
 <p class="say" data-r>the edge of chaos has an address: λ = 0.</p>
@@ -814,12 +813,6 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <div class="pair">
 <div class="tx">
 <p class="say" data-r>this is <a data-piece="home" href="index.html">the piece in a browser</a>, not a recording.</p>
-<div class="tune" data-r>
-<div class="axis mono" data-tune="rm"><span class="nm">r</span><span class="track"><i class="tick start" style="left:0%">a metronome</i><i class="tick here" style="left:50%"></i><i class="tick end" style="left:100%">static</i><input class="drag" type="range" min="3.42" max="4" step="0.01" value="3.71" aria-label="r, where the wall's middle heart sits: less, a metronome; more, static"><b class="mark" style="left:50%"></b></span><span class="val">3.71</span></div>
-<div class="axis mono" data-tune="wide"><span class="nm">body</span><span class="track"><i class="tick start" style="left:0%">black borders</i><i class="tick here" style="left:50%"></i><i class="tick end" style="left:100%">one white blur</i><input class="drag" type="range" min="0.86" max="1.9" step="0.01" value="1.38" aria-label="body width, in copies: less, black borders; more, one white blur"><b class="mark" style="left:50%"></b></span><span class="val">1.38</span></div>
-<div class="axis mono" data-tune="dim"><span class="nm">thirst</span><span class="track"><i class="tick start" style="left:0%">nobody notices</i><i class="tick here" style="left:50%"></i><i class="tick end" style="left:100%">copies rot</i><input class="drag" type="range" min="0" max="0.9" step="0.01" value="0.45" aria-label="thirst, the most light it takes from a body: less, nobody notices; more, copies rot"><b class="mark" style="left:50%"></b></span><span class="val">0.22</span></div>
-<button class="asis" type="button" disabled aria-label="back to the piece as proposed" title="the piece as proposed"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5M4.7 1.6v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-</div>
 </div>
 </div>
 <div class="live full" data-r><iframe data-piece="frame" loading="lazy" title="the piece, live: one body printed 48 times, each copy on its own heart, a step further from steady than the last. tap a body to go in, to a basin of dots of light round its drain; tap the drain to fall through, pull from the drain to the rim to climb out; press and hold to reach into the water."></iframe></div>
@@ -875,18 +868,6 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 'use strict';
 const PIECE = { frame:'index.html', home:'https://kat-titter.github.io/currents-2027/synkhole/', code:'https://github.com/kat-titter/currents-2027' };
 document.querySelectorAll('[data-piece]').forEach((el) => { el[el.tagName === 'IFRAME' ? 'src' : 'href'] = PIECE[el.getAttribute('data-piece')]; });
-// three of the tuned numbers, movable: the live piece under them follows at once (its own __basin.tune eases it), and both links back to the piece carry what is set; all at their built places, the links are bare
-{ const box = document.querySelector('.tune'), fr = document.querySelector('.live iframe');
-  if (box && fr) { const rows = [...box.querySelectorAll('[data-tune]')], asis = box.querySelector('.asis'), SHOW = { dim:(v) => v*0.22/0.45 };   /* thirst is shown as the light a body loses at its driest on the wall (0.22 as built), set as the piece's own DIM (0.45) */
-    let was = '';
-    const put = () => { const o = {}, q = new URLSearchParams();
-      rows.forEach((row) => { const k = row.dataset.tune, inp = row.querySelector('.drag'), v = +inp.value;
-        row.querySelector('.mark').style.left = ((v - inp.min)/(inp.max - inp.min)*100).toFixed(1) + '%'; row.querySelector('.val').textContent = (SHOW[k] ? SHOW[k](v) : v).toFixed(2); o[k] = v; if (v !== +inp.defaultValue) q.set(k, v); });
-      asis.disabled = !q.size; if (String(q) !== was) { was = String(q); document.querySelectorAll('a[data-piece="home"]').forEach((a) => { a.href = PIECE.home + (q.size ? '?' + q : ''); }); }   /* only when a number moved: the links are left alone otherwise */
-      try { const b = fr.contentWindow.__basin; if (b && b.tune) b.tune(o); } catch (e) {} };
-    rows.forEach((row) => row.querySelector('.drag').addEventListener('input', () => { box.classList.add('used'); put(); }));
-    asis.addEventListener('click', () => { rows.forEach((row) => { const i = row.querySelector('.drag'); i.value = i.defaultValue; }); put(); });
-    fr.addEventListener('load', put); put(); } }
 // the way back is the same crossing the other way: the words sink and the field of dots wells up as it lies on the opening screen (field(), LEAVE), which is the field the piece's melt draws
 // as the piece draws it; the page changes between those two frames, and there the wall's bodies come up out of the field (index.html meltBack). No dark between.
 const LEAVE = { on:false, t0:0 };
@@ -1561,10 +1542,15 @@ function drawBif(){
     x.strokeStyle = 'rgba(159,176,194,.35)'; x.beginPath(); x.moveTo(Math.round(X(RT.r)) + 0.5, B.top); x.lineTo(Math.round(X(RT.r)) + 0.5, B.h); x.stroke();
     for (const [t0, r, v] of HB.xs) { const a = HT - t0; if (a < 0 || a > 6) continue; const k = Math.exp(-0.6*a); x.strokeStyle = `rgba(241,245,249,${(0.25 + 0.75*k).toFixed(3)})`; x.lineWidth = 1.2; x.beginPath(); x.arc(X(r), Yx(v), 2.5 + 2.5*k, 0, 6.2832); x.stroke(); } }
 }
-{ const fig = document.querySelector('figure.edge'); if (fig) { const inp = fig.querySelector('.drag'), mark = fig.querySelector('.mark'), val = fig.querySelector('.val');
+/* the chaos tree is the one tuning control (2026-11-30, Kat: "keep it simple as possible with chaos diagram as hero"). r is held where you drag it, so the page's heart stays at your r and the way back into the water carries it; the reset returns to the piece's own 3.71. */
+{ const fig = document.querySelector('figure.edge'); if (fig) { const inp = fig.querySelector('.drag'), mark = fig.querySelector('.mark'), val = fig.querySelector('.val'), reset = fig.querySelector('.asis');
     const show = (r) => { mark.style.left = ((r - 3)*100).toFixed(1) + '%'; val.textContent = r.toFixed(2); };
-    inp.addEventListener('input', () => { RT.r = +inp.value; RT.until = performance.now() + 6000; show(RT.r); if (STILL) drawBif(); });
-    setInterval(() => { if (performance.now() >= RT.until && +inp.value !== 3.71) { inp.value = 3.71; show(3.71); if (STILL) drawBif(); } }, 400); } }   // let go, and six seconds later the page's heart is back at 3.71
+    const carry = () => { const on = Math.abs(RT.r - 3.71) > 0.001; if (reset) reset.disabled = !on;
+      document.querySelectorAll('a[data-piece="home"]').forEach((a) => { a.href = PIECE.home + (on ? '?rm=' + RT.r.toFixed(2) : ''); }); };
+    const set = (r) => { RT.r = r; RT.until = Math.abs(r - 3.71) > 0.001 ? Infinity : 0; inp.value = r; show(r); carry(); if (STILL) drawBif(); };   /* held: the page's heart stays at r (until Infinity) until the reset */
+    inp.addEventListener('input', () => { fig.classList.add('used'); set(+inp.value); });
+    if (reset) reset.addEventListener('click', () => { fig.classList.add('used'); set(3.71); });
+    carry(); } }
 
 // the notes and their marks light each other
 { const notes = new Map(); document.querySelectorAll('.note > b').forEach((n) => notes.set(n.textContent.trim(), n.parentElement));
