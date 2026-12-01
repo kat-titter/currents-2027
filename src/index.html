@@ -105,6 +105,12 @@ const HEART_ON = (new URLSearchParams(location.search).get('r') || 'grid') === '
    the palpitation, one body at a time: SLIP, HURRY: how far under and over its own pace that body runs, each for PAL_S seconds, eased over SLIP_S seconds; GLOW: how much lighter it is meanwhile, SHADE: how much of their light the eight bodies round it give up, so it stands in a pool of shade and is found at a glance;
    REST: seconds the wall keeps before another body may take one; F0: the frame the about page's first body stands on as it opens (the melt to that page draws it there too) */
 const HEART_DIA = 1.38, HEART_FILL = 0.9, HEART_NF = 64, HEART_AN = 8, HEART_PX = 416, HEART_LOOP = 5.2, HEART_BL = 1.07, HEART_DIM = 0.45, HEART_PACE = 0.5, HEART_SLIP = 1.6, HEART_HURRY = 0.8, HEART_SLIP_S = 1.2, HEART_PAL_S = 3, HEART_GLOW = 0.5, HEART_SHADE = 0.25, HEART_REST = 4, HEART_F0 = 1.66, HEART_BODY = 4.2;
+/* three of the tuned numbers a visitor may move, from the about page's own sliders and in the link that page writes back here:
+   ?wide=<0.86 to 1.9> a body's width in copies; ?dim=<0 to 0.9> the share of its light a wholly dry body loses; ?rm=<3.42 to 4> where the wall's middle heart sits on the map (every heart moves with it, none below 2.5 or past 4).
+   __basin.tune({ wide, dim, rm }) sets them on a running wall, eased over half a second so nothing jumps; with none given the wall is as built */
+const TUNE_SPAN = { wide:[0.86, 1.9, HEART_DIA], dim:[0, 0.9, HEART_DIM], rm:[3.42, 4, 3.71] }, TUNE = {}, TUNE_TO = {};
+const tuneFit = (k, v) => { const [lo, hi, def] = TUNE_SPAN[k]; v = parseFloat(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def; };
+for (const k in TUNE_SPAN) TUNE[k] = TUNE_TO[k] = tuneFit(k, new URLSearchParams(location.search).get(k));
 const heart = { tex:null, a:0, at:0 };
 const WALL_CODE = 0.5;     // on the wall, how far the dots round a drain may turn to code: the share that turns out in the field (all the way was a black disc)
 const WALL_SHADE = 0.3;    // on the wall, how bright the wall's own lattice shows under the lens round a drain
@@ -746,7 +752,7 @@ float hbody(vec2 uv, float ph){ float x = ph*${HEART_NF}., f0 = floor(x), f1 = m
       if (uHG.z > 0.) { vec2 hd = hq - uHG.xy; hq -= hd*2.5*uHG.z*uHG.z/(dot(hd, hd) + uHG.w*uHG.w); }
       for (int j = 0; j < 9; j++) { vec2 huv = (hq - vec2(float(j % 3 - 1)*2.*uCW.x, -float(j/3 - 1)*2.*uCW.y))/hsz; huv.y = -huv.y; huv += 0.5;
         if (huv.x <= 0. || huv.y <= 0. || huv.x >= 1. || huv.y >= 1.) continue;
-        hb = max(hb, hbody(huv, uHP[j])*(1. - ${HEART_DIM}*uInkN[j])*uHL[j]); }
+        hb = max(hb, hbody(huv, uHP[j])*uHL[j]); }   /* uHL: each body's light, its thirst taken off already (heartUp) */
       hcol = HSTEEL*smoothstep(0.05, 0.92, hb)*uHB.z*cdim; hmix = uHB.x;
       if (cm > 0.) hcol += HSTEEL*(0.25 + hb)*0.14*uCLit*smoothstep(0.05, 0.9, cm)*inversesqrt((1. - cm*cm)*(1. - cm*cm) + 0.02)*(1. - smoothstep(0.96, 1.12, cm));
       if (hmix >= 1.) { o = vec4(hcol, 1.); return; } }
@@ -1388,10 +1394,10 @@ const HEARTP = new Float32Array(9), HEARTL = new Float32Array(9);   /* each one'
 function heartUp(u, t, kin){                          /* the clip for one copy: where in the loop it and its eight neighbours are (row by row down the screen, as inkUp); the copy you are going into gives way to its water */
   if (!u['uHP[0]']) return;
   const c = grid.cr, rows = GRID_N/c, x = t.hi % c, y = Math.floor(t.hi/c), w = (v, n) => ((v % n) + n) % n;
-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const n = grid.hearts[w(y + dy, rows)*c + w(x + dx, c)], p = n.hb || 0, k = (dy + 1)*3 + dx + 1; HEARTP[k] = p - Math.floor(p); HEARTL[k] = n.lt ?? 1; }
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const n = grid.hearts[w(y + dy, rows)*c + w(x + dx, c)], p = n.hb || 0, k = (dy + 1)*3 + dx + 1; HEARTP[k] = p - Math.floor(p); HEARTL[k] = (n.lt ?? 1)*(1 - TUNE.dim*(n.ink || 0)); }
   gl.uniform1fv(u['uHP[0]'], HEARTP); if (u['uHL[0]']) gl.uniform1fv(u['uHL[0]'], HEARTL);
   /* how much of the body shows: none until the clip is in (the wall keeps its water, and keeps it if the clip never comes), then it fades in */
-  gl.uniform4f(u.uHB, (1 - kss(0, 1, kin))*heart.a, HEART_DIA/HEART_FILL, 1, Math.max(0, Math.min(3, Math.log2(HEART_PX/(HEART_DIA/HEART_FILL*2*t.hh*view.dpr)))));
+  gl.uniform4f(u.uHB, (1 - kss(0, 1, kin))*heart.a, TUNE.wide/HEART_FILL, 1, Math.max(0, Math.min(3, Math.log2(HEART_PX/(TUNE.wide/HEART_FILL*2*t.hh*view.dpr)))));
 }
 function heartLoad(){                                 /* the atlas: 64 frames of the clip, 8 by 8, one grey channel */
   const t = heart.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([0]));
@@ -1531,8 +1537,9 @@ function gridTick(dt){                                // the camera's state, onc
 const NB4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 function gridHearts(dt){
   const c = grid.cr, rows = c ? GRID_N/c : 0;
+  for (const k in TUNE) TUNE[k] = Math.abs(TUNE_TO[k] - TUNE[k]) < 1e-4 ? TUNE_TO[k] : TUNE[k] + (TUNE_TO[k] - TUNE[k])*(1 - Math.exp(-dt/0.5));
   grid.hearts.forEach((h, i) => { const x = c ? i % c : 0, y = c ? Math.floor(i/c) : 0;
-    h.r = h.r0 + 0.006*(2*kNoise(simTime/23 + h.seed*7.1) - 1);   // a grid copy's r wanders a hair round its place
+    h.r = (TUNE.rm === 3.71 ? h.r0 : Math.max(2.5, Math.min(4, h.r0 + TUNE.rm - 3.71))) + 0.006*(2*kNoise(simTime/23 + h.seed*7.1) - 1);   // a grid copy's r wanders a hair round its place
     h.eps = GRID_EPS*kss(0.42, 0.62, 0.5*kNoise(0.37*x + 0.21*y + simTime/29) + 0.5*kNoise(0.41*y - 0.17*x + simTime/37 + 5.3));
     if (hBeat(h, dt, h.rip, 0, 0, true)) { h.inkT = dryAt(i); if (grid.melt && grid.melt.keep && grid.melt.v > 0) h.left = true;   /* leaving for the about page: this body goes out on this beat */   // a copy drinks on its beat
       if (c) for (const [dx, dy] of NB4) { const n = grid.hearts[((y + dy + rows) % rows)*c + (x + dx + c) % c], f = n.bt/n.bl; if (f > 0.2 && f < 1) n.bt = Math.min(1, f + n.eps*f*f)*n.bl; } }
@@ -1746,7 +1753,8 @@ window.__basin = { get t(){ return simTime; }, get heart(){ return heart.at > 0;
 if (RCON) Object.defineProperty(window.__basin, 'hearts', { get: () => ({ grid, sync, lat }) });
 if (grid) Object.defineProperties(window.__basin, { tap:{ value:(x, y) => gridTap(x, y) }, fallHold:{ value:(f) => { grid.fallHold = f !== undefined; if (grid.fall && f !== undefined) fallSeek(grid.fall, f*FALL); } },   // held past the middle, the far side is where you are, as in a fall left to run
   fallSpan:{ value:[F1, F2] }, farSpan:{ value:[FAR0, FAR1] }, fallSecs:{ value:FALL },   /* farSpan: the part of a fall in which the look changes, bodies to dotted water */   // for the checks: the part of a fall, 0 to 1, in which the copies' mass is infinite and only the far field is drawn
-  idle:{ value:(sec) => { grid.idle = sec; } },   // for the checks: as if left alone this long
+  idle:{ value:(sec) => { grid.idle = sec; } },
+  tune:{ value:(o) => { for (const k in o || {}) if (k in TUNE_SPAN) TUNE_TO[k] = tuneFit(k, o[k]); return { ...TUNE_TO }; } },   // the about page's sliders: the three tuned numbers, set on the running wall (no argument: what they are set to)   // for the checks: as if left alone this long
  wave:{ get: () => { if (!wave.a) return null; const px = new Float32Array(wave.w*wave.h*4); gl.bindFramebuffer(gl.FRAMEBUFFER, wave.a.fbo); gl.readPixels(0, 0, wave.w, wave.h, gl.RGBA, gl.FLOAT, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); let lo = 0, hi = 0, e = 0, m = 0; for (let i = 0; i < px.length; i += 4) { lo = Math.min(lo, px[i]); hi = Math.max(hi, px[i]); e += px[i]*px[i]; m += px[i]; } return { w:wave.w, h:wave.h, lo:+lo.toFixed(3), hi:+hi.toFixed(3), mean:+(4*m/px.length).toFixed(4), rms:+Math.sqrt(4*e/px.length).toFixed(4) }; } },   // for the checks: the wall's sheet of water, its lowest and highest point now, its level, how rough it is
  melt:{ get: () => { const f = grid.melt, a = f ? ease5(f.p) : 0, k = f && f.keep, out = grid.hearts.map((h) => h.out ?? 0); return { p:f ? +f.p.toFixed(3) : null, v:f ? f.v : 0, bodies:+(1 - out.reduce((x, y) => x + y, 0)/out.length).toFixed(3), lit:out.filter((o) => o < 0.5).length, field:+a.toFixed(3), bent:!!gridLens(), keep:k ? { i:k.hi, lit:+(1 - out[k.hi]).toFixed(3), ...keepHole(k) } : null, hole:WAY_OUT ? aboutHole(view.w, view.h) : null }; } },   // for the checks: the melt to the about page (p: 0 the wall, 1 the field; null, none), the bodies' mean light and how many are over half lit, how much of the field shows, whether any lens bends the wall, the body that stays (which, its light, and its hole as the field holds it), and the about page's own hole as the piece draws it on the way back
   sync:{ get: () => gridSync() }, own:{ value:(mid) => new Promise((done) => { grid.probe = { mid:!!mid, done }; }) },   // own, for the checks: the darkest and brightest pixel of one probe frame (128 and 128 when every dot is drawn once); mid: on the way into a copy
