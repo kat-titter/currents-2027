@@ -114,6 +114,20 @@
   .quiet { color:var(--dim); }
   .say { font-size:19px; line-height:1.42; font-weight:300; color:var(--bone); }
   .tx > .say:not(:first-child) { margin-top:1.5em; }
+  /* house-of-leaves type diversity: verse, pull-quote, highlight, inline emphasis — to break the wall of text and let it move */
+  .verse { margin:1.3em 0 1.5em; font:300 clamp(21px,2.5vw,26px)/1.46 var(--serif); letter-spacing:-.012em; color:var(--bone); }
+  .verse span { display:block; } .verse span:nth-child(2) { padding-left:1.4em; } .verse span:nth-child(3) { padding-left:2.8em; }
+  .pull { margin:1em 0 1.1em; font:300 clamp(27px,3.6vw,42px)/1.08 var(--serif); letter-spacing:-.022em; color:var(--bone); }
+  .quote { margin:1.3em 0 1.6em; padding:.46em .66em .52em; background:var(--bone); color:var(--ink); font:400 clamp(17px,2vw,23px)/1.26 var(--serif); letter-spacing:-.01em; max-width:40ch; text-shadow:none; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .hl { color:var(--bone); box-shadow:inset 0 -.46em 0 rgba(159,176,194,.17); }
+  main .tx b, main .tx strong { font-weight:600; color:var(--bone); }
+  main .tx em { font-style:italic; color:var(--bone); }
+  @media print { .hl { box-shadow:none; text-decoration:underline; text-decoration-color:rgba(0,0,0,.4); } }
+  /* blur text into figure: a round live window of the piece the prose wraps around */
+  .blob { float:right; width:clamp(128px, 15vw, 196px); aspect-ratio:1; margin:.15em -.3em .5em 1.3em; shape-outside:circle(52%); -webkit-clip-path:circle(50%); clip-path:circle(50%); }
+  .blob.l { float:left; margin:.15em 1.3em .5em -.3em; }
+  .blob canvas { width:100%; height:100%; display:block; }
+  @media (max-width:720px) { .blob { width:38vw; } }
 
   /* the opening */
   .hero { --hb:13vh; min-height:100vh; margin:0; display:flex; flex-direction:column; justify-content:flex-end; padding:0 48px var(--hb); }
@@ -246,6 +260,15 @@
   .lam .lbar { position:relative; height:9px; } .lam .lbar::before { content:""; position:absolute; left:50%; top:-5px; bottom:-5px; width:1px; background:rgba(223,229,236,.35); }
   .lam .lbar i { position:absolute; top:0; bottom:0; min-width:2px; border-radius:0 5px 5px 0; background:var(--bone); } .lam .lbar i[style^="right"] { border-radius:5px 0 0 5px; background:#7d8590; }
   .lam li em { grid-column:3 / 5; font-style:italic; padding-top:6px; }
+  .edge figcaption { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+  .edge figcaption .beat { color:var(--bone); letter-spacing:.04em; } .edge figcaption .eq { color:var(--dim); white-space:nowrap; }
+  .lamd { margin:0 0 1.6em; }
+  .lamd summary { list-style:none; cursor:pointer; padding:7px 0; font-size:12px; letter-spacing:.06em; color:#8a8d93; border-top:1px solid rgba(223,229,236,.12); border-bottom:1px solid rgba(223,229,236,.12); }
+  .lamd summary::-webkit-details-marker { display:none; } .lamd summary::after { content:"  ▾"; color:var(--dim); } .lamd[open] summary::after { content:"  ▴"; }
+  .lamd summary:hover, .lamd summary:focus-visible, .lamd[open] summary { color:#b4c0cd; }
+  .lamd > *:not(summary) { margin-top:1.2em; } .lamd .lam { margin:0; }
+  .lamx { font:400 12.5px/1.75 var(--mono); letter-spacing:.02em; color:var(--dim); }
+  .lamref { font-size:11.5px; line-height:1.7; color:var(--dim); } .lamref a { word-break:break-all; }
   .ledge { margin:1.6em 0 2em; } .ledge li { display:grid; grid-template-columns:12em minmax(0, 1fr) minmax(8em, 1.1fr) minmax(0, 1fr); column-gap:14px; align-items:center; padding:9px 0; border-top:1px solid rgba(223,229,236,.10); font-size:13px; color:var(--dim); }
   .ledge li.hd { border-top:0; padding:0 0 4px; font-size:11px; letter-spacing:.08em; } .ledge b { font-weight:400; color:var(--bone); } .ledge .lo { text-align:right; }
   .ledge .trk { position:relative; height:1.7em; display:grid; place-items:center; } .ledge li:not(.hd) .trk::before { content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:linear-gradient(90deg, rgba(223,229,236,.12), rgba(223,229,236,.6) 50%, rgba(223,229,236,.12)); }
@@ -255,7 +278,7 @@
   /* who made a step: ai on a filled chip, ink on bone; not ai on an outlined one (2026-11-30: the bare words were hard to tell apart) */
   .steps .ai, .steps .ai.on { display:inline-block; margin-left:.7em; padding:3px 8px 2px; border-radius:9px; font:400 11px/1.2 var(--mono); letter-spacing:.06em; text-shadow:none; vertical-align:2px; }
   .steps .ai { color:var(--bone); box-shadow:inset 0 0 0 1px rgba(223,229,236,.45); } .steps .ai.on { color:var(--ink); background:var(--bone); box-shadow:none; }
-  @media print { .steps .ai { box-shadow:none !important; border:1px solid #888; } main ol.steps .ai.on, .ledge .trk i { color:#030304 !important; background:#dfe5ec !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; } .lam .lbar i { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+  @media print { .steps .ai { box-shadow:none !important; border:1px solid #888; } main ol.steps .ai.on, .ledge .trk i { color:#030304 !important; background:#dfe5ec !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; } .lam .lbar i { -webkit-print-color-adjust:exact; print-color-adjust:exact; } .lamd > * { display:block !important; } .lamd summary::after { content:"" !important; } }
   /* 06: the inside of a copy, the piece itself in a frame (script: iframe[data-inside]) */
   .inside .frame { position:relative; aspect-ratio:4/3; border-radius:8px; overflow:hidden; background:#000; } .inside iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; }
   .still .inside { display:none; } @media print { .inside { display:none !important; } } @media (prefers-reduced-motion:reduce) { .inside { display:none; } }
@@ -370,15 +393,14 @@
   .note.lit { color:var(--text); } .note.lit .note:not(.lit) { color:var(--dim); }
   /* an axis you can take hold of */
   .axis .drag { position:absolute; left:-8px; top:-22px; width:calc(100% + 16px); height:44px; margin:0; opacity:0; cursor:ew-resize; }
-  /* ++: three of the tuned numbers, movable; the live piece under them follows, and the links back to the piece carry them (script: .tune) */
-  .tune { margin:1.4em 0 0; display:grid; } .tune .axis { grid-template-columns:3.6em minmax(0, 1fr) 2.6em; margin-top:10px; padding-bottom:22px; }
-  .axis .tick.start { transform:none; } .axis .tick.start::before { left:0; }
-  .tune .mark { animation:cue 3.4s ease-in-out infinite; } .tune.used .mark { animation:none; }
+  /* the chaos tree's r is a held control: drag to push the heart from order into chaos, a reset returns it to the piece's own 3.71 (script: figure.edge) */
+  .edge .axis { grid-template-columns:auto minmax(0, 1fr) 4.2em 34px; column-gap:12px; }
+  .edge .mark { animation:cue 3.4s ease-in-out infinite; } .edge.used .mark { animation:none; }
   @keyframes cue { 50% { box-shadow:0 0 0 5px rgba(159,176,194,.2), 0 0 12px rgba(159,176,194,.85); } }
-  .tune .asis { justify-self:end; width:44px; height:44px; margin:-8px -14px 0 0; padding:0; border:0; background:none; color:var(--bone); cursor:pointer; display:grid; place-items:center; transition:opacity .6s; }
-  .tune .asis svg { width:16px; height:16px; } .tune .asis:disabled { opacity:.2; cursor:default; } .tune .asis:focus-visible { outline:1px solid var(--dim); outline-offset:-8px; border-radius:50%; }
-  @media (prefers-reduced-motion: reduce) { .tune .mark { animation:none; } }
-  @media print { .tune { display:none !important; } }
+  .asis { width:34px; height:34px; padding:0; border:0; background:none; color:var(--dim); cursor:pointer; display:inline-grid; place-items:center; vertical-align:middle; transition:opacity .5s, color .3s; }
+  .asis:hover { color:var(--bone); } .asis svg { width:15px; height:15px; } .asis:disabled { opacity:.22; cursor:default; } .asis:focus-visible { outline:1px solid var(--dim); outline-offset:-5px; border-radius:50%; }
+  @media (prefers-reduced-motion: reduce) { .edge .mark { animation:none; } }
+  @media print { .asis { display:none !important; } }
   .axis .drag:focus-visible + .mark, .axis .track:hover .mark { box-shadow:0 0 0 4px rgba(159,176,194,.25), 0 0 10px rgba(159,176,194,.8); }
   .axis .tick.was { text-decoration:line-through; text-decoration-color:var(--ro); }
   @media (max-width:960px) {
@@ -491,29 +513,21 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <h2 class="kick"><span class="mono">01</span><span class="bw" tabindex="0">hear<span class="br">[</span><i class="h">t</i><span class="br">]</span></span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">beat</span><span class="two">heart / hear</span></span></h2>
 <div class="pair">
 <div class="tx">
-<p class="say" data-r>under the glass, a heartbeat with nobody in it:</p>
-<p data-r>a ball of white membranes round a black hole. a cell, an eye, a heart; none of them, quite. i made it in midjourney and animated it there: one loop, 5.2 s, the length of a breath.<sup class="fn">1</sup> it has a pulse and no blood. i posted it on 22 aug 2025 as this alien hear[beat].</p>
-<p data-r>[s[i|y]n[k][w]hole is a touch screen in a steel basin: that one heartbeat, printed 48 times. each body keeps its own heart, stepped copy by copy from steady, through doubling, into chaos. now and then, one skips.</p>
-<p data-r>by day i image cells, and teach machines to find where one ends. a machine drew this body, and i can't find where it ends. weird is good!</p>
-<p class="say" data-r>the most beautiful things usually have something nasty about them.</p>
-<p data-r>tap a body and you fall into its hole, where time goes missing. endless feeds have no bottom. this hole does: its water runs thin, never out, and you climb back up.</p>
-<p class="quiet" data-r>three ais made it with me. midjourney drew the heartbeat and set it beating. claude, anthropic's ai, wrote the code and drafted these words; i set the thesis and kept or cut the rest. stable diffusion 1.5 dreamed the water inside each copy on my laptop, stored 17 nov 2026.</p>
+<p class="verse" data-r><span>one heartbeat,</span><span>printed 48 times,</span><span>tuned to the edge of chaos.</span></p>
+<p data-r>under the glass, a heartbeat with nobody in it: a ball of white membranes round a black hole. <em>a cell, an eye, a heart; none of them, quite.</em> i made it in midjourney — one loop, 5.2 s, the length of a breath<sup class="fn">1</sup> — <b>a pulse with no blood.</b> [s[i|y]n[k][w]hole is that heartbeat, printed 48 times in a steel basin, each body stepped from steady, through doubling, <span class="hl">into chaos</span>. now and then, one skips.</p>
+<p data-r>warhol pulled 50 marilyns from one photograph, and the ink never landed the same way twice.<sup class="fn">2</sup> his trick was insistence, the way techno insists: <em>repeat a thing until it turns beautiful.</em> the uncanny lives between neighbours — one small step, and the system behaves like <span class="hl">someone else</span>.</p>
+<p class="quote" data-r>the most beautiful things usually have something nasty about them.</p>
+<p data-r>by day i image cells, and teach machines to find where one ends. a machine drew this body, and <em>i can't find where it ends.</em> tap one and you fall into its hole, where time goes missing. endless feeds have no bottom; this hole does — its water runs thin, never out, and you climb back up.</p>
+<p class="quiet" data-r>three ais made it with me: midjourney drew the heartbeat and set it beating; claude wrote the code and drafted these words, i set the thesis and kept or cut the rest; a diffusion model dreamed the water inside each copy on my laptop, walking from one dream to the next.</p>
 </div>
 <div class="sd">
 <div class="duo"><p class="label mono" data-r>// wall text<br><b>katherine titterton</b><br>[s[i|y]n[k][w]hole, 2027<br>basin, touch screen, one small computer<br>30 x 25 x 34 in (76 x 64 x 86 cm)</p><figure class="side" data-r><canvas class="g" data-g="basin" role="img" aria-label="the sink from above: a stainless steel utility sink on four legs, and filling the floor of its basin the wall of 48 bodies, eight across and six down, each beating at its own pace"></canvas><figcaption class="mono">the sink is from <a href="https://kat-titter.github.io/vanitas-veritas/">vanitas veritas</a></figcaption></figure></div>
 <aside class="note" data-r><b>1</b>at rest a heart beats about four times to each breath: 134 healthy adults, median 4.19. this heart rests at 54 beats a minute, so its breath takes about 5 s, and the loop's 5.2 s is 4.9 of the wall's 1.07 s beats. <span class="mono">scholkmann, zohdi and wolf, 2019, <a href="https://doi.org/10.33549/physiolres.934232">doi:10.33549/physiolres.934232</a></span></aside>
 </div>
 </div>
-</section>
-
-<section id="x48" data-n="02">
-<h2 class="kick"><span class="mono">02</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">s</i><span class="br">]</span>ink</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">x 48</span><span class="two">sink / ink</span></span></h2>
 <div class="pair">
 <div class="tx">
-<p class="say" data-r>one body, printed 48 times, woven into one tissue.</p>
-<p data-r>each body plays that loop at the pace of its own heart, so no two keep step for long. the bodies are wider than their copies: where two overlap, the lighter membrane shows. neighbours weave into one tissue, and no border says where a copy ends.</p>
-<p data-r>warhol pulled 50 marilyns from one photograph in 1962, and the ink never landed the same way twice.<sup class="fn">2</sup> his trick was insistence, the way techno insists: repeat a thing until it turns beautiful. the piece insists on one body, 48 times, each on a heart of its own. the uncanny lives between neighbours: one small step, and the system behaves like someone else.</p>
-<p data-r>48 = 8 × 6: eight steps of r across, from steady to chaos; six paces down, 6% from the slowest to the fastest. the piece names nothing on the screen. its two axes, here:</p>
+<p data-r>each body plays that loop at the pace of its own heart, so no two keep step for long. bodies are wider than their copies: where two overlap, the lighter membrane shows, and no border says where a copy ends. 48 = 8 × 6 — eight steps of r across, from steady to chaos; six paces down, 6% slowest to fastest. its two axes, here:</p>
 </div>
 <div class="sd">
 <figure class="gfig wall" data-r><canvas class="g" data-g="wall" role="img" aria-label="the wall, small: 48 copies of one round body of white membranes with a black hole at its centre, eight across and six down, each at its own place in the loop; the bodies overlap, and where they do the lighter membrane shows; a dry copy is a little dimmer"></canvas><div class="rs mono" aria-hidden="true"><span>2.9</span><span>3.2</span><span>3.45</span><span>3.56</span><span>3.71</span><span>3.83</span><span>3.92</span><span>4.0</span></div><figcaption class="mono">r, across;  pace + 6%, down<br>pixel = max(copy, neighbours[8])</figcaption></figure>
@@ -525,11 +539,9 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </div>
 <div class="pair">
 <div class="tx">
-<p class="say" data-r>from across the room, the grid is a wall of speakers.<sup class="fn">3</sup></p>
-<p class="say" data-r>come close, and each speaker is an eye:</p>
-<p data-r>the hole its pupil, the membrane its iris, opening and closing once a loop.</p>
-<p class="quiet" data-r>maybe ai only adds noise. stand back from the wall, and the noise keeps time.</p>
-<p data-r>the wall runs on three clocks a body keeps: the loop turns on a breath, each heart on a beat, the thirst on a tide of minutes.</p>
+<p class="say" data-r>from across the room, a wall of speakers.<sup class="fn">3</sup></p>
+<p class="say" data-r>come close, and each is an eye —</p>
+<p data-r>the hole its pupil, the membrane its iris, opening and closing once a loop. stand back, and the noise keeps time. the wall runs on three clocks: the loop on a breath, each heart on a beat, the thirst on a tide of minutes.</p>
 <div class="nums clocks" data-r>
   <div><i>loop</i><b>5.2 s</b><span>one loop of the body: five beats of a resting heart, one breath.<sup class="fn">1</sup> the wall plays it at half pace, a swell every 2 s</span></div>
   <div><i>heart</i><b>48</b><span>8 × 6: eight steps from steady to chaos, each at six paces</span></div>
@@ -542,64 +554,59 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </div>
 </section>
 
-<section id="heart" data-n="03">
-<h2 class="kick"><span class="mono">03</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">l</i><span class="br">]</span>edge</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">heart</span><span class="two">ledge / edge</span></span></h2>
+<section id="heart" data-n="02">
+<h2 class="kick"><span class="mono">02</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">l</i><span class="br">]</span>edge</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">heart</span><span class="two">ledge / edge</span></span></h2>
 <div class="pair">
 <div class="tx">
 <p class="say" data-r>one number walks the heart from steady to chaos.</p>
 <p data-r>choosing it was the painting.</p>
-<p data-r>trillions of cells, each alive on its own, keep one body's time.<sup class="fn">4</sup> so does each copy: its heart sets the pace of its body.</p>
-<p data-r>of all these numbers, one decides whether the heart sounds alive. each gap between beats comes from the one before, by the logistic map. below r = 3 the beat settles; past it the loop doubles, two beats long, then four, then eight. past 3.57 it never closes. at 3.71 two hearts started a thousandth apart fall out of step within about 12 beats, and each still sounds like a heart, almost.</p>
+<p data-r>each copy keeps its own heart, as a body's trillions of cells keep one time.<sup class="fn">4</sup> one number sets the pace: each gap between beats comes from the one before. push r up and the beat doubles, then doubles again, and past 3.57 it never repeats<sup class="fn">6</sup> — two hearts a thousandth apart drift apart within 12 beats, each still a heart, almost. the piece lives at 3.71. drag it.</p>
 <figure class="edge" data-r>
   <div class="bif"><span><canvas role="img" aria-label="the logistic map from r = 3 to 4, drawn as dots: one line splits into two, four, eight, then dissolves into chaos past 3.57, with a window of three near 3.83. The heart's own values light up where each print in the groove row beats."></canvas><i class="lo">repeats</i><i class="hi">chaos</i></span></div>
-  <div class="axis mono"><span class="nm">r</span><span class="track"><i class="tick" style="left:0%">3</i><i class="tick" style="left:20%">3.2</i><i class="tick" style="left:50%">3.5</i><i class="tick here" style="left:71%">3.71</i><i class="tick" style="left:83%">3.83</i><i class="tick end" style="left:100%">4</i><input class="drag" type="range" min="3" max="4" step="0.01" value="3.71" aria-label="r, from 3 to 4: retunes this page's heart"><b class="mark" style="left:71%"></b></span><span class="val">3.71</span></div>
-  <figcaption class="mono">x = r*x*(1 - x);</figcaption>
+  <div class="axis mono"><span class="nm">r</span><span class="track"><i class="tick" style="left:0%">3</i><i class="tick" style="left:20%">3.2</i><i class="tick" style="left:50%">3.5</i><i class="tick here" style="left:71%">3.71</i><i class="tick" style="left:83%">3.83</i><i class="tick end" style="left:100%">4</i><input class="drag" type="range" min="3" max="4" step="0.01" value="3.71" aria-label="r, from 3 to 4: retunes this page's heart, and the piece you dive into"><b class="mark" style="left:71%"></b></span><span class="val">3.71</span><button class="asis" type="button" disabled aria-label="back to the piece's own r, 3.71" title="the piece's own r"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5M4.7 1.6v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <figcaption class="mono"><span class="beat" aria-live="off">never repeats · alive</span><span class="eq">x = r·x·(1 − x)</span></figcaption>
 </figure>
-<p class="say" data-r>the edge of chaos has an address: λ = 0.</p>
-<p data-r>λ, the lyapunov exponent, says how fast two hearts started a hair apart drift. below 0 they fall back into step; above 0 they part for good. it crosses 0 at r = 3.57.<sup class="fn">5</sup> the wall lays its eight hearts across that line:</p>
 </div>
 <div class="sd">
 <aside class="note" data-r><b>4</b>after siddhartha mukherjee's the song of the cell: a body as a citizenship of cells, each one alive, all of them cooperating.</aside>
-<figure class="lam" data-r><p class="mono lamh" aria-hidden="true"><span>r</span><span>loops every</span><span class="ends"><span>in step</span><span>λ = 0</span><span>apart</span></span></p><ol class="mono"><li><b>2.9</b><span class="lp">1 beat</span><span class="lbar" role="img" aria-label="λ −0.11"><i style="right:50%; width:5.5%"></i></span><span class="lv">−0.11</span><em>a metronome</em></li><li><b>3.2</b><span class="lp">2</span><span class="lbar" role="img" aria-label="λ −0.92"><i style="right:50%; width:46.0%"></i></span><span class="lv">−0.92</span><em>long, short</em></li><li><b>3.45</b><span class="lp">4</span><span class="lbar" role="img" aria-label="λ 0.00"><i style="left:50%; width:0.0%"></i></span><span class="lv">0.00</span><em>on a seam, about to double</em></li><li><b>3.56</b><span class="lp">8</span><span class="lbar" role="img" aria-label="λ −0.08"><i style="right:50%; width:4.0%"></i></span><span class="lv">−0.08</span><em>the last loop before the edge</em></li><li class="own"><b>3.71</b><span class="lp">never</span><span class="lbar" role="img" aria-label="λ +0.36"><i style="left:50%; width:18.0%"></i></span><span class="lv">+0.36</span><em>the piece's own heart: alive</em></li><li><b>3.83</b><span class="lp">3</span><span class="lbar" role="img" aria-label="λ −0.37"><i style="right:50%; width:18.5%"></i></span><span class="lv">−0.37</span><em>a window of order inside chaos</em></li><li><b>3.92</b><span class="lp">never</span><span class="lbar" role="img" aria-label="λ +0.53"><i style="left:50%; width:26.5%"></i></span><span class="lv">+0.53</span><em>restless</em></li><li><b>4.0</b><span class="lp">never</span><span class="lbar" role="img" aria-label="λ +0.69 = ln 2"><i style="left:50%; width:34.5%"></i></span><span class="lv">+0.69 = ln 2</span><em>static: every beat forgets one bit</em></li></ol></figure>
-<aside class="note" data-r><b>5</b>λ is the average of ln |r (1 − 2x)| along the heart's own beats, worked out here over 200,000 of them. the map and its doubling: <span class="mono">may, 1976, <a href="https://doi.org/10.1038/261459a0">doi:10.1038/261459a0</a>; feigenbaum, 1978, <a href="https://doi.org/10.1007/BF01020332">doi:10.1007/BF01020332</a></span>. the phrase is langton's, for cellular automata; it is borrowed here as a theme, not a result. <span class="mono">langton, 1990, <a href="https://doi.org/10.1016/0167-2789(90)90064-V">doi:10.1016/0167-2789(90)90064-V</a></span></aside>
+<details class="lamd" data-r><summary class="mono">λ = 0: the edge has an address</summary>
+<p class="lamx" data-r>λ, the lyapunov exponent, says how fast two hearts a hair apart drift: below 0 they fall back into step, above 0 they part for good. it crosses 0 at r = 3.57, and the wall lays its eight hearts across that line.</p>
+<figure class="lam"><p class="mono lamh" aria-hidden="true"><span>r</span><span>loops every</span><span class="ends"><span>in step</span><span>λ = 0</span><span>apart</span></span></p><ol class="mono"><li><b>2.9</b><span class="lp">1 beat</span><span class="lbar" role="img" aria-label="λ −0.11"><i style="right:50%; width:5.5%"></i></span><span class="lv">−0.11</span><em>a metronome</em></li><li><b>3.2</b><span class="lp">2</span><span class="lbar" role="img" aria-label="λ −0.92"><i style="right:50%; width:46.0%"></i></span><span class="lv">−0.92</span><em>long, short</em></li><li><b>3.45</b><span class="lp">4</span><span class="lbar" role="img" aria-label="λ 0.00"><i style="left:50%; width:0.0%"></i></span><span class="lv">0.00</span><em>on a seam, about to double</em></li><li><b>3.56</b><span class="lp">8</span><span class="lbar" role="img" aria-label="λ −0.08"><i style="right:50%; width:4.0%"></i></span><span class="lv">−0.08</span><em>the last loop before the edge</em></li><li class="own"><b>3.71</b><span class="lp">never</span><span class="lbar" role="img" aria-label="λ +0.36"><i style="left:50%; width:18.0%"></i></span><span class="lv">+0.36</span><em>the piece's own heart: alive</em></li><li><b>3.83</b><span class="lp">3</span><span class="lbar" role="img" aria-label="λ −0.37"><i style="right:50%; width:18.5%"></i></span><span class="lv">−0.37</span><em>a window of order inside chaos</em></li><li><b>3.92</b><span class="lp">never</span><span class="lbar" role="img" aria-label="λ +0.53"><i style="left:50%; width:26.5%"></i></span><span class="lv">+0.53</span><em>restless</em></li><li><b>4.0</b><span class="lp">never</span><span class="lbar" role="img" aria-label="λ +0.69 = ln 2"><i style="left:50%; width:34.5%"></i></span><span class="lv">+0.69 = ln 2</span><em>static: every beat forgets one bit</em></li></ol></figure>
+<p class="lamref mono" data-r>λ = mean ln |r (1 − 2x)| over 200,000 beats. may, 1976, <a href="https://doi.org/10.1038/261459a0">doi:10.1038/261459a0</a>; feigenbaum, 1978, <a href="https://doi.org/10.1007/BF01020332">doi:10.1007/BF01020332</a>; the phrase is langton's, for cellular automata, borrowed as a theme: langton, 1990, <a href="https://doi.org/10.1016/0167-2789(90)90064-V">doi:10.1016/0167-2789(90)90064-V</a></p></details>
 </div>
 </div>
 <div class="pair">
 <div class="tx">
-<p data-r>the rule x = r x (1 − x) has no chance in it, yet at r = 4 it never repeats, and its beats scatter like static. down the short side each copy runs a hair faster than its neighbour, so twins slide out of step and, where the beat repeats, back in. steve reich made piano phase that way in 1967: two players, one pattern, one pulling slowly ahead. <q>everything is worked out, there is no improvisation.</q><sup class="fn">6</sup></p>
+<p class="say" data-r>past the edge, a heart can skip.</p>
+<p data-r>1 beat in 16 at r = 3.71 comes early, without its second sound. the body feels it: it slips back through its loop for 3 s, then hurries 3 s to catch up — a little lighter, the eight round it a quarter darker, one body at a time. only hearts past r = 3.68 skip, the wall's last four steps. look for the one running backwards, and lit: the eye lands on it before it knows why.</p>
+<p data-r>47 hearts on their own time read as a pattern.</p>
+<p class="say" data-r>one that breaks its own time reads as alive.</p>
+<details class="lamd" data-r><summary class="mono">how the skip runs, and why it is slow</summary>
+<pre class="code" aria-label="the palpitation, as the piece runs it"><span>early = x &gt; 0.92 <i>/* 1/16 beats at r = 3.71 */</i></span><span>if (early &amp;&amp; rest &gt; 4 s) palpitation(body) <i>/* one at a time */</i></span><span>pace = -0.6 for 3 s <i>/* slip: back through the loop */</i></span><span>pace = 1.8 for 3 s <i>/* hurry: make up the time */</i></span><span>light = body + .5*glow; neighbours[8] *= .75</span></pre>
+<p class="lamx" data-r>the first build let five hearts stumble at once, each over in a third of a second, too fast to find. so the skip was slowed to 6 s and given the wall to itself: one body, then 4 s of rest before the next.</p>
+<p class="lamx" data-r>nobody has measured whether this wall hypnotises. the studies say: hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">7</sup> and people coming out of it guess the time short.<sup class="fn">8</sup> a change slow enough passes unseen.<sup class="fn">9</sup> so the wall keeps slow hearts and counts your time for you. nothing flashes — light never jumps, only pace — well under the seizure rule.<sup class="fn">10</sup></p>
+</details>
+<figure class="gfig pal" data-r><canvas class="g" data-g="pal" role="img" aria-label="nine bodies of the clip, three by three. the middle one has a palpitation: it runs slowly backwards through its loop for 3 seconds, then forwards at nearly twice its pace for 3 seconds, a little lighter the while, the eight round it a quarter darker; then all nine rest"></canvas><div class="ph mono" aria-hidden="true"></div><figcaption class="mono">early = x &gt; 0.92<br>x: this page's heart, the trace below</figcaption></figure>
+</div>
+<div class="sd">
+<aside class="note" data-r><b>7</b>57 people scanned in hypnosis: focused attention and a lack of self-consciousness mark the state. <span class="mono">jiang, white, greicius, waelde and spiegel, 2017, <a href="https://doi.org/10.1093/cercor/bhw220">doi:10.1093/cercor/bhw220</a></span></aside>
+<aside class="note" data-r><b>8</b>435 people guessed their time under hypnosis 41% short, an ordinary stretch 14% short. <span class="mono">bowers and brenneman, 1979, <a href="https://doi.org/10.1080/00207147908407540">doi:10.1080/00207147908407540</a></span></aside>
+<aside class="note" data-r><b>9</b>when a change is gradual enough, even a large one can go undetected. <span class="mono">simons, franconeri and reimer, 2000, <a href="https://doi.org/10.1068/p3104">doi:10.1068/p3104</a></span></aside>
+<aside class="note" data-r><b>10</b>a flash is a possible seizure hazard from 3 a second, bright and filling a quarter of the screen. <span class="mono">harding, wilkins, erba, barkley and fisher, 2005, <a href="https://doi.org/10.1111/j.1528-1167.2005.31305.x">doi:10.1111/j.1528-1167.2005.31305.x</a></span></aside>
+</div>
+</div>
+<div class="pair">
+<div class="tx">
 <p class="say" data-r>every other number was tuned the same way:</p>
 </div>
 <div class="sd">
-<aside class="note" data-r><b>6</b>steve reich, in his 1967 note on piano phase. <span class="mono"><a href="https://www.boosey.com/cr/music/Steve-Reich-Piano-Phase/102359">boosey &amp; hawkes</a></span></aside>
+<aside class="note" data-r><b>6</b>down the wall each copy runs a hair faster, so twins slide out of step and, where the beat repeats, back in — steve reich's piano phase, 1967. <span class="mono"><a href="https://www.boosey.com/cr/music/Steve-Reich-Piano-Phase/102359">boosey &amp; hawkes</a></span></aside>
 </div>
 </div>
 <ol class="ledge mono wide" data-r aria-label="each number, what less of it gives, where it is set, what more of it gives"><li class="hd" aria-hidden="true"><b></b><span class="lo">less, and</span><span class="trk"></span><span class="hi">more, and</span></li><li><b>r, the piece's own</b><span class="lo">a metronome</span><span class="trk"><i>3.71</i></span><span class="hi">static</span></li><li><b>pace, down the wall</b><span class="lo">twins lock for good</span><span class="trk"><i>6%</i></span><span class="hi">no two ever meet</span></li><li><b>ease</b><span class="lo">a skipped beat jumps</span><span class="trk"><i>2 s</i></span><span class="hi">the heart stops showing</span></li><li><b>body width</b><span class="lo">black borders</span><span class="trk"><i>1.38 copies</i></span><span class="hi">one white blur</span></li><li><b>thirst</b><span class="lo">nobody notices</span><span class="trk"><i>0.22 of the light</i></span><span class="hi">copies rot</span></li><li><b>k, the hole</b><span class="lo">plain water</span><span class="trk"><i>0.25</i></span><span class="hi">a funhouse</span></li></ol>
 <div class="pair">
 <div class="tx">
 <p class="quiet" data-r>too steady, and it's a screensaver. too wild, and it's static. a heart lives on the ledge between.</p>
-</div>
-</div>
-</section>
-
-<section id="skip" data-n="04">
-<h2 class="kick"><span class="mono">04</span><span class="bw" tabindex="0">s<span class="br">[</span><i class="h">k</i><span class="br">]</span>ip</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">skip</span><span class="two">skip / sip</span></span></h2>
-<div class="pair">
-<div class="tx">
-<p class="say" data-r>past the edge, a heart can skip: a palpitation.</p>
-<p data-r>1/16 beats at r = 3.71, when x tops 0.92, comes early, without its second sound. the body feels it. it slips slowly back through its loop for 3 s, then hurries 3 s to make up the time: a little lighter the while, the eight round it a quarter darker. one body at a time, 4 s of rest between. a steady heart never skips; only those past r = 3.68 beat early, the wall's last four steps, 3.71 to 4.0.</p>
-<p data-r>the name is borrowed from the body: a beat that lands early, and the catch after it.</p>
-<p data-r>how to find it: look for the one body running backwards. every other body on the wall only ever runs forward, at one pace or another. the one that skips is also the one lit: it glows by half again, and the eight round it step back into shade, so the eye lands on it before it knows why.</p>
-<pre class="code" data-r aria-label="the palpitation, as the piece runs it"><span>early = x &gt; 0.92 <i>/* 1/16 beats at r = 3.71 */</i></span><span>if (early &amp;&amp; rest &gt; 4 s) palpitation(body) <i>/* one at a time */</i></span><span>pace = -0.6 for 3 s <i>/* slip: back through the loop */</i></span><span>pace = 1.8 for 3 s <i>/* hurry: make up the time */</i></span><span>light = body + .5*glow; neighbours[8] *= .75</span></pre>
-<p data-r>the first build let five hearts stumble at once, each over in a third of a second. i could not find one of them. so the skip was slowed to 6 s and given the wall to itself: one body, then 4 s of rest before the next may start.</p>
-<p data-r>why keep it at all? 47 hearts on their own time read as a pattern. one that breaks its own time reads as alive.</p>
-<p data-r>nobody has measured whether this wall hypnotises. what the studies do say: hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">7</sup> and people coming out of it guess the time short.<sup class="fn">8</sup> a change that comes slowly enough can pass unseen.<sup class="fn">9</sup> so the wall keeps slow hearts, lets the dry cross like weather, and counts your time for you. the heart rests near one beat a second; a flash turns hazard at three.<sup class="fn">10</sup> on the wall nothing flashes: light never jumps, only pace. inside a copy, touched and draining, an early beat comes close to that. its crests have not been measured against the rule.</p>
-</div>
-<div class="sd">
-<figure class="gfig pal" data-r><canvas class="g" data-g="pal" role="img" aria-label="nine bodies of the clip, three by three. the middle one has a palpitation: it runs slowly backwards through its loop for 3 seconds, then forwards at nearly twice its pace for 3 seconds, a little lighter the while, the eight round it a quarter darker; then all nine rest"></canvas><div class="ph mono" aria-hidden="true"></div><figcaption class="mono">early = x &gt; 0.92<br>x: this page's heart, the trace below</figcaption></figure>
-<aside class="note" data-r><b>7</b>57 people scanned in hypnosis: focused attention and a lack of self-consciousness mark the state. theirs was led by a recorded voice, not a picture. <span class="mono">jiang, white, greicius, waelde and spiegel, 2017, <a href="https://doi.org/10.1093/cercor/bhw220">doi:10.1093/cercor/bhw220</a></span></aside>
-<aside class="note" data-r><b>8</b>435 people guessed their time under hypnosis 41% short, and an ordinary stretch of the same length 14% short. <span class="mono">bowers and brenneman, 1979, <a href="https://doi.org/10.1080/00207147908407540">doi:10.1080/00207147908407540</a></span></aside>
-<aside class="note" data-r><b>9</b>when a change is gradual enough, even a large one can go undetected. <span class="mono">simons, franconeri and reimer, 2000, <a href="https://doi.org/10.1068/p3104">doi:10.1068/p3104</a></span></aside>
-<aside class="note" data-r><b>10</b>a flash is a possible seizure hazard from 3 a second, when it is bright and fills a quarter of the screen. <span class="mono">harding, wilkins, erba, barkley and fisher, 2005, <a href="https://doi.org/10.1111/j.1528-1167.2005.31305.x">doi:10.1111/j.1528-1167.2005.31305.x</a></span></aside>
 </div>
 </div>
 </section>
@@ -814,12 +821,6 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <div class="pair">
 <div class="tx">
 <p class="say" data-r>this is <a data-piece="home" href="index.html">the piece in a browser</a>, not a recording.</p>
-<div class="tune" data-r>
-<div class="axis mono" data-tune="rm"><span class="nm">r</span><span class="track"><i class="tick start" style="left:0%">a metronome</i><i class="tick here" style="left:50%"></i><i class="tick end" style="left:100%">static</i><input class="drag" type="range" min="3.42" max="4" step="0.01" value="3.71" aria-label="r, where the wall's middle heart sits: less, a metronome; more, static"><b class="mark" style="left:50%"></b></span><span class="val">3.71</span></div>
-<div class="axis mono" data-tune="wide"><span class="nm">body</span><span class="track"><i class="tick start" style="left:0%">black borders</i><i class="tick here" style="left:50%"></i><i class="tick end" style="left:100%">one white blur</i><input class="drag" type="range" min="0.86" max="1.9" step="0.01" value="1.38" aria-label="body width, in copies: less, black borders; more, one white blur"><b class="mark" style="left:50%"></b></span><span class="val">1.38</span></div>
-<div class="axis mono" data-tune="dim"><span class="nm">thirst</span><span class="track"><i class="tick start" style="left:0%">nobody notices</i><i class="tick here" style="left:50%"></i><i class="tick end" style="left:100%">copies rot</i><input class="drag" type="range" min="0" max="0.9" step="0.01" value="0.45" aria-label="thirst, the most light it takes from a body: less, nobody notices; more, copies rot"><b class="mark" style="left:50%"></b></span><span class="val">0.22</span></div>
-<button class="asis" type="button" disabled aria-label="back to the piece as proposed" title="the piece as proposed"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5M4.7 1.6v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-</div>
 </div>
 </div>
 <div class="live full" data-r><iframe data-piece="frame" loading="lazy" title="the piece, live: one body printed 48 times, each copy on its own heart, a step further from steady than the last. tap a body to go in, to a basin of dots of light round its drain; tap the drain to fall through, pull from the drain to the rim to climb out; press and hold to reach into the water."></iframe></div>
@@ -875,18 +876,6 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 'use strict';
 const PIECE = { frame:'index.html', home:'https://kat-titter.github.io/currents-2027/synkhole/', code:'https://github.com/kat-titter/currents-2027' };
 document.querySelectorAll('[data-piece]').forEach((el) => { el[el.tagName === 'IFRAME' ? 'src' : 'href'] = PIECE[el.getAttribute('data-piece')]; });
-// three of the tuned numbers, movable: the live piece under them follows at once (its own __basin.tune eases it), and both links back to the piece carry what is set; all at their built places, the links are bare
-{ const box = document.querySelector('.tune'), fr = document.querySelector('.live iframe');
-  if (box && fr) { const rows = [...box.querySelectorAll('[data-tune]')], asis = box.querySelector('.asis'), SHOW = { dim:(v) => v*0.22/0.45 };   /* thirst is shown as the light a body loses at its driest on the wall (0.22 as built), set as the piece's own DIM (0.45) */
-    let was = '';
-    const put = () => { const o = {}, q = new URLSearchParams();
-      rows.forEach((row) => { const k = row.dataset.tune, inp = row.querySelector('.drag'), v = +inp.value;
-        row.querySelector('.mark').style.left = ((v - inp.min)/(inp.max - inp.min)*100).toFixed(1) + '%'; row.querySelector('.val').textContent = (SHOW[k] ? SHOW[k](v) : v).toFixed(2); o[k] = v; if (v !== +inp.defaultValue) q.set(k, v); });
-      asis.disabled = !q.size; if (String(q) !== was) { was = String(q); document.querySelectorAll('a[data-piece="home"]').forEach((a) => { a.href = PIECE.home + (q.size ? '?' + q : ''); }); }   /* only when a number moved: the links are left alone otherwise */
-      try { const b = fr.contentWindow.__basin; if (b && b.tune) b.tune(o); } catch (e) {} };
-    rows.forEach((row) => row.querySelector('.drag').addEventListener('input', () => { box.classList.add('used'); put(); }));
-    asis.addEventListener('click', () => { rows.forEach((row) => { const i = row.querySelector('.drag'); i.value = i.defaultValue; }); put(); });
-    fr.addEventListener('load', put); put(); } }
 // the way back is the same crossing the other way: the words sink and the field of dots wells up as it lies on the opening screen (field(), LEAVE), which is the field the piece's melt draws
 // as the piece draws it; the page changes between those two frames, and there the wall's bodies come up out of the field (index.html meltBack). No dark between.
 const LEAVE = { on:false, t0:0 };
@@ -1338,14 +1327,23 @@ const GLY = {
   // 06: the grid's two axes, as index.html gridAssign lays them on a wide screen: r along the long side (GRID_RS, each copy's heart looping every 1, 2, 4, 8 beats,
   // never, 3, never), the pace along the short (tf = 1 + 0.06 (b/(nb − 1) − 0.5)). Each copy a 3 x 3 cluster whose dots take its heart's last nine beats: a steady
   // copy's dots all one size, a looping one repeats, a chaotic one never does. A new beat on each of this page's beats, the faster rows a little ahead
-  axes(D, O, T, w, h, b){ const L = 44, top = 4, cw = (w - L - 4)/8, chh = (h - top - 40)/6, s = Math.min(cw, chh), nb = Math.floor(b/2), PER = ['1', '2', '4', '8', '∞', '3', '∞', '∞'];
+  axes(D, O, T, w, h, b, t, fl, ctx){ const L = 52, top = 4, chh = (h - top - 40)/6, s = Math.min((w - L - 8)/8, chh), nb = Math.floor(b/2), PER = ['1', '2', '4', '8', '∞', '3', '∞', '∞'];
+    const cp = Math.min((w - L - 8)/8, Math.max(s*1.1, 52)), total = cp*8, x0 = Math.max(L, L + (w - L - 8 - total)/2);   /* columns clustered: the 48 weave into one tissue, not eight sparse stacks */
+    const lx = x0 - 14;   /* labels ride just left of the band, not the far margin */
     if (!GRID_ORB.length) GRID_RS.forEach((r) => { let x = 0.37; for (let i = 0; i < 400; i++) x = r*x*(1 - x); const o = []; for (let i = 0; i < 64; i++) { x = r*x*(1 - x); o.push(x); } GRID_ORB.push(o); });
-    for (let a = 0; a < 8; a++) { const cx = L + (a + 0.5)*cw;
+    for (let a = 0; a < 8; a++) { const cx = x0 + (a + 0.5)*cp;
       for (let c = 0; c < 6; c++) { const cy = top + (c + 0.5)*chh, lead = Math.floor(nb*(0.97 + 0.012*c));
         for (let k = 0; k < 9; k++) { const v = GRID_ORB[a][(lead + k) % 64], sz = 0.15 + 0.85*kss(0.2, 0.95, v);
           D(cx + ((k % 3) - 1)*s*0.35, cy + (Math.floor(k/3) - 1)*s*0.26, Math.max(0.35, s*0.13*sz), 0.15 + a/8*0.6, 0); } }
       T(String(GRID_RS[a]), cx, h - 22); T(PER[a], cx, h - 6); }
-    T('slow', L - 6, top + chh*0.5 + 4, 'right'); T('fast', L - 6, top + chh*5.5 + 4, 'right'); T('r', L - 6, h - 22, 'right'); T('loop', L - 6, h - 6, 'right'); },
+    if (ctx) { ctx.save(); ctx.strokeStyle = 'rgba(159,176,194,.42)'; ctx.fillStyle = 'rgba(159,176,194,.42)'; ctx.lineWidth = 1;   /* r axis, steady → chaos */
+      const ya = h - 34, xa0 = x0 + cp*0.15, xa1 = x0 + total - cp*0.15;
+      ctx.beginPath(); ctx.moveTo(xa0, ya); ctx.lineTo(xa1, ya); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xa1 + 5, ya); ctx.lineTo(xa1 - 3, ya - 3.2); ctx.lineTo(xa1 - 3, ya + 3.2); ctx.closePath(); ctx.fill();
+      const xv = lx - 34, yv0 = top + chh*0.4, yv1 = top + chh*5.6;   /* pace axis, slow → fast */
+      ctx.beginPath(); ctx.moveTo(xv, yv0); ctx.lineTo(xv, yv1); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xv, yv1 + 5); ctx.lineTo(xv - 3.2, yv1 - 3); ctx.lineTo(xv + 3.2, yv1 - 3); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    T('slow', lx, top + chh*0.5 + 4, 'right'); T('fast', lx, top + chh*5.5 + 4, 'right'); T('r', lx, h - 22, 'right'); T('loop', lx, h - 6, 'right'); },
   /* 02: the wall, small. The 48 hearts as index.html runs them at rest (hBeat: x = r x (1 - x), gap = kLaw/hz: (0.9 + 0.2 x), 1.5 times longer when x < 0.05, early after x > 0.92 and late after that; hz = 0.9, breathing
      4.5% over a 32-beat phrase, times the pace; r wanders 0.006 round its place). Each copy's body is the clip at its own place in the loop (gridHearts: pace = 0.5*sqrt(1.07/beat)/5.2 loops a second, eased over 2 s; one palpitation at a time), 1.38 copy heights wide,
      the lighter of overlapping bodies kept (the wall is a torus, so edge copies meet the far side's), dimmed by its thirst. Drawn with the nearest frame and without the shader's contrast curve: a small copy, not the piece */
@@ -1557,14 +1555,23 @@ function drawBif(){
     for (const [t0, v] of tl.s.xs) { const a = PR.T - t0; if (a < 0 || a > 5) continue; const k = Math.exp(-0.8*a), r = (1.4 + 2.2*k)*(hot ? 1.35 : 1);
       if (tl.v === BUILT.r) { x.fillStyle = `rgba(159,176,194,${(0.25*k).toFixed(3)})`; x.beginPath(); x.arc(X(tl.v), Yx(v), r*2.4, 0, 6.2832); x.fill(); }
       x.fillStyle = rgb(mixc(BONE, [255, 255, 255], k), 0.3 + 0.7*k); x.beginPath(); x.arc(X(tl.v), Yx(v), r, 0, 6.2832); x.fill(); } }
-  if (performance.now() < RT.until) {                                                         // this page's heart, retuned
-    x.strokeStyle = 'rgba(159,176,194,.35)'; x.beginPath(); x.moveTo(Math.round(X(RT.r)) + 0.5, B.top); x.lineTo(Math.round(X(RT.r)) + 0.5, B.h); x.stroke();
+  { const held = performance.now() < RT.until, cr = tunedR();                                 // this page's live heart on the tree, always; the held r brighter
+    x.strokeStyle = held ? 'rgba(159,176,194,.35)' : 'rgba(159,176,194,.15)'; x.beginPath(); x.moveTo(Math.round(X(cr)) + 0.5, B.top); x.lineTo(Math.round(X(cr)) + 0.5, B.h); x.stroke();
     for (const [t0, r, v] of HB.xs) { const a = HT - t0; if (a < 0 || a > 6) continue; const k = Math.exp(-0.6*a); x.strokeStyle = `rgba(241,245,249,${(0.25 + 0.75*k).toFixed(3)})`; x.lineWidth = 1.2; x.beginPath(); x.arc(X(r), Yx(v), 2.5 + 2.5*k, 0, 6.2832); x.stroke(); } }
 }
-{ const fig = document.querySelector('figure.edge'); if (fig) { const inp = fig.querySelector('.drag'), mark = fig.querySelector('.mark'), val = fig.querySelector('.val');
-    const show = (r) => { mark.style.left = ((r - 3)*100).toFixed(1) + '%'; val.textContent = r.toFixed(2); };
-    inp.addEventListener('input', () => { RT.r = +inp.value; RT.until = performance.now() + 6000; show(RT.r); if (STILL) drawBif(); });
-    setInterval(() => { if (performance.now() >= RT.until && +inp.value !== 3.71) { inp.value = 3.71; show(3.71); if (STILL) drawBif(); } }, 400); } }   // let go, and six seconds later the page's heart is back at 3.71
+/* the chaos tree is the one tuning control (2026-11-30, Kat: "keep it simple as possible with chaos diagram as hero"). r is held where you drag it, so the page's heart stays at your r and the way back into the water carries it; the reset returns to the piece's own 3.71. */
+{ const fig = document.querySelector('figure.edge'); if (fig) { const inp = fig.querySelector('.drag'), mark = fig.querySelector('.mark'), val = fig.querySelector('.val'), reset = fig.querySelector('.asis');
+    const beat = fig.querySelector('.beat');
+    const DESC = (r) => r < 3 ? 'settles' : r < 3.45 ? 'repeats every 2' : r < 3.569 ? 'doubling · near the edge' : Math.abs(r - 3.83) < 0.025 ? 'a window of 3' : r < 3.8 ? 'never repeats · alive' : r < 3.95 ? 'restless' : 'static';
+    const show = (r) => { mark.style.left = ((r - 3)*100).toFixed(1) + '%'; val.textContent = r.toFixed(2); if (beat) beat.textContent = DESC(r); };
+    const tuneLive = (r) => { document.querySelectorAll('.live iframe, iframe[data-inside]').forEach((f) => { try { const b = f.contentWindow && f.contentWindow.__basin; if (b && b.tune) b.tune({ rm:Math.max(3.42, Math.min(4, r)) }); } catch (e) {} }); };   // the dial re-tunes the running live piece itself, same origin, eased half a second
+    const carry = () => { const on = Math.abs(RT.r - 3.71) > 0.001; if (reset) reset.disabled = !on;
+      document.querySelectorAll('a[data-piece="home"]').forEach((a) => { a.href = PIECE.home + (on ? '?rm=' + RT.r.toFixed(2) : ''); }); };
+    const set = (r) => { RT.r = r; RT.until = Math.abs(r - 3.71) > 0.001 ? Infinity : 0; inp.value = r; show(r); carry(); tuneLive(r); if (STILL) drawBif(); };   /* held: the page's heart stays at r (until Infinity) until the reset */
+    inp.addEventListener('input', () => { fig.classList.add('used'); set(+inp.value); });
+    if (reset) reset.addEventListener('click', () => { fig.classList.add('used'); set(3.71); });
+    document.querySelectorAll('.live iframe, iframe[data-inside]').forEach((f) => f.addEventListener('load', () => { if (Math.abs(RT.r - 3.71) > 0.001) setTimeout(() => tuneLive(RT.r), 400); }));   // a live piece that loads after you set r opens already at your r
+    carry(); } }
 
 // the notes and their marks light each other
 { const notes = new Map(); document.querySelectorAll('.note > b').forEach((n) => notes.set(n.textContent.trim(), n.parentElement));
