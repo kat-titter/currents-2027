@@ -561,9 +561,9 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <p class="lamx" data-r>the first build let five hearts stumble at once, each over in a third of a second, too fast to find. so the skip was slowed to 6 s and given the wall to itself: one body, then 4 s of rest before the next.</p>
 <p class="lamx" data-r>nobody has measured whether this wall hypnotises. the studies say: hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">7</sup> and people coming out of it guess the time short.<sup class="fn">8</sup> a change slow enough passes unseen.<sup class="fn">9</sup> so the wall keeps slow hearts and counts your time for you. nothing flashes — light never jumps, only pace — well under the seizure rule.<sup class="fn">10</sup></p>
 </details>
+<figure class="gfig pal" data-r><canvas class="g" data-g="pal" role="img" aria-label="nine bodies of the clip, three by three. the middle one has a palpitation: it runs slowly backwards through its loop for 3 seconds, then forwards at nearly twice its pace for 3 seconds, a little lighter the while, the eight round it a quarter darker; then all nine rest"></canvas><div class="ph mono" aria-hidden="true"></div><figcaption class="mono">early = x &gt; 0.92<br>x: this page's heart, the trace below</figcaption></figure>
 </div>
 <div class="sd">
-<figure class="gfig pal" data-r><canvas class="g" data-g="pal" role="img" aria-label="nine bodies of the clip, three by three. the middle one has a palpitation: it runs slowly backwards through its loop for 3 seconds, then forwards at nearly twice its pace for 3 seconds, a little lighter the while, the eight round it a quarter darker; then all nine rest"></canvas><div class="ph mono" aria-hidden="true"></div><figcaption class="mono">early = x &gt; 0.92<br>x: this page's heart, the trace below</figcaption></figure>
 <aside class="note" data-r><b>7</b>57 people scanned in hypnosis: focused attention and a lack of self-consciousness mark the state. <span class="mono">jiang, white, greicius, waelde and spiegel, 2017, <a href="https://doi.org/10.1093/cercor/bhw220">doi:10.1093/cercor/bhw220</a></span></aside>
 <aside class="note" data-r><b>8</b>435 people guessed their time under hypnosis 41% short, an ordinary stretch 14% short. <span class="mono">bowers and brenneman, 1979, <a href="https://doi.org/10.1080/00207147908407540">doi:10.1080/00207147908407540</a></span></aside>
 <aside class="note" data-r><b>9</b>when a change is gradual enough, even a large one can go undetected. <span class="mono">simons, franconeri and reimer, 2000, <a href="https://doi.org/10.1068/p3104">doi:10.1068/p3104</a></span></aside>
@@ -1289,14 +1289,23 @@ const GLY = {
   // 06: the grid's two axes, as index.html gridAssign lays them on a wide screen: r along the long side (GRID_RS, each copy's heart looping every 1, 2, 4, 8 beats,
   // never, 3, never), the pace along the short (tf = 1 + 0.06 (b/(nb − 1) − 0.5)). Each copy a 3 x 3 cluster whose dots take its heart's last nine beats: a steady
   // copy's dots all one size, a looping one repeats, a chaotic one never does. A new beat on each of this page's beats, the faster rows a little ahead
-  axes(D, O, T, w, h, b){ const L = 44, top = 4, cw = (w - L - 4)/8, chh = (h - top - 40)/6, s = Math.min(cw, chh), nb = Math.floor(b/2), PER = ['1', '2', '4', '8', '∞', '3', '∞', '∞'];
+  axes(D, O, T, w, h, b, t, fl, ctx){ const L = 52, top = 4, chh = (h - top - 40)/6, s = Math.min((w - L - 8)/8, chh), nb = Math.floor(b/2), PER = ['1', '2', '4', '8', '∞', '3', '∞', '∞'];
+    const cp = Math.min((w - L - 8)/8, Math.max(s*1.1, 52)), total = cp*8, x0 = Math.max(L, L + (w - L - 8 - total)/2);   /* columns clustered: the 48 weave into one tissue, not eight sparse stacks */
+    const lx = x0 - 14;   /* labels ride just left of the band, not the far margin */
     if (!GRID_ORB.length) GRID_RS.forEach((r) => { let x = 0.37; for (let i = 0; i < 400; i++) x = r*x*(1 - x); const o = []; for (let i = 0; i < 64; i++) { x = r*x*(1 - x); o.push(x); } GRID_ORB.push(o); });
-    for (let a = 0; a < 8; a++) { const cx = L + (a + 0.5)*cw;
+    for (let a = 0; a < 8; a++) { const cx = x0 + (a + 0.5)*cp;
       for (let c = 0; c < 6; c++) { const cy = top + (c + 0.5)*chh, lead = Math.floor(nb*(0.97 + 0.012*c));
         for (let k = 0; k < 9; k++) { const v = GRID_ORB[a][(lead + k) % 64], sz = 0.15 + 0.85*kss(0.2, 0.95, v);
           D(cx + ((k % 3) - 1)*s*0.35, cy + (Math.floor(k/3) - 1)*s*0.26, Math.max(0.35, s*0.13*sz), 0.15 + a/8*0.6, 0); } }
       T(String(GRID_RS[a]), cx, h - 22); T(PER[a], cx, h - 6); }
-    T('slow', L - 6, top + chh*0.5 + 4, 'right'); T('fast', L - 6, top + chh*5.5 + 4, 'right'); T('r', L - 6, h - 22, 'right'); T('loop', L - 6, h - 6, 'right'); },
+    if (ctx) { ctx.save(); ctx.strokeStyle = 'rgba(159,176,194,.42)'; ctx.fillStyle = 'rgba(159,176,194,.42)'; ctx.lineWidth = 1;   /* r axis, steady → chaos */
+      const ya = h - 34, xa0 = x0 + cp*0.15, xa1 = x0 + total - cp*0.15;
+      ctx.beginPath(); ctx.moveTo(xa0, ya); ctx.lineTo(xa1, ya); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xa1 + 5, ya); ctx.lineTo(xa1 - 3, ya - 3.2); ctx.lineTo(xa1 - 3, ya + 3.2); ctx.closePath(); ctx.fill();
+      const xv = lx - 34, yv0 = top + chh*0.4, yv1 = top + chh*5.6;   /* pace axis, slow → fast */
+      ctx.beginPath(); ctx.moveTo(xv, yv0); ctx.lineTo(xv, yv1); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(xv, yv1 + 5); ctx.lineTo(xv - 3.2, yv1 - 3); ctx.lineTo(xv + 3.2, yv1 - 3); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    T('slow', lx, top + chh*0.5 + 4, 'right'); T('fast', lx, top + chh*5.5 + 4, 'right'); T('r', lx, h - 22, 'right'); T('loop', lx, h - 6, 'right'); },
   /* 02: the wall, small. The 48 hearts as index.html runs them at rest (hBeat: x = r x (1 - x), gap = kLaw/hz: (0.9 + 0.2 x), 1.5 times longer when x < 0.05, early after x > 0.92 and late after that; hz = 0.9, breathing
      4.5% over a 32-beat phrase, times the pace; r wanders 0.006 round its place). Each copy's body is the clip at its own place in the loop (gridHearts: pace = 0.5*sqrt(1.07/beat)/5.2 loops a second, eased over 2 s; one palpitation at a time), 1.38 copy heights wide,
      the lighter of overlapping bodies kept (the wall is a torus, so edge copies meet the far side's), dimmed by its thirst. Drawn with the nearest frame and without the shader's contrast curve: a small copy, not the piece */
