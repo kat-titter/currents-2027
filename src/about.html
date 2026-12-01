@@ -1540,11 +1540,13 @@ function drawBif(){
     const beat = fig.querySelector('.beat');
     const DESC = (r) => r < 3 ? 'settles' : r < 3.45 ? 'repeats every 2' : r < 3.569 ? 'doubling · near the edge' : Math.abs(r - 3.83) < 0.025 ? 'a window of 3' : r < 3.8 ? 'never repeats · alive' : r < 3.95 ? 'restless' : 'static';
     const show = (r) => { mark.style.left = ((r - 3)*100).toFixed(1) + '%'; val.textContent = r.toFixed(2); if (beat) beat.textContent = DESC(r); };
+    const tuneLive = (r) => { document.querySelectorAll('.live iframe, iframe[data-inside]').forEach((f) => { try { const b = f.contentWindow && f.contentWindow.__basin; if (b && b.tune) b.tune({ rm:Math.max(3.42, Math.min(4, r)) }); } catch (e) {} }); };   // the dial re-tunes the running live piece itself, same origin, eased half a second
     const carry = () => { const on = Math.abs(RT.r - 3.71) > 0.001; if (reset) reset.disabled = !on;
       document.querySelectorAll('a[data-piece="home"]').forEach((a) => { a.href = PIECE.home + (on ? '?rm=' + RT.r.toFixed(2) : ''); }); };
-    const set = (r) => { RT.r = r; RT.until = Math.abs(r - 3.71) > 0.001 ? Infinity : 0; inp.value = r; show(r); carry(); if (STILL) drawBif(); };   /* held: the page's heart stays at r (until Infinity) until the reset */
+    const set = (r) => { RT.r = r; RT.until = Math.abs(r - 3.71) > 0.001 ? Infinity : 0; inp.value = r; show(r); carry(); tuneLive(r); if (STILL) drawBif(); };   /* held: the page's heart stays at r (until Infinity) until the reset */
     inp.addEventListener('input', () => { fig.classList.add('used'); set(+inp.value); });
     if (reset) reset.addEventListener('click', () => { fig.classList.add('used'); set(3.71); });
+    document.querySelectorAll('.live iframe, iframe[data-inside]').forEach((f) => f.addEventListener('load', () => { if (Math.abs(RT.r - 3.71) > 0.001) setTimeout(() => tuneLive(RT.r), 400); }));   // a live piece that loads after you set r opens already at your r
     carry(); } }
 
 // the notes and their marks light each other
