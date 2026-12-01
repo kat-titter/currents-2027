@@ -1216,10 +1216,11 @@ function gridAssign(c, rows){                         // which copy steps which 
     h.r0 = gridR(na > 1 ? a/(na - 1) : 0.5); h.tf = (1 + 0.06*(nb > 1 ? b/(nb - 1) - 0.5 : 0))*(1 + 0.05*(kh(i*0.77 + 0.4) - 0.5)); });   // and each its own pace, a hair off its row's
   grid.cr = c; grid.hearts.forEach((h, i) => { h.ink = h.inkT = dryAt(i); });   // laid out anew, each copy starts as dry as the drift has it now, with no easing from the old layout
 }
-function gridLayout(){                                // as many columns as make each basin largest, packed tight; then the camera, in or out of one of them
+function gridLayout(){                                // the grid whose cells are nearest square: the body is one square clip, so square cells tile it with no black gutter between columns or rows (on a desk this is 8 x 6, the documented wall)
   const w = view.w, h = view.h; let g = null;
-  for (const c of [1, 2, 3, 4, 6, 8, 12, 16, 24, 48]) { const r = GRID_N/c, cw = w/c, ch = h/r, m = GRID_MARGIN*Math.min(cw, ch)/2, S = Math.max((cw/2 + m)/(BX - 0.045), (ch/2 + m)/(BY - 0.045)); if (!g || S < g.S) g = { c, r, cw, ch, S, m }; }
-  // no borders: each copy covers its cell and m beyond it on every side, where its dots and its neighbour's interleave (gridDraw, uCW). The columns that crop the basin least win
+  for (const c of [1, 2, 3, 4, 6, 8, 12, 16, 24, 48]) { const r = GRID_N/c, cw = w/c, ch = h/r, m = GRID_MARGIN*Math.min(cw, ch)/2, S = Math.max((cw/2 + m)/(BX - 0.045), (ch/2 + m)/(BY - 0.045)), sq = Math.abs(Math.log(cw/ch));
+    if (!g || sq < g.sq - 1e-6 || (Math.abs(sq - g.sq) < 1e-6 && S < g.S)) g = { c, r, cw, ch, S, m, sq }; }
+  // no borders: each copy covers its cell and m beyond it on every side, where its dots and its neighbour's interleave (gridDraw, uCW). Square cells make the square body weave both ways; a 4:3 basin in a square cell letterboxes only inside a copy, where the fall uses g.full
   if (g.c !== grid.cr) gridAssign(g.c, g.r);
   g.full = 1.02*Math.max(w/(2*BX), h/(2*BY));         // inside, a copy fills the screen
   const wrap = (v, n) => ((v % n) + n) % n, at = [];   // the wall is a torus: past each edge lie the copies of the far edge (off the screen until ?nav=lost moves them, or a fall bends them in)
