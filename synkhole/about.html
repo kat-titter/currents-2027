@@ -111,6 +111,17 @@
   .ring { width:13px; height:13px; flex:none; border-radius:50%; background:var(--film); align-self:center;
     -webkit-mask:radial-gradient(circle, transparent 5px, #000 5.5px, #000 6.2px, transparent 6.7px); mask:radial-gradient(circle, transparent 5px, #000 5.5px, #000 6.2px, transparent 6.7px); }
   p { margin:0 0 1.05em; }
+  /* the first screen's heart as the way home: a round hit area laid over the body each frame by field(); the piece's own pearl ring breathes up on hover or focus, the only cue, no other chrome */
+  #home { position:fixed; z-index:6; border-radius:50%; cursor:pointer; opacity:0; pointer-events:none; -webkit-tap-highlight-color:transparent; }
+  #home i { position:absolute; inset:-8%; border-radius:50%; opacity:0; transition:opacity .6s ease; background:radial-gradient(circle, transparent 52%, rgba(159,176,194,.26) 60%, rgba(159,176,194,.12) 71%, transparent 84%); }   /* a soft pearl halo round the body's rim, on the black outside it, as the piece lights every drain */
+  #home:hover i, #home:focus-visible i { opacity:1; }
+  #home:focus-visible { outline:none; }
+  @media print, (prefers-reduced-motion:reduce) { #home i { transition:none; } }
+  /* the way out at the end: the drop again, leading the one plain line that opens the live piece (the same pearl mark as the first screen's portal) */
+  .say.out { font-size:21px; }
+  .say.out a { display:inline-flex; align-items:baseline; gap:.5em; text-decoration:none; color:var(--bone); }
+  .say.out a:hover, .say.out a:focus-visible { color:#fff; }
+  .say.out .ring { align-self:center; }
   .quiet { color:var(--dim); }
   .say { font-size:19px; line-height:1.42; font-weight:300; color:var(--bone); }
   .tx > .say:not(:first-child) { margin-top:1.5em; }
@@ -477,6 +488,8 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </head>
 <body>
 <canvas id="field" aria-hidden="true"></canvas>
+<!-- the body you fell through to get here is the way back: the first screen's heart is a round portal, placed over it each frame by field() from window.__field. click it and the wall of 48 comes up again (the same LEAVE melt as the text links); the loop closes. no chrome: only a cursor and, on hover or focus, the pearl ring the piece draws round every drain -->
+<a id="home" data-piece="home" href="index.html" aria-label="back into the wall of 48 hearts"><i aria-hidden="true"></i></a>
 <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <nav class="bar mono"><span><span class="who">katherine titterton, for </span><a href="https://currentsnewmedia.org/">currents 2027</a><span class="far">, el museo cultural de santa fe, june 2027</span></span><span id="count" aria-hidden="true">00 / 07</span></nav>
 <p id="lost" class="mono" aria-hidden="true">lost = <b>00:00</b></p>
@@ -820,7 +833,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <h2 class="kick"><span class="mono">++</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">c</i><span class="br">]</span>lock</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">live</span><span class="two">clock / lock</span></span></h2>
 <div class="pair">
 <div class="tx">
-<p class="say" data-r>this is <a data-piece="home" href="index.html">the piece in a browser</a>, not a recording.</p>
+<p class="say out" data-r><a data-piece="home" href="index.html"><span class="ring" aria-hidden="true"></span>dive into the piece, live</a> — a browser, not a recording.</p>
 </div>
 </div>
 <div class="live full" data-r><iframe data-piece="frame" loading="lazy" title="the piece, live: one body printed 48 times, each copy on its own heart, a step further from steady than the last. tap a body to go in, to a basin of dots of light round its drain; tap the drain to fall through, pull from the drain to the rim to climb out; press and hold to reach into the water."></iframe></div>
@@ -876,6 +889,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 'use strict';
 const PIECE = { frame:'index.html', home:'https://kat-titter.github.io/currents-2027/synkhole/', code:'https://github.com/kat-titter/currents-2027' };
 document.querySelectorAll('[data-piece]').forEach((el) => { el[el.tagName === 'IFRAME' ? 'src' : 'href'] = PIECE[el.getAttribute('data-piece')]; });
+const HOMEP = document.getElementById('home');   // the first screen's heart, made the way home: field() lays it over the body each frame
 // the way back is the same crossing the other way: the words sink and the field of dots wells up as it lies on the opening screen (field(), LEAVE), which is the field the piece's melt draws
 // as the piece draws it; the page changes between those two frames, and there the wall's bodies come up out of the field (index.html meltBack). No dark between.
 const LEAVE = { on:false, t0:0 };
@@ -1025,6 +1039,8 @@ function field(t){
   const RH = fromL ? mixF(FROM.r, RH1) : RH1, E = fromL ? mixF(FROM.E, E1) : E1, hx = fromL ? mixF(FROM.x, hx1) : hx1, hy = (fromL ? mixF(FROM.y, hy1) : hy1) - sy;   // just come from the piece: from its last body's place and size to this page's own
   const on = hy > -E*4 && hy < H + E*4;
   window.__field = { x:hx, y:hy, r:RH, E, P, sized:W + 'x' + H, from:FROM, left:fromL };   // for the checks: the hole and the pitch this frame, and the window it was laid out for. The piece draws this same field in its melt to this page (index.html aboutHole), and check.mjs holds the two together at several window sizes
+  if (HOMEP && !LEAVE.on) { const rr = E*1.5, vis = on && scrollY < H*0.92;   // the way home sits over the first screen's body; once you scroll past it the body is gone, so is the portal
+    const st = HOMEP.style; st.left = (hx - rr) + 'px'; st.top = (hy - rr) + 'px'; st.width = st.height = (2*rr) + 'px'; st.opacity = vis ? '1' : '0'; st.pointerEvents = vis ? 'auto' : 'none'; }
   const tw = 0.9 + 0.35*Math.sin(t*0.043), calm = 1 - 0.55*Math.min(1, sy/(H*0.8));
   for (let i = 0; i < NB*NA; i++) paths[i] = new Path2D();
   const rs = [];                                                                // the words on screen: the dots part round them, as the water parts round a hand
@@ -1557,7 +1573,9 @@ function drawBif(){
       x.fillStyle = rgb(mixc(BONE, [255, 255, 255], k), 0.3 + 0.7*k); x.beginPath(); x.arc(X(tl.v), Yx(v), r, 0, 6.2832); x.fill(); } }
   { const held = performance.now() < RT.until, cr = tunedR();                                 // this page's live heart on the tree, always; the held r brighter
     x.strokeStyle = held ? 'rgba(159,176,194,.35)' : 'rgba(159,176,194,.15)'; x.beginPath(); x.moveTo(Math.round(X(cr)) + 0.5, B.top); x.lineTo(Math.round(X(cr)) + 0.5, B.h); x.stroke();
-    for (const [t0, r, v] of HB.xs) { const a = HT - t0; if (a < 0 || a > 6) continue; const k = Math.exp(-0.6*a); x.strokeStyle = `rgba(241,245,249,${(0.25 + 0.75*k).toFixed(3)})`; x.lineWidth = 1.2; x.beginPath(); x.arc(X(r), Yx(v), 2.5 + 2.5*k, 0, 6.2832); x.stroke(); } }
+    for (const [t0, r, v] of HB.xs) { const a = HT - t0; if (a < 0 || a > 6) continue; const k = Math.exp(-0.6*a); x.strokeStyle = `rgba(241,245,249,${(0.25 + 0.75*k).toFixed(3)})`; x.lineWidth = 1.2; x.beginPath(); x.arc(X(r), Yx(v), 2.5 + 2.5*k, 0, 6.2832); x.stroke(); }
+    const pz = Math.exp(-3.4*beatAge());                                              // the heart now: a bright filled dot at (r, x) that swells on each beat. it sits on one point at low r and scatters across the band at high r, so the behaviour is seen, not told
+    x.fillStyle = `rgba(241,245,249,${(0.55 + 0.45*pz).toFixed(3)})`; x.beginPath(); x.arc(X(cr), Yx(HB.lx), 2.3 + 3.6*pz, 0, 6.2832); x.fill(); }
 }
 /* the chaos tree is the one tuning control (2026-11-30, Kat: "keep it simple as possible with chaos diagram as hero"). r is held where you drag it, so the page's heart stays at your r and the way back into the water carries it; the reset returns to the piece's own 3.71. */
 { const fig = document.querySelector('figure.edge'); if (fig) { const inp = fig.querySelector('.drag'), mark = fig.querySelector('.mark'), val = fig.querySelector('.val'), reset = fig.querySelector('.asis');
