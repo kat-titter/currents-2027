@@ -118,10 +118,16 @@
   .verse { margin:1.3em 0 1.5em; font:300 clamp(21px,2.5vw,26px)/1.46 var(--serif); letter-spacing:-.012em; color:var(--bone); }
   .verse span { display:block; } .verse span:nth-child(2) { padding-left:1.4em; } .verse span:nth-child(3) { padding-left:2.8em; }
   .pull { margin:1em 0 1.1em; font:300 clamp(27px,3.6vw,42px)/1.08 var(--serif); letter-spacing:-.022em; color:var(--bone); }
+  .quote { margin:1.3em 0 1.6em; padding:.46em .66em .52em; background:var(--bone); color:var(--ink); font:400 clamp(17px,2vw,23px)/1.26 var(--serif); letter-spacing:-.01em; max-width:40ch; text-shadow:none; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   .hl { color:var(--bone); box-shadow:inset 0 -.46em 0 rgba(159,176,194,.17); }
   main .tx b, main .tx strong { font-weight:600; color:var(--bone); }
   main .tx em { font-style:italic; color:var(--bone); }
   @media print { .hl { box-shadow:none; text-decoration:underline; text-decoration-color:rgba(0,0,0,.4); } }
+  /* blur text into figure: a round live window of the piece the prose wraps around */
+  .blob { float:right; width:clamp(128px, 15vw, 196px); aspect-ratio:1; margin:.15em -.3em .5em 1.3em; shape-outside:circle(52%); -webkit-clip-path:circle(50%); clip-path:circle(50%); }
+  .blob.l { float:left; margin:.15em 1.3em .5em -.3em; }
+  .blob canvas { width:100%; height:100%; display:block; }
+  @media (max-width:720px) { .blob { width:38vw; } }
 
   /* the opening */
   .hero { --hb:13vh; min-height:100vh; margin:0; display:flex; flex-direction:column; justify-content:flex-end; padding:0 48px var(--hb); }
@@ -510,7 +516,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <p class="verse" data-r><span>one heartbeat,</span><span>printed 48 times,</span><span>tuned to the edge of chaos.</span></p>
 <p data-r>under the glass, a heartbeat with nobody in it: a ball of white membranes round a black hole. <em>a cell, an eye, a heart; none of them, quite.</em> i made it in midjourney — one loop, 5.2 s, the length of a breath<sup class="fn">1</sup> — <b>a pulse with no blood.</b> [s[i|y]n[k][w]hole is that heartbeat, printed 48 times in a steel basin, each body stepped from steady, through doubling, <span class="hl">into chaos</span>. now and then, one skips.</p>
 <p data-r>warhol pulled 50 marilyns from one photograph, and the ink never landed the same way twice.<sup class="fn">2</sup> his trick was insistence, the way techno insists: <em>repeat a thing until it turns beautiful.</em> the uncanny lives between neighbours — one small step, and the system behaves like <span class="hl">someone else</span>.</p>
-<p class="pull" data-r>the most beautiful things usually have something nasty about them.</p>
+<p class="quote" data-r>the most beautiful things usually have something nasty about them.</p>
 <p data-r>by day i image cells, and teach machines to find where one ends. a machine drew this body, and <em>i can't find where it ends.</em> tap one and you fall into its hole, where time goes missing. endless feeds have no bottom; this hole does — its water runs thin, never out, and you climb back up.</p>
 <p class="quiet" data-r>three ais made it with me: midjourney drew the heartbeat and set it beating; claude wrote the code and drafted these words, i set the thesis and kept or cut the rest; stable diffusion 1.5 dreamed the water inside each copy on my laptop.</p>
 </div>
