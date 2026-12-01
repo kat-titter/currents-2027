@@ -130,7 +130,6 @@
   @media (prefers-reduced-motion:reduce) { .hero h1 .ch { transition:none; } }
   .hero h1 .k { font-family:"Cormorant Garamond", "Iowan Old Style", Georgia, serif; font-size:1.32em; line-height:0; font-style:italic; background:linear-gradient(100deg, #f1f5f9, #b4c0cd 50%, #dbe2ea); -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:.04em; }
   .hero .sub { margin:calc(clamp(42px, 10.4vw, 190px)*.24) 0 0 .08em; font:300 italic clamp(24px, 2.6vw, 36px)/1 var(--serif); color:var(--text); }
-  .hero .lede { margin:calc(clamp(42px, 10.4vw, 190px)*.3) 0 0 .1em; max-width:24em; color:var(--dim); font-size:19px; }
   /* the first screen: the title, one sentence, one line that says what you found, the eye and its heartbeat. The page's furniture (who and where, the counter, the clock, the trace's label) waits until you scroll */
   .hero .sync { margin:1.4em 0 0 .15em; } @media screen { .hero .sync { display:none; } }   /* the epigraph: printed in the description, off the bare first screen */
   @media screen { .bar, #lost, #ekgl { transition:opacity 1.4s ease; } .at-top .bar, .at-top #lost, .at-top #ekgl { opacity:0; } .at-top .bar a, .at-top .bar span { pointer-events:none; } .at-top .bar:focus-within { opacity:1; } }   /* a keyboard that lands on the bar's link sees the whole bar */
@@ -152,9 +151,8 @@
   @media (min-width:961px) {
     .hero { min-height:0; display:block; max-width:var(--page); margin:0 auto; padding:clamp(100px, 13vh, 124px) var(--side) 0; }
     .hero h1 { font-size:clamp(48px, 5vw, 64px); } .hero h1 br { display:none; }
-    .hero .lede { margin:22px 0 0 .1em; font-size:17.5px; }
     .hero .cue { display:none; }
-    .thesis { margin-top:clamp(48px, 9vh, 92px); }
+    .thesis { margin-top:clamp(120px, 18vh, 160px); }   /* the seven steps start under the heart, which reaches 301 px down */
   }
   pre.code { margin:1.4em 0 1.6em; padding:0 0 0 14px; border-left:1px solid rgba(223,229,236,.22); font:400 12.5px/1.75 var(--mono); letter-spacing:.02em; color:var(--bone); white-space:pre-wrap; counter-reset:ln; }
   pre.code span { display:block; padding-left:2.4em; text-indent:-2.4em; } pre.code span::before { counter-increment:ln; content:counter(ln); display:inline-block; width:2.4em; text-indent:0; color:#7d8590; }
@@ -237,9 +235,30 @@
   .supply dt { color:var(--bone); } .supply dd { margin:0; color:var(--dim); font-size:16px; }
 
   /* the live piece */
-  .live { position:relative; aspect-ratio:4/3; margin:.6em auto 0; width:min(100%, 1180px);   /* no edge: the piece fades into the field of dots */
-    -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 48%, rgba(0,0,0,.55) 70%, transparent 98%); mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 48%, rgba(0,0,0,.55) 70%, transparent 98%); }
+  .live { position:relative; width:100vw; margin:.6em 0 0 calc(50% - 50vw); height:min(88vh, 62vw); min-height:70vw;   /* the full width of the window: black fades into the piece at the top and the piece into black at the foot */
+    -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image:linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%); }
+  @media (min-width:700px) { .live { min-height:0; } }
   .live iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; }
+  /* drawn in place of plain tables (2026-11-30): lambda as bars either side of the line lambda = 0; each tuned number as a ledge between too little and too much */
+  .lam { margin:0 0 1.6em; } .lam ol { margin:0; } .lam li, .lamh { display:grid; grid-template-columns:3.2em 4.6em minmax(0, 1fr) 6.2em; column-gap:10px; align-items:center; }
+  .lamh { margin:0 0 4px; color:var(--dim); } .lamh .ends { display:flex; justify-content:space-between; } .lamh .ends span:nth-child(2) { color:var(--bone); }
+  .lam li { padding:9px 0 7px; align-items:center; border-top:1px solid rgba(223,229,236,.10); color:var(--dim); font-size:12.5px; } .lam li b { font-weight:400; color:var(--bone); } .lam li.own b, .lam li.own em { color:#fff; }
+  .lam .lbar { position:relative; height:9px; } .lam .lbar::before { content:""; position:absolute; left:50%; top:-5px; bottom:-5px; width:1px; background:rgba(223,229,236,.35); }
+  .lam .lbar i { position:absolute; top:0; bottom:0; min-width:2px; border-radius:0 5px 5px 0; background:var(--bone); } .lam .lbar i[style^="right"] { border-radius:5px 0 0 5px; background:#7d8590; }
+  .lam li em { grid-column:3 / 5; font-style:italic; padding-top:6px; }
+  .ledge { margin:1.6em 0 2em; } .ledge li { display:grid; grid-template-columns:12em minmax(0, 1fr) minmax(8em, 1.1fr) minmax(0, 1fr); column-gap:14px; align-items:center; padding:9px 0; border-top:1px solid rgba(223,229,236,.10); font-size:13px; color:var(--dim); }
+  .ledge li.hd { border-top:0; padding:0 0 4px; font-size:11px; letter-spacing:.08em; } .ledge b { font-weight:400; color:var(--bone); } .ledge .lo { text-align:right; }
+  .ledge .trk { position:relative; height:1.7em; display:grid; place-items:center; } .ledge li:not(.hd) .trk::before { content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:linear-gradient(90deg, rgba(223,229,236,.12), rgba(223,229,236,.6) 50%, rgba(223,229,236,.12)); }
+  .ledge .trk i { position:relative; font-style:normal; color:var(--ink); background:var(--bone); border-radius:9px; padding:0 9px; white-space:nowrap; text-shadow:none; }
+  @media (max-width:600px) { .ledge li { grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); row-gap:3px; } .ledge li b { grid-column:1 / -1; } .ledge li.hd b { display:none; } .ledge .trk { min-width:5.5em; } .lam li, .lamh { grid-template-columns:2.8em 3.4em minmax(0, 1fr) 5.6em; column-gap:6px; } }
+  .tries .takes { font-style:normal; }
+  /* who made a step: ai on a filled chip, ink on bone; not ai on an outlined one (2026-11-30: the bare words were hard to tell apart) */
+  .steps .ai, .steps .ai.on { display:inline-block; margin-left:.7em; padding:3px 8px 2px; border-radius:9px; font:400 11px/1.2 var(--mono); letter-spacing:.06em; text-shadow:none; vertical-align:2px; }
+  .steps .ai { color:var(--bone); box-shadow:inset 0 0 0 1px rgba(223,229,236,.45); } .steps .ai.on { color:var(--ink); background:var(--bone); box-shadow:none; }
+  @media print { .steps .ai { box-shadow:none !important; border:1px solid #888; } main ol.steps .ai.on, .ledge .trk i { color:#030304 !important; background:#dfe5ec !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; } .lam .lbar i { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+  /* 06: the inside of a copy, the piece itself in a frame (script: iframe[data-inside]) */
+  .inside .frame { position:relative; aspect-ratio:4/3; border-radius:8px; overflow:hidden; background:#000; } .inside iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; }
+  .still .inside { display:none; } @media print { .inside { display:none !important; } } @media (prefers-reduced-motion:reduce) { .inside { display:none; } }
   /* bracket words: a bracket hides a letter; take it out and the word says something else. hover or focus shows both readings */
   .kick .bw { font:300 italic 21px/1 var(--serif); color:var(--bone); letter-spacing:.01em; outline-offset:6px; }
   .kick .bw .br { font-style:normal; color:var(--dim); }
@@ -290,7 +309,6 @@
     .frame i:nth-child(1), .frame i:nth-child(3) { left:10px; } .frame i:nth-child(2), .frame i:nth-child(4) { right:10px; }
     .frame i:nth-child(1), .frame i:nth-child(2) { top:10px; } .frame i:nth-child(3), .frame i:nth-child(4) { bottom:10px; }
     .hero { --hb:17vh; padding:0 20px var(--hb); } .bar .far, .bar .who { display:none; } .hero .cue { left:20px; right:20px; transform:none; text-align:right; white-space:normal; } .hero .cue::after { margin-right:0; }
-    .hero .lede { font-size:19px; }
     .say { font-size:17px; letter-spacing:-.04em; }   /* mono: 9.5 px a letter, so the longest of these lines (66 letters) holds to two lines at 375 px */
     .row { grid-template-columns:minmax(0, 1fr); gap:28px; } .row.two { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
     .steps li { grid-template-columns:2.6em minmax(0, 1fr); }
@@ -438,7 +456,6 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <main>
 <section class="hero" id="top">
   <h1>[s[i|y]n[<span class="k">k</span>]<br>[w]hole</h1>
-  <p class="lede">one alien heartbeat × 48,<br>each round a black hole.</p>
   <p class="mono sync">sync == sink</p>
   <p class="cue mono" aria-hidden="true"></p>
 </section>
@@ -534,19 +551,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </div>
 <div class="sd">
 <aside class="note" data-r><b>4</b>after siddhartha mukherjee's the song of the cell: a body as a citizenship of cells, each one alive, all of them cooperating.</aside>
-<table class="moves" data-r>
-  <thead><tr><th>r</th><th>loops every</th><th>λ</th><th>reads as</th></tr></thead>
-  <tbody>
-    <tr><td>2.9</td><td data-h="loops every">1 beat</td><td data-h="λ">−0.11</td><td data-h="reads as">a metronome</td></tr>
-    <tr><td>3.2</td><td data-h="loops every">2</td><td data-h="λ">−0.92</td><td data-h="reads as">long, short</td></tr>
-    <tr><td>3.45</td><td data-h="loops every">4</td><td data-h="λ">0.00</td><td data-h="reads as">on a seam, about to double</td></tr>
-    <tr><td>3.56</td><td data-h="loops every">8</td><td data-h="λ">−0.08</td><td data-h="reads as">the last loop before the edge</td></tr>
-    <tr><td>3.71</td><td data-h="loops every">never</td><td data-h="λ">+0.36</td><td data-h="reads as">the piece's own heart: alive</td></tr>
-    <tr><td>3.83</td><td data-h="loops every">3</td><td data-h="λ">−0.37</td><td data-h="reads as">a window of order inside chaos</td></tr>
-    <tr><td>3.92</td><td data-h="loops every">never</td><td data-h="λ">+0.53</td><td data-h="reads as">restless</td></tr>
-    <tr><td>4.0</td><td data-h="loops every">never</td><td data-h="λ">+0.69 = ln 2</td><td data-h="reads as">static: every beat forgets one bit</td></tr>
-  </tbody>
-</table>
+<figure class="lam" data-r><p class="mono lamh" aria-hidden="true"><span>r</span><span>loops every</span><span class="ends"><span>in step</span><span>λ = 0</span><span>apart</span></span></p><ol class="mono"><li><b>2.9</b><span class="lp">1 beat</span><span class="lbar" role="img" aria-label="λ −0.11"><i style="right:50%; width:5.5%"></i></span><span class="lv">−0.11</span><em>a metronome</em></li><li><b>3.2</b><span class="lp">2</span><span class="lbar" role="img" aria-label="λ −0.92"><i style="right:50%; width:46.0%"></i></span><span class="lv">−0.92</span><em>long, short</em></li><li><b>3.45</b><span class="lp">4</span><span class="lbar" role="img" aria-label="λ 0.00"><i style="left:50%; width:0.0%"></i></span><span class="lv">0.00</span><em>on a seam, about to double</em></li><li><b>3.56</b><span class="lp">8</span><span class="lbar" role="img" aria-label="λ −0.08"><i style="right:50%; width:4.0%"></i></span><span class="lv">−0.08</span><em>the last loop before the edge</em></li><li class="own"><b>3.71</b><span class="lp">never</span><span class="lbar" role="img" aria-label="λ +0.36"><i style="left:50%; width:18.0%"></i></span><span class="lv">+0.36</span><em>the piece's own heart: alive</em></li><li><b>3.83</b><span class="lp">3</span><span class="lbar" role="img" aria-label="λ −0.37"><i style="right:50%; width:18.5%"></i></span><span class="lv">−0.37</span><em>a window of order inside chaos</em></li><li><b>3.92</b><span class="lp">never</span><span class="lbar" role="img" aria-label="λ +0.53"><i style="left:50%; width:26.5%"></i></span><span class="lv">+0.53</span><em>restless</em></li><li><b>4.0</b><span class="lp">never</span><span class="lbar" role="img" aria-label="λ +0.69 = ln 2"><i style="left:50%; width:34.5%"></i></span><span class="lv">+0.69 = ln 2</span><em>static: every beat forgets one bit</em></li></ol></figure>
 <aside class="note" data-r><b>5</b>λ is the average of ln |r (1 − 2x)| along the heart's own beats, worked out here over 200,000 of them. the map and its doubling: <span class="mono">may, 1976, <a href="https://doi.org/10.1038/261459a0">doi:10.1038/261459a0</a>; feigenbaum, 1978, <a href="https://doi.org/10.1007/BF01020332">doi:10.1007/BF01020332</a></span>. the phrase is langton's, for cellular automata; it is borrowed here as a theme, not a result. <span class="mono">langton, 1990, <a href="https://doi.org/10.1016/0167-2789(90)90064-V">doi:10.1016/0167-2789(90)90064-V</a></span></aside>
 </div>
 </div>
@@ -559,17 +564,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <aside class="note" data-r><b>6</b>steve reich, in his 1967 note on piano phase. <span class="mono"><a href="https://www.boosey.com/cr/music/Steve-Reich-Piano-Phase/102359">boosey &amp; hawkes</a></span></aside>
 </div>
 </div>
-<table class="moves wide" data-r>
-  <thead><tr><th>number</th><th>set at</th><th>less, and</th><th>more, and</th></tr></thead>
-  <tbody>
-    <tr><td>r, the piece's own</td><td data-h="set at">3.71</td><td data-h="less, and">a metronome</td><td data-h="more, and">static</td></tr>
-    <tr><td>pace, down the wall</td><td data-h="set at">6%</td><td data-h="less, and">twins lock for good</td><td data-h="more, and">no two ever meet</td></tr>
-    <tr><td>ease</td><td data-h="set at">2 s</td><td data-h="less, and">a skipped beat jumps</td><td data-h="more, and">the heart stops showing</td></tr>
-    <tr><td>body width</td><td data-h="set at">1.38 copies</td><td data-h="less, and">black borders</td><td data-h="more, and">one white blur</td></tr>
-    <tr><td>thirst</td><td data-h="set at">0.22 of the light</td><td data-h="less, and">nobody notices</td><td data-h="more, and">copies rot</td></tr>
-    <tr><td>k, the hole</td><td data-h="set at">0.25</td><td data-h="less, and">plain water</td><td data-h="more, and">a funhouse</td></tr>
-  </tbody>
-</table>
+<ol class="ledge mono wide" data-r aria-label="each number, what less of it gives, where it is set, what more of it gives"><li class="hd" aria-hidden="true"><b></b><span class="lo">less, and</span><span class="trk"></span><span class="hi">more, and</span></li><li><b>r, the piece's own</b><span class="lo">a metronome</span><span class="trk"><i>3.71</i></span><span class="hi">static</span></li><li><b>pace, down the wall</b><span class="lo">twins lock for good</span><span class="trk"><i>6%</i></span><span class="hi">no two ever meet</span></li><li><b>ease</b><span class="lo">a skipped beat jumps</span><span class="trk"><i>2 s</i></span><span class="hi">the heart stops showing</span></li><li><b>body width</b><span class="lo">black borders</span><span class="trk"><i>1.38 copies</i></span><span class="hi">one white blur</span></li><li><b>thirst</b><span class="lo">nobody notices</span><span class="trk"><i>0.22 of the light</i></span><span class="hi">copies rot</span></li><li><b>k, the hole</b><span class="lo">plain water</span><span class="trk"><i>0.25</i></span><span class="hi">a funhouse</span></li></ol>
 <div class="pair">
 <div class="tx">
 <p class="quiet" data-r>too steady, and it's a screensaver. too wild, and it's static. a heart lives on the ledge between.</p>
@@ -643,6 +638,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <p data-r>tap the drain and you fall through, and it opens where you began: every line is a loop. the way out is a climb: pull from the drain to the rim. left alone half a minute, you fall back out. press and hold, and the water follows your hand, then slips through your fingers.</p>
 </div>
 <div class="sd">
+<figure class="inside" data-r><div class="frame"><iframe data-inside title="inside a copy, live: the piece itself, sent into one body. dotted water round a black hole, beating; tap the drain to fall through, pull from the drain to the rim to climb out"></iframe></div><figcaption class="mono">inside a copy, live<br>inside = tap(body)</figcaption></figure>
 <aside class="note" data-r><b>13</b>vanitas: latin for emptiness. painters in the 1600s set out skulls, cut flowers and soap bubbles to say that everything passes. of these, bubbles pass fastest.<sup class="fn">13a</sup><aside class="note"><b>13a</b>homo bulla, the old prints say: a person is a bubble. lately the word floats over a whole industry too. here they swell slowly and pop, nacre rather than glass: no shine, each dot whole and one flat shade of steel, in rings across the dome, the rim sunk in the water's shadow.</aside></aside>
 <aside class="note" data-r><b>14</b>near a black hole, a clock watched from far away runs slow, then stops at the edge; light climbing out reddens and fades. here the dots keep that clock and show it as dimness.<sup class="fn">14a</sup><aside class="note"><b>14a</b>dim, not red. this water has no colours left: one steel white on black, as on the wall.</aside></aside>
 <aside class="note" data-r><b>15</b>indra's net: in the heaven of the god indra hangs a net with a pearl at every knot, and each pearl reflects every other, and the reflections reflect again, without end. mumford, series and wright drew it as circles that each hold all the rest, and named their book for it. the fall draws it too: turned inside out about a point, a wall of copies becomes rings inside rings, closing on that point. <span class="mono">mumford, series and wright, indra's pearls: the vision of felix klein, <a href="https://assets.cambridge.org/97805213/52536/frontmatter/9780521352536_frontmatter.pdf">cambridge</a></span></aside>
@@ -694,12 +690,6 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <li><span class="n">09</span><div><h3>water</h3><span class="ai">not ai</span></div><p>60 frames of one walk between dreams, kept 17 nov 2026, poured 5 s apart in a fresh order each visit, through a fluid simulation in your browser: drawn as dots, bent round the drain.</p></li>
 </ol>
 <aside class="note" data-r><b>19</b>corpus mundi, the body of everything. this water's dreamer was made from the pictures of the web and the words people wrote under them: everything, read at once, remembered nowhere.<sup class="fn">19a</sup><aside class="note"><b>19a</b>corpus: a body, and a body of text. mundi: of the world. here it drinks the record and pours it back as water.</aside></aside>
-<div class="row" data-r>
-  <figure class="dots" data-src="doc/mood1_pearl.webp"><canvas role="img" aria-label="picture 01: a skull of white beads over a sleeping face"></canvas><figcaption class="mono">01 skull of beads, sleeping face</figcaption></figure>
-  <figure class="dots" data-src="doc/mood6_pearl.webp"><canvas role="img" aria-label="picture 06: a white peony glittering on grey"></canvas><figcaption class="mono">06 peony on grey</figcaption></figure>
-  <figure class="dots" data-src="doc/mood7_pearl.webp"><canvas role="img" aria-label="picture 07: a bright skull between two faces with closed eyes"></canvas><figcaption class="mono">07 skull between closed eyes</figcaption></figure>
-</div>
-<p class="quiet" data-r>three of the eight behind the water inside, drawn here as dots. the piece never shows them: each stored dream began as a blend of the last dream and one of these, and only 3 or 4 of 10 steps redrew it.</p>
 </div>
 </div>
 </section>
@@ -720,14 +710,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <p data-r>and the checks, before any change ships: a script taps, falls, climbs and waits in a real browser; it runs the 48 hearts 30 minutes ahead and counts them still beating, in step and out of it. three reviewers, all claude, read each change apart. then i say merge, or not.</p>
 </div>
 <div class="sd">
-<dl class="supply" data-r>
-  <div><dt>dotted water</dt><dd>until 29 nov 2026: 48 basins of dots, each a small dark hole</dd></div>
-  <div><dt>a, foam</dt><dd>one flat net of membranes across all 48</dd></div>
-  <div><dt>b, 48 bodies</dt><dd>that net, bulged into a body per copy. claude's pick</dd></div>
-  <div><dt>c, halftone</dt><dd>the dot lattice kept, dots joined along the membranes. my pick, but not close enough</dd></div>
-  <div><dt>d, e</dt><dd>closer: looser cells and a bead collar; then, edges less connected, rounder bodies standing apart</dd></div>
-  <div><dt>f, the clip</dt><dd>read from its atlas, 48 times. kept</dd></div>
-</dl>
+<ol class="lin tries" data-r><li><span class="mk off" role="img" aria-label="passed over"></span><span class="who">dotted water</span><span class="takes">until 29 nov 2026: 48 basins of dots, each a small dark hole</span></li><li><span class="mk off" role="img" aria-label="passed over"></span><span class="who">a, foam</span><span class="takes">one flat net of membranes across all 48</span></li><li><span class="mk off" role="img" aria-label="passed over"></span><span class="who">b, 48 bodies</span><span class="takes">that net, bulged into a body per copy. claude's pick</span></li><li><span class="mk off" role="img" aria-label="passed over"></span><span class="who">c, halftone</span><span class="takes">the dot lattice kept, dots joined along the membranes. my pick, but not close enough</span></li><li><span class="mk off" role="img" aria-label="passed over"></span><span class="who">d, e</span><span class="takes">closer: looser cells and a bead collar; then, edges less connected, rounder bodies standing apart</span></li><li><span class="mk on" role="img" aria-label="kept"></span><span class="who">f, the clip</span><span class="takes">read from its atlas, 48 times. kept</span></li></ol>
 <pre class="code" data-r aria-label="the redesign, as a loop"><span>ref = my_clip <i>/* 5.2 s, 22 aug 2025 */</i></span><span>for look in [a, b, c, d, e]:</span><span>  claude.draws(look, toward=ref)</span><span>  i.pick(); i.ask("closer")</span><span>f = ref <i>/* the clip itself. kept */</i></span></pre>
 </div>
 </div>
@@ -1082,6 +1065,11 @@ function field(t){
     const bx = BODY.x, fx = STILL ? HEART.F0 : bodyF(), f0 = Math.floor(fx) % HEART.N; bx.globalAlpha = 1; hframe(bx, f0, 0, 0, n); bx.globalAlpha = fx - Math.floor(fx); hframe(bx, (f0 + 1) % HEART.N, 0, 0, n);
     const im = bx.getImageData(0, 0, n, n), d = im.data; for (let k = 0; k < d.length; k += 4) { const l = BODY.lut[d[k]]; d[k] = l*HEART.STEEL[0]; d[k + 1] = l*HEART.STEEL[1]; d[k + 2] = l*HEART.STEEL[2]; d[k + 3] = 255; }
     bx.putImageData(im, 0, 0); cx.globalCompositeOperation = 'lighter'; cx.drawImage(BODY.c, hx - S/2, hy - S/2, S, S); cx.globalCompositeOperation = 'source-over';
+    /* the heart the trace at the foot follows is this one: four corner ticks box it, and the box wears the trace's own label (rest, or the r a hand has tuned), so the two read as one thing */
+    { const hb2 = HEART.BODY*RH + 10, tk = 14, lb = document.getElementById('ekgl'), say = lb ? lb.textContent : 'rest'; cx.strokeStyle = 'rgba(223,229,236,.6)'; cx.lineWidth = 1; cx.beginPath();
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const px = Math.round(hx + sx*hb2) + 0.5, py = Math.round(hy + sy*hb2) + 0.5; cx.moveTo(px - sx*tk, py); cx.lineTo(px, py); cx.lineTo(px, py - sy*tk); }
+      cx.stroke(); cx.font = '400 11px "IBM Plex Mono", ui-monospace, Menlo, monospace'; cx.fillStyle = 'rgba(223,229,236,.75)'; cx.textAlign = 'left'; cx.textBaseline = 'top';
+      cx.fillText(say === 'rest' || say === 'live' ? 'heart  r = 3.71' : 'heart  r = ' + say, hx - hb2 + 6, hy - hb2 + 6); cx.textAlign = 'right'; cx.textBaseline = 'bottom'; cx.fillText('trace  ↓', hx + hb2 - 6, hy + hb2 - 6); }
   } else if (on) {                                                              // until the clip is in: the dark, and one thin ring of light at its edge
     cx.fillStyle = '#030304'; cx.beginPath(); cx.arc(hx, hy, RH, 0, 6.2832); cx.fill();
     const g = cx.createConicGradient ? cx.createConicGradient(t*0.04, hx, hy) : null;
@@ -1569,6 +1557,15 @@ if (!STILL) {
     if (PR.seen || BIF.seen) { printsTick(dtp); for (const tl of PR.tiles) if (PR.seen) drawPrint(tl); if (BIF.seen) drawBif(); }
     if (NOW) NOW.style.setProperty('--fl', Math.exp(-5*beatAge()).toFixed(2)); TITLE.style.setProperty('--fl', Math.exp(-2.2*beatAge()).toFixed(2)); /* the title's brackets breathe on the same heart, more slowly */ }; requestAnimationFrame(loop);
 }
+
+// 06, the inside of a copy, live: the piece itself in a frame, sent into the body at its middle and kept there (left alone, the piece would float back out after half a minute).
+// It is loaded only while near the screen and emptied when far from it, so the page never runs two pieces for long
+{ const f = document.querySelector('iframe[data-inside]');
+  if (f && !STILL && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) { let on = false, went = false, timer = 0;
+    const tick = () => { let b = null; try { b = f.contentWindow.__basin; } catch (e) {} if (!b || !b.tap) return;
+      if (!went && b.t > 1.5) { b.tap(f.clientWidth/2, f.clientHeight/2); went = true; } if (b.idle) b.idle(0); };
+    new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !on) { on = true; went = false; f.src = PIECE.frame; timer = setInterval(tick, 1000); }
+      else if (!e.isIntersecting && on) { on = false; clearInterval(timer); f.src = 'about:blank'; } }), { rootMargin:'300px 0px' }).observe(f); } }
 
 let dotT = 0;
 function dotAll(){ clearTimeout(dotT); dotT = setTimeout(() => { document.querySelectorAll('figure.dots').forEach(dotFig); document.querySelectorAll('figure.anim').forEach(animFig); document.querySelectorAll('canvas.g').forEach(glyph); printsSize(); bifSize(); }, 120); }
