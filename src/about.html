@@ -101,7 +101,7 @@
     -webkit-mask:radial-gradient(circle, transparent 5px, #000 5.5px, #000 6.2px, transparent 6.7px); mask:radial-gradient(circle, transparent 5px, #000 5.5px, #000 6.2px, transparent 6.7px); }
   p { margin:0 0 1.05em; }
   /* the first screen's heart as the way home: a round hit area laid over the body each frame by field(); the piece's own pearl ring breathes up on hover or focus, the only cue, no other chrome */
-  #home { position:fixed; z-index:6; border-radius:50%; cursor:pointer; opacity:0; pointer-events:none; -webkit-tap-highlight-color:transparent; }
+  #home { position:fixed; z-index:6; border-radius:50%; cursor:pointer; visibility:hidden; pointer-events:none; -webkit-tap-highlight-color:transparent; }   /* hidden until field() lays it over the first-screen body; visibility (not opacity) so a hidden portal is also out of the tab order */
   #home i { position:absolute; inset:-8%; border-radius:50%; opacity:0; transition:opacity .6s ease; background:radial-gradient(circle, transparent 52%, rgba(159,176,194,.26) 60%, rgba(159,176,194,.12) 71%, transparent 84%); }   /* a soft pearl halo round the body's rim, on the black outside it, as the piece lights every drain */
   #home:hover i, #home:focus-visible i { opacity:1; }
   #home:focus-visible { outline:none; }
@@ -880,6 +880,11 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 const PIECE = { frame:'index.html', home:'https://kat-titter.github.io/currents-2027/synkhole/', code:'https://github.com/kat-titter/currents-2027' };
 document.querySelectorAll('[data-piece]').forEach((el) => { el[el.tagName === 'IFRAME' ? 'src' : 'href'] = PIECE[el.getAttribute('data-piece')]; });
 const HOMEP = document.getElementById('home');   // the first screen's heart, made the way home: field() lays it over the body each frame
+// one shown/hidden switch for the portal, called on every exit of field() so no code path can leave it clickable off its body.
+// visibility (not just opacity) carries the hidden state, so a hidden portal also leaves the keyboard tab order.
+const showHome = (on, rr, hx, hy) => { if (!HOMEP) return; const st = HOMEP.style;
+  if (on) { st.left = (hx - rr) + 'px'; st.top = (hy - rr) + 'px'; st.width = st.height = (2*rr) + 'px'; }
+  st.visibility = on ? 'visible' : 'hidden'; st.pointerEvents = on ? 'auto' : 'none'; };
 // the way back is the same crossing the other way: the words sink and the field of dots wells up as it lies on the opening screen (field(), LEAVE), which is the field the piece's melt draws
 // as the piece draws it; the page changes between those two frames, and there the wall's bodies come up out of the field (index.html meltBack). No dark between.
 const LEAVE = { on:false, t0:0 };
@@ -1021,7 +1026,7 @@ function field(t){
   const lv = LEAVE.on ? kss(0, 0.9, (performance.now() - LEAVE.t0)/1000) : 0, sy = scrollY*(1 - lv), open = Math.max(lv, TURNED ? 1 - kss(0, 1.2, (performance.now() - T_IN)/1000) : 0);   // lv, sy: leaving for the piece, the field comes back and settles to where it lies on the opening screen
   // open: the dots lie where the words are, as the words sink (leaving) or before they have risen (just come by the melt)
   const fq = Math.max(lv, 1 - kss(H*0.18, H*0.85, scrollY)); cv.style.opacity = fq.toFixed(3);
-  if (fq <= 0.003) { if (!fieldOff) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); fieldOff = true; } return; }
+  if (fq <= 0.003) { if (!fieldOff) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); fieldOff = true; } showHome(false); return; }   // field faded out (scrolled past the first screen, or leaving): the body is gone, so hide the portal on this exit too, or a one-frame jump leaves it as an invisible click target over the page
   fieldOff = false;
   cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, W, H);
   const small = W < 760, RH1 = small ? 22 : 32, E1 = small ? 56 : 80, top = TITLE.getBoundingClientRect().top + scrollY, fromL = fromLeft(), mixF = (a, b) => b + (a - b)*fromL;
@@ -1029,8 +1034,7 @@ function field(t){
   const RH = fromL ? mixF(FROM.r, RH1) : RH1, E = fromL ? mixF(FROM.E, E1) : E1, hx = fromL ? mixF(FROM.x, hx1) : hx1, hy = (fromL ? mixF(FROM.y, hy1) : hy1) - sy;   // just come from the piece: from its last body's place and size to this page's own
   const on = hy > -E*4 && hy < H + E*4;
   window.__field = { x:hx, y:hy, r:RH, E, P, sized:W + 'x' + H, from:FROM, left:fromL };   // for the checks: the hole and the pitch this frame, and the window it was laid out for. The piece draws this same field in its melt to this page (index.html aboutHole), and check.mjs holds the two together at several window sizes
-  if (HOMEP && !LEAVE.on) { const rr = E*1.5, vis = on && scrollY < H*0.92;   // the way home sits over the first screen's body; once you scroll past it the body is gone, so is the portal
-    const st = HOMEP.style; st.left = (hx - rr) + 'px'; st.top = (hy - rr) + 'px'; st.width = st.height = (2*rr) + 'px'; st.opacity = vis ? '1' : '0'; st.pointerEvents = vis ? 'auto' : 'none'; }
+  showHome(!LEAVE.on && on && scrollY < H*0.92, E*1.5, hx, hy);   // the way home sits over the first screen's body; once you scroll past it, or while leaving, the body is gone, so is the portal
   const tw = 0.9 + 0.35*Math.sin(t*0.043), calm = 1 - 0.55*Math.min(1, sy/(H*0.8));
   for (let i = 0; i < NB*NA; i++) paths[i] = new Path2D();
   const rs = [];                                                                // the words on screen: the dots part round them, as the water parts round a hand
