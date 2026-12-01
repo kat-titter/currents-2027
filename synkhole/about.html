@@ -518,7 +518,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <p data-r>warhol pulled 50 marilyns from one photograph, and the ink never landed the same way twice.<sup class="fn">2</sup> his trick was insistence, the way techno insists: <em>repeat a thing until it turns beautiful.</em> the uncanny lives between neighbours — one small step, and the system behaves like <span class="hl">someone else</span>.</p>
 <p class="quote" data-r>the most beautiful things usually have something nasty about them.</p>
 <p data-r>by day i image cells, and teach machines to find where one ends. a machine drew this body, and <em>i can't find where it ends.</em> tap one and you fall into its hole, where time goes missing. endless feeds have no bottom; this hole does — its water runs thin, never out, and you climb back up.</p>
-<p class="quiet" data-r>three ais made it with me: midjourney drew the heartbeat and set it beating; claude wrote the code and drafted these words, i set the thesis and kept or cut the rest; stable diffusion 1.5 dreamed the water inside each copy on my laptop.</p>
+<p class="quiet" data-r>three ais made it with me: midjourney drew the heartbeat and set it beating; claude wrote the code and drafted these words, i set the thesis and kept or cut the rest; a diffusion model dreamed the water inside each copy on my laptop, walking from one dream to the next.</p>
 </div>
 <div class="sd">
 <div class="duo"><p class="label mono" data-r>// wall text<br><b>katherine titterton</b><br>[s[i|y]n[k][w]hole, 2027<br>basin, touch screen, one small computer<br>30 x 25 x 34 in (76 x 64 x 86 cm)</p><figure class="side" data-r><canvas class="g" data-g="basin" role="img" aria-label="the sink from above: a stainless steel utility sink on four legs, and filling the floor of its basin the wall of 48 bodies, eight across and six down, each beating at its own pace"></canvas><figcaption class="mono">the sink is from <a href="https://kat-titter.github.io/vanitas-veritas/">vanitas veritas</a></figcaption></figure></div>
@@ -1564,11 +1564,13 @@ function drawBif(){
     const beat = fig.querySelector('.beat');
     const DESC = (r) => r < 3 ? 'settles' : r < 3.45 ? 'repeats every 2' : r < 3.569 ? 'doubling · near the edge' : Math.abs(r - 3.83) < 0.025 ? 'a window of 3' : r < 3.8 ? 'never repeats · alive' : r < 3.95 ? 'restless' : 'static';
     const show = (r) => { mark.style.left = ((r - 3)*100).toFixed(1) + '%'; val.textContent = r.toFixed(2); if (beat) beat.textContent = DESC(r); };
+    const tuneLive = (r) => { document.querySelectorAll('.live iframe, iframe[data-inside]').forEach((f) => { try { const b = f.contentWindow && f.contentWindow.__basin; if (b && b.tune) b.tune({ rm:Math.max(3.42, Math.min(4, r)) }); } catch (e) {} }); };   // the dial re-tunes the running live piece itself, same origin, eased half a second
     const carry = () => { const on = Math.abs(RT.r - 3.71) > 0.001; if (reset) reset.disabled = !on;
       document.querySelectorAll('a[data-piece="home"]').forEach((a) => { a.href = PIECE.home + (on ? '?rm=' + RT.r.toFixed(2) : ''); }); };
-    const set = (r) => { RT.r = r; RT.until = Math.abs(r - 3.71) > 0.001 ? Infinity : 0; inp.value = r; show(r); carry(); if (STILL) drawBif(); };   /* held: the page's heart stays at r (until Infinity) until the reset */
+    const set = (r) => { RT.r = r; RT.until = Math.abs(r - 3.71) > 0.001 ? Infinity : 0; inp.value = r; show(r); carry(); tuneLive(r); if (STILL) drawBif(); };   /* held: the page's heart stays at r (until Infinity) until the reset */
     inp.addEventListener('input', () => { fig.classList.add('used'); set(+inp.value); });
     if (reset) reset.addEventListener('click', () => { fig.classList.add('used'); set(3.71); });
+    document.querySelectorAll('.live iframe, iframe[data-inside]').forEach((f) => f.addEventListener('load', () => { if (Math.abs(RT.r - 3.71) > 0.001) setTimeout(() => tuneLive(RT.r), 400); }));   // a live piece that loads after you set r opens already at your r
     carry(); } }
 
 // the notes and their marks light each other
