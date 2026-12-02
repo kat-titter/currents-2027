@@ -461,6 +461,16 @@
     .nums.two { margin:.6em 0; gap:14px; } .nums.two b { font-size:12.5pt; white-space:normal; } .colo { margin-top:.8em; font-size:7.6pt; }
     p { margin:0 0 .6em; }
   }
+  /* screen 01 shows the object too (2026-12-02, Kat: "yes, on screen"): the sink with its rendered tap and the wall beating in its basin, its three numbers under it.
+     On a desk the text keeps the left measure (the verse, then the name and the contents) and the object takes the right column, beside the sink story; up to 960 px one column in reading order. Print keeps its own page 1 */
+  @media screen and (min-width:961px) {
+    .thesis.scr1 .verse { grid-column:1 / 3; grid-row:1; }
+    .thesis.scr1 .side1 { grid-column:1 / 3; grid-row:2; align-self:start; margin-top:2.6em; }
+    .thesis.scr1 .p1fill { display:block; grid-column:3; grid-row:1 / span 2; align-self:start; }
+    .thesis.scr1 .p1fill figure.side { max-width:22rem; margin:0 0 1.4em; }
+    .thesis.scr1 .p1fill .nums.clocks { margin:0; }
+  }
+  @media screen and (max-width:960px) { .thesis.scr1 .p1fill { display:block; } .thesis.scr1 .p1fill figure.side { max-width:20rem; margin:1.6em 0 1.2em; } .thesis.scr1 .p1fill .nums.clocks { margin:0 0 1.6em; } }
   .po { position:absolute !important; left:-10000px; top:0; width:620px; }   /* print-only figures: laid out off screen so they draw, then printed in place (2026-12-01, Kat: "if you're going to use the page, just use the page") */
   .p1fill { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.3fr); gap:28px; align-items:end; } .p1fill figure.side { margin:0; max-width:none; }
   .multi { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:14px; margin:1.4em 0 0; } .multi figcaption { grid-column:1 / -1; }
@@ -514,7 +524,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
   <p data-r>the alien is an ai. it began at a sink: late one night, thirsty, with no cup, i put my head under a bathroom tap and drank while strangers took their turns behind me. nobody asked whose water it was.</p>
   <p class="quiet" data-r>1 heartbeat<br>0 bodies it ever belonged to<br>48 copies, each a little off…<br>so are we.</p>
   </div>
-  <div aria-hidden="true" class="po p1fill">
+  <div class="p1fill">
     <figure class="side"><canvas class="g" data-g="basin" role="img" aria-label="the sink from above: a stainless steel utility sink on four legs, and filling the floor of its basin the wall of 48 bodies"></canvas><figcaption class="mono">the basin, from above. the sink is from vanitas veritas</figcaption></figure>
     <div class="nums clocks">
       <div><i>loop</i><b>5.2 s</b><span>one turn of the body, about one breath; the wall plays it at half pace</span></div>
