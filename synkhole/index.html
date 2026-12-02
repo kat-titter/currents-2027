@@ -877,18 +877,18 @@ function upload(im){
 }
 // on the public site, a spring that stops answering may have moved (a restart opens a new tunnel): ask the pointer again
 let lastAnswer = performance.now(), lastAsk = 0;
-function repoint(){
-  if (!location.hostname.endsWith('github.io') || params.get('img')) return;   // the sink keeps its own spring
-  const now = performance.now(); if (now - lastAnswer < 15000 || now - lastAsk < 15000) return;
+function repoint(){                                   // asks the pointer where the spring is now; resolves true when it names a new one, so the poll stops backing off (2026-12-02, review-3)
+  if (!location.hostname.endsWith('github.io') || params.get('img')) return Promise.resolve(false);   // the sink keeps its own spring
+  const now = performance.now(); if (now - lastAnswer < 15000 || now - lastAsk < 15000) return Promise.resolve(false);
   lastAsk = now;
-  fetch(POINTER_HOME + '?t=' + Date.now(), { cache:'no-store' }).then((r) => r.json()).then((j) => { if (j && j.feed && j.feed !== SPRING) { SPRING = j.feed; live.seq = null; } }).catch(() => {});
+  return fetch(POINTER_HOME + '?t=' + Date.now(), { cache:'no-store' }).then((r) => r.json()).then((j) => { if (j && j.feed && j.feed !== SPRING) { SPRING = j.feed; live.seq = null; return true; } return false; }).catch(() => false);
 }
 async function poll(){
   if (!SPRING || document.hidden) return true;
   try {
     const base = new URL(SPRING, location.href), ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 4000);
     const r = await fetch(new URL('now.json', base), { cache:'no-store', signal:ctl.signal }); clearTimeout(tm);
-    if (!r.ok) { repoint(); return false; }
+    if (!r.ok) return await repoint();   // a moved spring is asked again at once; a sleeping one, after the backoff
     const j = await r.json(); lastAnswer = performance.now();
     if (!(SRC === 'sink' && lever)) live.tap = j.tap !== false;
     live.face = !!j.face;                                                // the spring sees a face at the sink            // the sink's lever, wherever it is
@@ -901,7 +901,7 @@ async function poll(){
     const im = new Image(); im.crossOrigin = 'anonymous'; const s = j.seq; im.onload = () => { if (s === live.seq) { upload(im); springAt = performance.now(); } };   // a slow old frame never lands after a newer one
     im.src = new URL(file, base).href;
     return true;
-  } catch (e) { repoint(); return false; }
+  } catch (e) { return await repoint(); }
 }
 let pollWait = 1200;                                   // a spring that does not answer is asked less often
 const IMG = params.get('img'), BUBBLES = params.get('bubbles') !== '0', GLASS = params.get('glass') === '0' ? 0 : 1;   // ?glass=0: no glass (the documents show the layers one by one)   // ?img=<picture>: pour one picture, no spring (the documents use it to show the water's layers); ?bubbles=0: none
