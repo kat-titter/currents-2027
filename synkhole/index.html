@@ -40,15 +40,14 @@
   body.doc #code { display:none; }                               /* the document shows the prompt beside the mirror */
   #about { position:fixed; right:28px; bottom:22px; font-size:11.5px; color:rgba(138,141,147,.2); text-decoration:none; padding:8px 0 8px 13px; text-shadow:0 0 6px var(--ink), 0 0 2px var(--ink); transition:color .5s; }   /* the one way out of the water, barely there: the page about the piece */
   #about:hover, #about:focus-visible { color:var(--bone); transition-duration:.2s; }   /* found by a hand or a key, it reads; a tap goes straight through */
-  body.wall #about { right:4px; bottom:2px; padding:20px 24px 20px 30px; color:rgba(223,229,236,.72); letter-spacing:.14em; background:radial-gradient(closest-side, rgba(3,3,4,.92) 45%, rgba(3,3,4,0)); transition:color .5s, opacity .9s; }   /* on the wall the way out is seen (2026-12-01, Kat: "too hard to figure out how to get to the about page"): the word, half lit, in the corner that also takes a tap or a drag (meltGo) */
+  body.wall #about { right:12px; bottom:8px; padding:12px 16px 12px 22px; color:rgba(223,229,236,.5); letter-spacing:.14em; background:radial-gradient(closest-side, rgba(3,3,4,.7) 30%, rgba(3,3,4,0)); transition:color .5s, opacity .9s; }   /* quiet: found by a looking eye, lit by a hand */   /* on the wall the way out is seen (2026-12-01, Kat: "too hard to figure out how to get to the about page"): the word, half lit, in the corner that also takes a tap or a drag (meltGo) */
   body.wall #about::before { content:""; display:inline-block; width:7px; height:7px; margin-right:.75em; border-radius:50%; vertical-align:.5px; box-shadow:inset 0 0 0 1px currentColor; animation:aboutbeat 2.14s ease-in-out infinite; }   /* a drain in miniature, swelling on the wall's own beat (HEART_BL*2, the clip at half pace) */
   body.wall #about:hover, body.wall #about:focus-visible { color:var(--bone); }
-  body.wall.deep #about, body.wall.deep h1 { opacity:0; pointer-events:none; }   /* inside a copy, or melting to the about page: only the water */
+  body.wall.deep #about { opacity:0; pointer-events:none; }   /* inside a copy, or melting to the about page: only the water */
   @keyframes aboutbeat { 0%, 100% { transform:scale(1); } 12% { transform:scale(1.35); } 30% { transform:scale(1); } }
   @media (prefers-reduced-motion:reduce) { body.wall #about::before { animation:none; } }
-  body.wall h1 { position:fixed; left:2px; top:0; width:auto; height:auto; overflow:visible; clip:auto; padding:22px 30px 22px 26px; font-size:13px; letter-spacing:.3em; text-transform:none; color:rgba(223,229,236,.66); background:radial-gradient(closest-side, rgba(3,3,4,.92) 50%, rgba(3,3,4,0)); transition:opacity .9s; }   /* the name, quiet, so a visitor knows what this is */
   body.sink #about, body.doc #about, body.framed #about { display:none; }   /* in the stone, in a document, or framed by another page: only the water */
-  @media (max-width:600px) { h1 { left:16px; top:16px; font-size:16px; } #about { right:16px; bottom:13px; } body.wall h1 { left:0; top:0; padding:16px 22px 16px 16px; font-size:12px; letter-spacing:.22em; } body.wall #about { right:0; bottom:0; padding:14px 16px 14px 24px; } }
+  @media (max-width:600px) { h1 { left:16px; top:16px; font-size:16px; } #about { right:16px; bottom:13px; } body.wall #about { right:0; bottom:0; padding:14px 16px 14px 24px; } }
 </style>
 </head>
 <body>
