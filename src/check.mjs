@@ -201,8 +201,12 @@ try {
     const STALL = 1200;                                              // beats in 30 minutes below which a heart has stalled: 0.67 a second, where the slowest rests at 0.87
     const hs = await js(`(() => { const g = __basin.hearts.grid, n0 = g.hearts.map((h) => h.nb), s = __basin.beats(1800), nb = g.hearts.map((h, i) => h.nb - n0[i]), up = s.findIndex((v) => v > 0.55);
       let lockings = 0, on = false; for (const v of s) { if (!on && v > 0.55) { on = true; lockings++; } else if (on && v < 0.3) on = false; }
-      return { lo:Math.min(...s), hi:Math.max(...s), slipsAfterLock:up >= 0 && s.slice(up).some((v) => v < 0.3), lockings, least:Math.min(...nb), most:Math.max(...nb), alive:__basin.thirst.beating }; })()`);
+      return { lo:Math.min(...s), hi:Math.max(...s), slipsAfterLock:up >= 0 && s.slice(up).some((v) => v < 0.3), lockings, least:Math.min(...nb), most:Math.max(...nb), alive:__basin.thirst.beating,
+        order:(() => { const by = {}; for (const h of g.hearts) (by[h.r0.toFixed(3)] ||= []).push(h.hb); return Object.entries(by).map(([r, hb]) => [+r, +(Math.hypot(hb.reduce((a, v) => a + Math.cos(6.28318*v), 0), hb.reduce((a, v) => a + Math.sin(6.28318*v), 0))/hb.length).toFixed(2)]).sort((p, q) => p[0] - q[0]); })() }; })()`);
     console.log('hearts  ', JSON.stringify(hs));
+    // the steady side beats as one, chaos keeps each its own: per column of one r, how aligned its bodies' clip phases are (|mean of e^(2 pi i hb)|, 1 = one beat), the <order> block's headline (2026-12-02)
+    { const st = hs.order.filter(([r]) => r <= 3.2).map(([, R]) => R), ch = hs.order.filter(([r]) => r >= 3.71).map(([, R]) => R), mean = (v) => v.reduce((a, x) => a + x, 0)/v.length; console.log('order   ', JSON.stringify(hs.order));
+      need(st.length && Math.min(...st) >= 0.8 && ch.length && mean(ch) <= 0.6, `the steady columns do not beat as one, or chaos does: steady ${JSON.stringify(st)}, chaos ${JSON.stringify(ch)} (want every steady column 0.8 or more, chaos 0.6 or less on average)`); }
     need(hs.alive === 48 && hs.least > STALL, `a heart stopped or stalled in 30 minutes: ${hs.alive} of 48 beating, the slowest ${hs.least} beats`);
     need(hs.hi > 0.55, `the hearts never fall into step: the share of neighbours in step never passes ${hs.hi}`);
     // the wall's body: the clip must be in, every pace a number. The palpitation is one body at a time (2026-11-30: five at once, each a third of a second, could not be found): watched for 6 s and more (until the wall is free), never more than one body
