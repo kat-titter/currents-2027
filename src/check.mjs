@@ -69,6 +69,9 @@ if (ABOUT) {                                                        // node src/
   need(top.bare && top.bar === 0 && top.clock === 0, `the first screen is not bare: bar ${top.bar}, clock ${top.clock}`);
   need(!down.bare && down.bar === 1 && down.clock === 1, `a screen down, the bar or the clock has not come back: bar ${down.bar}, clock ${down.clock}`);
   need(top.cue === 0 && top.wide <= 0, `the first screen carries a line of text under the title (${top.cue} characters; it shows, it does not tell), or the page is ${top.wide} px wider than the window`);
+  // no stray text on the page: words straight in <body> are a note to self that slipped out of a comment (2026-12-02: a comment closed early and the build notes printed above the title, on screen and in the PDF)
+  const stray = await js(`[...document.body.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim().slice(0, 60)).join(' | ')`);
+  need(!stray, `text sits loose in <body>, outside every element (a comment closed early?): "${stray}"`);
   // no heading runs past two lines, on a desk or a phone (Kat 2026-11-29: "headings should be 2 lines at most"). A heading: the title, a section's kick, a step's h3, a .say line.
   // Lines are counted from the boxes the text is set in: a box that starts below the bottom of the line before it begins a new line (a raised note mark does not).
   const LINES = `JSON.stringify([...document.querySelectorAll('h1, h2, h3, p.say')].map((e) => { const r = document.createRange(); r.selectNodeContents(e);
@@ -79,7 +82,11 @@ if (ABOUT) {                                                        // node src/
   for (const [w, h] of [[1280, 800], [375, 812]]) { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:w < 600 }); await nap(1200);
     const all = JSON.parse(await js(LINES)); long[w] = all.filter((x) => x[0] > 2); if (process.env.HEADINGS) console.log(w, JSON.stringify(all));
     need(all.length >= 6, `only ${all.length} headings found at ${w} px: the heading check is reading the wrong page`);   // four screens since 2026-12-01: the title, four kicks, the .say lines
-    for (const [n, tag, text] of long[w]) need(false, `at ${w} px a heading runs to ${n} lines: ${tag} "${text}"`); }
+    for (const [n, tag, text] of long[w]) need(false, `at ${w} px a heading runs to ${n} lines: ${tag} "${text}"`);
+    // no paragraph squeezed into a sliver: one of 8 words or more set on as many lines as 6 in 10 of its words reads one word a line (2026-12-02: the phone's verse sat in a 0 px grid column, 15 words on 15 lines; the print-only figures (.po, parked off screen) are skipped)
+    const thin = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('p, li, .verse span')].filter((e) => e.checkVisibility() && !e.closest('.po')).map((e) => { const n = e.textContent.trim().split(/\\s+/).length, r = document.createRange(); r.selectNodeContents(e);
+      const lines = new Set([...r.getClientRects()].filter((q) => q.width > 0.5).map((q) => Math.round(q.top))).size; return [n, lines, Math.round(e.getBoundingClientRect().width), e.textContent.trim().slice(0, 40)]; }).filter(([n, lines]) => n >= 8 && lines >= 0.6*n))`));
+    for (const [n, lines, px, text] of thin.slice(0, 3)) need(false, `at ${w} px a paragraph of ${n} words runs to ${lines} lines (${px} px wide): "${text}"`); }
   await send('Emulation.clearDeviceMetricsOverride');
   // one r for the page: the dial at 3.2 reaches the dive link, the dive label and the wall's columns
   const dial = JSON.parse(await js(`(() => { const i = document.querySelector('figure.edge .drag'); i.value = 3.2; i.dispatchEvent(new Event('input', { bubbles:true })); const a = document.querySelector('a[data-piece="home"]');
