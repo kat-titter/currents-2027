@@ -46,6 +46,10 @@
      2026-11-30, one spine: the page is seven steps in the order the piece is met (01 beat, 02 x 48, 03 heart, 04 skip, 05 thirst, 06 hole, 07 made), then a colophon (installation, live, the glossary).
      Each story has one home: the fall in 06, the palpitation in 04, the thirst in 05, the three ais in 01 with who made which step in 07. On a desk the text shares the width with a side column
      of figures and notes, and the first screen carries the title, the verse and the seven steps; up to 960 px it is one column and the opening is as it was. Notes are numbered in reading order. -->
+     2026-12-01, four screens (Kat: "3 to 4 horizontal pages ... everything should connect and build off of each other"): 01 hear[t] what it is, 02 [l]edge the map with lambda, the
+     twin heart and the wall's columns as ticks, 03 [w]hole the wall as that map in space with the edge drawn down it, 04 [t]hirst the water, the studies, the making ledger and the
+     live piece. One r (RT.r) drives all of them through rViews(); the dive carries it as ?rm. In print each screen is one black landscape page, with the static versions of
+     the live parts (.po): the sink and three clocks, six small multiples of the dial, the palpitation, thirst a minute apart. The seven-step notes above describe the page before.
 
 <style>
   :root { --page:1680px; --side:48px;   /* the page measure on a desk: its widest, and the room at each side. Sections and the opening both read it */
@@ -160,19 +164,19 @@
   .thesis .verse { grid-column:1 / 3; }
   .thesis p { font:300 21px/1.4 var(--serif); color:var(--bone); max-width:34em; margin:0 0 .8em; }
   .thesis p.quiet { color:var(--dim); font-style:italic; }
-  /* the seven steps, a ruled column of mono beside the verse: a number, the step, its line of code */
+  /* the four screens, a ruled column of mono beside the verse: a number, the screen, its line of code */
   .toc { grid-column:3; align-self:end; margin:0; padding:0; border-left:1px solid rgba(223,229,236,.22); }
   .toc li { border-top:1px solid rgba(223,229,236,.10); } .toc li:first-child { border-top:0; }
   .toc a { display:grid; grid-template-columns:2.2em 5.2em minmax(0, 1fr); column-gap:8px; align-items:baseline; padding:6px 0 6px 14px; text-decoration:none; color:var(--dim); }
   .toc .w { color:var(--bone); } .toc code { font:400 12px/1.7 var(--mono); color:var(--dim); letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .toc a:hover .w, .toc a:focus-visible .w { color:#fff; } .toc a:hover code, .toc a:focus-visible code { color:var(--bone); }
   .toc .more a { grid-template-columns:2.2em minmax(0, 1fr); }
-  /* a desk: the title and its one sentence stand top left, the heart top right (field(): on its floor), the verse and the seven steps under them, all on the first screen. Up to 960 px the opening is as it was: title and sentence at the foot, the rest a scroll down */
+  /* a desk: the title and its one sentence stand top left, the heart top right (field(): on its floor), the verse and the four screens' contents under them, all on the first screen. Up to 960 px the opening is as it was: title and sentence at the foot, the rest a scroll down */
   @media (min-width:961px) {
     .hero { min-height:0; display:block; max-width:var(--page); margin:0 auto; padding:clamp(100px, 13vh, 124px) var(--side) 0; }
     .hero h1 { font-size:clamp(48px, 5vw, 64px); } .hero h1 br { display:none; }
     .hero .cue { display:none; }
-    .thesis { margin-top:clamp(120px, 18vh, 160px); }   /* the seven steps start under the heart, which reaches 301 px down */
+    .thesis { margin-top:clamp(120px, 18vh, 160px); }   /* the contents start under the heart, which reaches 301 px down */
   }
   pre.code { margin:1.4em 0 1.6em; padding:0 0 0 14px; border-left:1px solid rgba(223,229,236,.22); font:400 12px/1.75 var(--mono); letter-spacing:.02em; color:var(--bone); white-space:pre-wrap; counter-reset:ln; }
   pre.code span { display:block; padding-left:2.4em; text-indent:-2.4em; } pre.code span::before { counter-increment:ln; content:counter(ln); display:inline-block; width:2.4em; text-indent:0; color:#7d8590; }
@@ -256,7 +260,6 @@
   .steps .ai, .steps .ai.on { display:inline-block; margin-left:.7em; padding:3px 8px 2px; border-radius:9px; font:400 12px/1.2 var(--mono); letter-spacing:.06em; text-shadow:none; vertical-align:2px; }
   .steps .ai { color:var(--bone); box-shadow:inset 0 0 0 1px rgba(223,229,236,.45); } .steps .ai.on { color:var(--ink); background:var(--bone); box-shadow:none; }
   @media print { .steps .ai { box-shadow:none !important; border:1px solid #888; } main ol.steps .ai.on, .ledge .trk i { color:#030304 !important; background:#dfe5ec !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; } .lam .lbar i { -webkit-print-color-adjust:exact; print-color-adjust:exact; } .lamd > * { display:block !important; } .lamd summary::after { content:"" !important; } }
-  /* 06: the inside of a copy, the piece itself in a frame (script: iframe[data-inside]) */
   .inside .frame { position:relative; aspect-ratio:4/3; border-radius:8px; overflow:hidden; background:#000; } .inside iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; }
   .still .inside { display:none; } @media print { .inside { display:none !important; } } @media (prefers-reduced-motion:reduce) { .inside { display:none; } }
   /* bracket words: a bracket hides a letter; take it out and the word says something else. hover or focus shows both readings */
@@ -695,11 +698,11 @@ const ekg = (f, h, bl) => { f = (f % 1 + 1) % 1; const d = (f < 0.62 ? f : f - 1
   if (d >= 0 && h.ect) return a*(-0.2*g(d, -0.01, 0.012) + 1.1*g(d, 0.022, 0.026) - 0.55*g(d, 0.08, 0.03) - 0.3*g(d, 0.25, 0.08));   // the stranger: wide and tall, a dip after, its T upside down, no second sound
   return a*(0.1*g(d, -0.1, 0.024) - 0.12*g(d, -0.022, 0.008) + g(d, 0, 0.009) - 0.3*g(d, 0.022, 0.009)
     + 0.52*g(d, du, 0.01) + 0.18*g(d, du + 0.015, 0.005) - 0.34*g(d, du + 0.032, 0.011) + 0.24*g(d, du + 0.17, 0.045)); };
-/* the wall's body, as the piece reads it: heart.webp, 64 frames of the clip, 8 by 8 of 416 px, grey (index.html HEART_NF, HEART_AN, HEART_LOOP, HEART_BL, HEART_DIA, HSTEEL) */
+/* the wall's body, as the piece reads it: heart.webp, all 125 frames of the 24 fps clip, 12 by 12 of 416 px, grey (index.html HEART_NF, HEART_AN, HEART_LOOP, HEART_BL, HEART_DIA, HSTEEL) */
 const HEART = { im:null, ok:false, N:125, AN:12, PX:416, LOOP:5.2, BL:1.07, DIA:1.38, FILL:0.9, DIM:0.45, PACE:0.5, SLIP:1.6, HURRY:0.8, SLIP_S:1.2, PAL_S:3, GLOW:0.5, SHADE:0.25, REST:4, F0:3.24, BODY:4.2, STEEL:[0.84, 0.885, 0.93] };   /* a copy of index.html's HEART_* and HSTEEL: node src/check.mjs --thirst fails when they part */
 function heartImg(then){ if (HEART.ok) return then(); if (!HEART.im) { HEART.im = new Image(); HEART.im.onload = () => { HEART.ok = true; }; HEART.im.src = 'heart.webp'; } HEART.im.addEventListener('load', then, { once:true }); }
 const hframe = (x, f, dx, dy, s) => x.drawImage(HEART.im, (f % HEART.AN)*HEART.PX, Math.floor(f/HEART.AN)*HEART.PX, HEART.PX, HEART.PX, dx, dy, s, s);
-// this page's heart. Its r is 3.71, as in the piece, until a hand takes the r axis in #heart: then the page keeps that r for six seconds after the last move, and the monitor shows it
+// this page's heart. Its r is 3.71, as in the piece, until a hand takes the r axis on screen 02 ([l]edge): then the page keeps that r for six seconds after the last move, and the monitor shows it
 const HB = { t:0, len:0.8, lx:0.37, dub:0.16, ect:0, pend:0, post:0, nb:0, xs:[] }, RT = { r:3.71, until:0 };
 /* one heart for the first screen's body and the trace under it (2026-11-30). SLOW: this page's heart beats at half its old pace, as the wall plays the clip at half (HEART.PACE);
    SWELL: the clip swells five times a loop, so one beat is N/5 of its frames; bodyF: the frame the body stands on now, F0 as the page opens (the piece's melt draws that frame too);
@@ -747,9 +750,9 @@ const tunedR = () => performance.now() < RT.until ? RT.r : 3.71;
       for (let i = 0; i < n; i++) { step(1/SPEED); buf[pen] = k ? ekg((k.bt - (n - 1 - i)/SPEED)/k.bl, k, k.bl/SLOW) : ekg(hb.t/hb.len, hb, hb.len/SLOW); bufF[pen] = k ? -1 : bodyF(); pen = (pen + 1) % N; }
       draw(); }; requestAnimationFrame(run); } }
 
-// where you are in the seven steps: 01 / 07 (the colophon after them reads ++)
+// where you are in the four screens: 01 / 04
 const countEl = document.getElementById('count'), secs = [...document.querySelectorAll('section[data-n]')];
-const STEPS = String(secs.filter((s) => /^\d+$/.test(s.dataset.n)).length).padStart(2, '0');   // the numbered steps, counted; the bar's own text (00 / 07 in the markup) is what shows before this runs
+const STEPS = String(secs.filter((s) => /^\d+$/.test(s.dataset.n)).length).padStart(2, '0');   // the numbered steps, counted; the bar's own text (01 / 07 in the markup) is what shows before this runs
 function where(){ const mid = innerHeight*0.5; let n = '01'; for (const s of secs) if (s.getBoundingClientRect().top < mid) n = s.dataset.n; countEl.textContent = `${n} / ${STEPS}`; }
 addEventListener('scroll', where, { passive:true }); where();
 // the title's readings: it rests whole, one word lights, it rests, the next lights (see .hero h1 .ch)
@@ -923,8 +926,8 @@ const PAL = {}, FAST = { basin:1, pal:1, wall:1 };
 const SINK = { im:null, ok:false, off:null, STEEL:0.62, X:0.497, Y0:0.299, Y1:0.661, W0:0.367, W1:0.386 };
 function beatAge(){ for (let i = RIP.length - 1; i >= 0; i--) if (RIP[i][1] >= 1) return HT - RIP[i][0]; return 9; }
 const GLY = {
-  // 01: the object. The stainless sink of vanitas veritas, from above (doc/steel_sink.webp, a web copy of that page's own cut-out), legs and all, and the wall itself filling the floor of its basin, playing:
-  // the #x48 figure's wall, drawn small on a sheet of its own and laid into the floor row by row, a little wider toward the viewer as the floor is
+  // print, page 1: the object. The stainless sink of vanitas veritas, from above (doc/steel_sink.webp, a web copy of that page's own cut-out), legs and all, and the wall itself filling the floor of its basin, playing:
+  // the wall glyph (screen 03), drawn small on a sheet of its own and laid into the floor row by row, a little wider toward the viewer as the floor is
   basin(D, O, T, w, h, b, t, fl, x, el){
     if (!SINK.im) { SINK.im = new Image(); SINK.im.onload = () => { SINK.ok = true; drawGlyph(el, still(el) ? null : performance.now()); }; SINK.im.src = 'doc/steel_sink.webp'; }
     if (!SINK.ok) return;
@@ -938,7 +941,7 @@ const GLY = {
     for (let j = 0; j < n; j++) { const v = (j + 0.5)/n, half = (SINK.W0 + (SINK.W1 - SINK.W0)*v)*w; x.drawImage(SINK.off, 0, j*sh, ow, sh, SINK.X*w - half, y0 + j*dh, 2*half, dh + 0.6); }
     /* the screen's edge: a thin shadow where glass meets steel */
     x.strokeStyle = 'rgba(3,3,4,.7)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(SINK.X*w - SINK.W0*w, y0); x.lineTo(SINK.X*w + SINK.W0*w, y0); x.lineTo(SINK.X*w + SINK.W1*w, y1); x.lineTo(SINK.X*w - SINK.W1*w, y1); x.closePath(); x.stroke(); },
-  // 03: the palpitation, as the wall has it (index.html gridHearts; the #x48 figure's wall above keeps the same lines): nine bodies of the clip, the middle one's heart the page's own (HB, the trace along the bottom).
+  // print, page 3: the palpitation, as the wall has it (index.html gridHearts; the wall glyph keeps the same lines): nine bodies of the clip, the middle one's heart the page's own (HB, the trace along the bottom).
   // When that heart beats early and the nine have had HEART.REST seconds of rest, the middle body slips back through its loop for HEART.PAL_S seconds, then hurries for as long,
   // lighter by HEART.GLOW the while, the eight round it darker by HEART.SHADE. It skips once when first seen, so nobody waits on an empty figure
   pal(D, O, T, w, h, b, t, fl, x, el){ const P = PAL, c = Math.min(w, h)/(3 + HEART.DIA/HEART.FILL - 1), s = HEART.DIA/HEART.FILL*c, x0 = w/2 - 1.5*c, y0 = h/2 - 1.5*c;
@@ -969,7 +972,7 @@ const GLY = {
         const X = ox + a*s, Y = 3 + s/2 + c*s;
         const l = 255*(1 - HEART.DIM*dry); x.fillStyle = rgb(HEART.STEEL.map((c) => c*l), 1); x.beginPath(); x.arc(X, Y, r0, 0, 6.2832); x.fill(); x.fillStyle = '#030304'; x.beginPath(); x.arc(X, Y, r0*0.3, 0, 6.2832); x.fill(); }
       T(LB[k], k*gap + gap/2, h - 4); } },
-  /* 02: the wall, small. The 48 hearts as index.html runs them at rest (hBeat: x = r x (1 - x), gap = kLaw/hz: (0.9 + 0.2 x), 1.5 times longer when x < 0.05, early after x > 0.92 and late after that; hz = 0.9, breathing
+  /* screen 03: the wall, small. The 48 hearts as index.html runs them at rest (hBeat: x = r x (1 - x), gap = kLaw/hz: (0.9 + 0.2 x), 1.5 times longer when x < 0.05, early after x > 0.92 and late after that; hz = 0.9, breathing
      4.5% over a 32-beat phrase, times the pace; r wanders 0.006 round its place). Each copy's body is the clip at its own place in the loop (gridHearts: pace = 0.5*sqrt(1.07/beat)/5.2 loops a second, eased over 2 s; one palpitation at a time), 1.38 copy heights wide,
      the lighter of overlapping bodies kept (the wall is a torus, so edge copies meet the far side's), dimmed by its thirst. Drawn with the nearest frame and without the shader's contrast curve: a small copy, not the piece */
   wall(D, O, T, w, h, b, t, fl, x, el){ const now = 30 + (t % 860), cw = w/8, ch = h/6, s = HEART.DIA/HEART.FILL*ch, WALL = el._wall || (el._wall = []);   /* each canvas keeps its own 48 hearts (the sink's drawing never rewinds the live wall) */
