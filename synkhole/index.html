@@ -881,7 +881,8 @@ function repoint(){                                   // asks the pointer where 
   if (!location.hostname.endsWith('github.io') || params.get('img')) return Promise.resolve(false);   // the sink keeps its own spring
   const now = performance.now(); if (now - lastAnswer < 15000 || now - lastAsk < 15000) return Promise.resolve(false);
   lastAsk = now;
-  return fetch(POINTER_HOME + '?t=' + Date.now(), { cache:'no-store' }).then((r) => r.json()).then((j) => { if (j && j.feed && j.feed !== SPRING) { SPRING = j.feed; live.seq = null; return true; } return false; }).catch(() => false);
+  return fetch(POINTER_HOME + '?t=' + Date.now(), { cache:'no-store', signal:AbortSignal.timeout(4000) }).then((r) => r.json())   /* bounded like now.json: the poll waits on this, so a stalled request must not stop it */
+    .then((j) => { if (j && j.feed && j.feed !== SPRING) { SPRING = j.feed; live.seq = null; return true; } return false; }).catch(() => false);
 }
 async function poll(){
   if (!SPRING || document.hidden) return true;
