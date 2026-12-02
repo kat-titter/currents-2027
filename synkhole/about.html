@@ -49,9 +49,9 @@
 
 <style>
   :root { --page:1680px; --side:48px;   /* the page measure on a desk: its widest, and the room at each side. Sections and the opening both read it */
-    --ink:#030304; --bone:#dfe5ec; --text:#d8dee6; --dim:#a3a6ac; --cy:#dfe9f2; --vi:#9fb0c2; --ro:#c3ccd6;
+    --ink:#030304; --bone:#dfe5ec; --text:#d8dee6; --dim:#a3a6ac; --pearl-1:#dfe9f2; --pearl-2:#9fb0c2; --pearl-3:#c3ccd6;
     --serif:"IBM Plex Mono", ui-monospace, Menlo, monospace; --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
-    --film:conic-gradient(from 210deg, var(--cy), var(--vi), var(--ro), var(--cy)); }
+    --film:conic-gradient(from 210deg, var(--pearl-1), var(--pearl-2), var(--pearl-3), var(--pearl-1)); }
   * { box-sizing:border-box; }
   html, body { overflow-x:clip; }   /* nothing scrolls sideways: at some widths the page measured 16 px wider than its window (found by check.mjs --about at 960 px; the cause was never traced to one element) */
   html { background:var(--ink); scroll-behavior:smooth; }
@@ -70,7 +70,7 @@
   body { margin:0; background:var(--ink); color:var(--text); font:400 17.5px/1.62 var(--serif); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
   main p, main li, main h2, main dt, main dd, main .note, .bar, #lost { text-shadow:0 0 1px var(--ink), 0 0 3px var(--ink), 0 0 6px var(--ink), 0 0 12px var(--ink), 0 0 22px rgba(3,3,4,.9); }   /* a black glow: the dots stay behind the words */
   a { color:var(--bone); text-decoration:underline; text-decoration-color:rgba(159,176,194,.75); text-decoration-thickness:1px; text-underline-offset:4px; }
-  a:hover, a:focus-visible { color:#fff; text-decoration-color:var(--ro); }
+  a:hover, a:focus-visible { color:#fff; text-decoration-color:var(--pearl-3); }
   .mono { font:400 12px/1.7 var(--mono); letter-spacing:.06em; color:var(--dim); }
   code { font:300 .72em/1 var(--mono); color:var(--bone); letter-spacing:.02em; }
   em { font-style:italic; font-weight:300; }
@@ -179,18 +179,18 @@
     .hero .cue { display:none; }
     .thesis { margin-top:clamp(120px, 18vh, 160px); }   /* the seven steps start under the heart, which reaches 301 px down */
   }
-  pre.code { margin:1.4em 0 1.6em; padding:0 0 0 14px; border-left:1px solid rgba(223,229,236,.22); font:400 12.5px/1.75 var(--mono); letter-spacing:.02em; color:var(--bone); white-space:pre-wrap; counter-reset:ln; }
+  pre.code { margin:1.4em 0 1.6em; padding:0 0 0 14px; border-left:1px solid rgba(223,229,236,.22); font:400 12px/1.75 var(--mono); letter-spacing:.02em; color:var(--bone); white-space:pre-wrap; counter-reset:ln; }
   pre.code span { display:block; padding-left:2.4em; text-indent:-2.4em; } pre.code span::before { counter-increment:ln; content:counter(ln); display:inline-block; width:2.4em; text-indent:0; color:#7d8590; }
   pre.code i { font-style:normal; color:var(--dim); }
   .duo { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 15rem); column-gap:21px; align-items:start; margin:0 0 1.6em; } .duo .label { margin:0; } .duo figure.side { grid-column:2; grid-row:auto; margin:0; max-width:none; }
 
   /* after House of Leaves (Danielewski): the word is coloured wherever it falls, notes open in the margin and inside each other, edits stay struck, a line falls in */
   .h { background:linear-gradient(100deg, #f1f5f9, #b4c0cd 50%, #dbe2ea); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
-  sup.fn { font:400 10.5px/0 var(--mono); color:#b4c0cd; margin-left:2px; vertical-align:super; }
-  .note { grid-column:3; align-self:start; max-width:19rem; margin:.35em 0 0; font:400 12.5px/1.75 var(--mono); letter-spacing:.02em; color:var(--dim); }
+  sup.fn { font:400 12px/0 var(--mono); color:#b4c0cd; margin-left:2px; vertical-align:super; }
+  .note { grid-column:3; align-self:start; max-width:19rem; margin:.35em 0 0; font:400 12px/1.75 var(--mono); letter-spacing:.02em; color:var(--dim); }
   .note b { font-weight:400; color:#b4c0cd; margin-right:.6em; }
   .note .note { margin:.9em 0 0 1.4em; padding-left:.9em; border-left:1px solid rgba(159,176,194,.3); }
-  s { text-decoration-color:var(--ro); text-decoration-thickness:1px; color:var(--dim); }
+  s { text-decoration-color:var(--pearl-3); text-decoration-thickness:1px; color:var(--dim); }
   .mirror { transform:scaleX(-1); opacity:.28; margin-top:-.7em; filter:blur(.3px); }
   .fall { margin:1.6em 0 2.4em; font-style:italic; font-weight:300; color:var(--bone); }
   .fall span { display:block; line-height:1.15; }
@@ -225,7 +225,7 @@
   .axis .nm { color:var(--bone); }
   .axis .track { position:relative; height:1px; }
   .axis .track::after { content:""; position:absolute; left:0; right:0; top:0; height:1px; background:linear-gradient(90deg, rgba(223,233,242,.55), rgba(159,176,194,.55), rgba(195,204,214,.55)); }
-  .axis .tick { position:absolute; top:9px; transform:translateX(-50%); font-style:normal; font-size:11px; line-height:1; color:var(--dim); white-space:nowrap; }
+  .axis .tick { position:absolute; top:9px; transform:translateX(-50%); font-style:normal; font-size:12px; line-height:1; color:var(--dim); white-space:nowrap; }
   .axis .tick.end { transform:translateX(-100%); }
   .axis .tick::before { content:""; position:absolute; left:50%; top:-9px; width:1px; height:5px; background:var(--dim); }
   .axis .tick.end::before { left:100%; }
@@ -242,10 +242,10 @@
   .steps li:last-child { border-bottom:1px solid rgba(223,229,236,.10); }
   .steps .n { font:300 12px/2.3 var(--mono); color:var(--dim); }
   .steps h3 { display:inline; margin:0; font:400 17.5px/1.4 var(--serif); color:var(--bone); }
-  .steps .ai { margin-left:.7em; font:300 11.5px/1 var(--mono); letter-spacing:.06em; color:var(--dim); }
+  .steps .ai { margin-left:.7em; font:300 12px/1 var(--mono); letter-spacing:.06em; color:var(--dim); }
   .steps .ai.on { color:#f1f5f9; }
-  .steps p { grid-column:2; margin:.15em 0 0; font-size:15px; line-height:1.55; color:var(--dim); }
-  .steps p code { font-size:12.5px; }
+  .steps p { grid-column:2; margin:.15em 0 0; font-size:16px; line-height:1.55; color:var(--dim); }
+  .steps p code { font-size:12px; }
   .lin li { display:grid; grid-template-columns:1.6em minmax(0, 1fr); column-gap:8px; padding:12px 0; border-top:1px solid rgba(223,229,236,.10); }
   .lin li:last-child { border-bottom:1px solid rgba(223,229,236,.10); }
   .lin .who { color:var(--bone); }
@@ -267,27 +267,27 @@
   /* drawn in place of plain tables (2026-11-30): lambda as bars either side of the line lambda = 0; each tuned number as a ledge between too little and too much */
   .lam { margin:0 0 1.6em; } .lam ol { margin:0; } .lam li, .lamh { display:grid; grid-template-columns:3.2em 4.6em minmax(0, 1fr) 6.2em; column-gap:10px; align-items:center; }
   .lamh { margin:0 0 4px; color:var(--dim); } .lamh .ends { display:flex; justify-content:space-between; } .lamh .ends span:nth-child(2) { color:var(--bone); }
-  .lam li { padding:9px 0 7px; align-items:center; border-top:1px solid rgba(223,229,236,.10); color:var(--dim); font-size:12.5px; } .lam li b { font-weight:400; color:var(--bone); } .lam li.own b, .lam li.own em { color:#fff; }
+  .lam li { padding:9px 0 7px; align-items:center; border-top:1px solid rgba(223,229,236,.10); color:var(--dim); font-size:12px; } .lam li b { font-weight:400; color:var(--bone); } .lam li.own b, .lam li.own em { color:#fff; }
   .lam .lbar { position:relative; height:9px; } .lam .lbar::before { content:""; position:absolute; left:50%; top:-5px; bottom:-5px; width:1px; background:rgba(223,229,236,.35); }
   .lam .lbar i { position:absolute; top:0; bottom:0; min-width:2px; border-radius:0 5px 5px 0; background:var(--bone); } .lam .lbar i[style^="right"] { border-radius:5px 0 0 5px; background:#7d8590; }
   .lam li em { grid-column:3 / 5; font-style:italic; padding-top:6px; }
   .edge figcaption { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
-  .edge figcaption .beat { color:var(--bone); letter-spacing:.04em; } .edge figcaption .eq { color:var(--dim); white-space:nowrap; }
+  .edge figcaption .beat { color:var(--bone); letter-spacing:.04em; } .edge figcaption .beat .q { color:var(--dim); font-weight:300; margin-left:1.1em; } .edge figcaption .eq { color:var(--dim); white-space:nowrap; }
   .lamd { margin:0 0 1.6em; }
   .lamd summary { list-style:none; cursor:pointer; padding:7px 0; font-size:12px; letter-spacing:.06em; color:#8a8d93; border-top:1px solid rgba(223,229,236,.12); border-bottom:1px solid rgba(223,229,236,.12); }
   .lamd summary::-webkit-details-marker { display:none; } .lamd summary::after { content:"  ▾"; color:var(--dim); } .lamd[open] summary::after { content:"  ▴"; }
   .lamd summary:hover, .lamd summary:focus-visible, .lamd[open] summary { color:#b4c0cd; }
   .lamd > *:not(summary) { margin-top:1.2em; } .lamd .lam { margin:0; }
-  .lamx { font:400 12.5px/1.75 var(--mono); letter-spacing:.02em; color:var(--dim); }
-  .lamref { font-size:11.5px; line-height:1.7; color:var(--dim); } .lamref a { word-break:break-all; }
-  .ledge { margin:1.6em 0 2em; } .ledge li { display:grid; grid-template-columns:12em minmax(0, 1fr) minmax(8em, 1.1fr) minmax(0, 1fr); column-gap:14px; align-items:center; padding:9px 0; border-top:1px solid rgba(223,229,236,.10); font-size:13px; color:var(--dim); }
-  .ledge li.hd { border-top:0; padding:0 0 4px; font-size:11px; letter-spacing:.08em; } .ledge b { font-weight:400; color:var(--bone); } .ledge .lo { text-align:right; }
+  .lamx { font:400 12px/1.75 var(--mono); letter-spacing:.02em; color:var(--dim); }
+  .lamref { font-size:12px; line-height:1.7; color:var(--dim); } .lamref a { word-break:break-all; }
+  .ledge { margin:1.6em 0 2em; } .ledge li { display:grid; grid-template-columns:12em minmax(0, 1fr) minmax(8em, 1.1fr) minmax(0, 1fr); column-gap:14px; align-items:center; padding:9px 0; border-top:1px solid rgba(223,229,236,.10); font-size:14px; color:var(--dim); }
+  .ledge li.hd { border-top:0; padding:0 0 4px; font-size:12px; letter-spacing:.08em; } .ledge b { font-weight:400; color:var(--bone); } .ledge .lo { text-align:right; }
   .ledge .trk { position:relative; height:1.7em; display:grid; place-items:center; } .ledge li:not(.hd) .trk::before { content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:linear-gradient(90deg, rgba(223,229,236,.12), rgba(223,229,236,.6) 50%, rgba(223,229,236,.12)); }
   .ledge .trk i { position:relative; font-style:normal; color:var(--ink); background:var(--bone); border-radius:9px; padding:0 9px; white-space:nowrap; text-shadow:none; }
   @media (max-width:600px) { .ledge li { grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); row-gap:3px; } .ledge li b { grid-column:1 / -1; } .ledge li.hd b { display:none; } .ledge .trk { min-width:5.5em; } .lam li, .lamh { grid-template-columns:2.8em 3.4em minmax(0, 1fr) 5.6em; column-gap:6px; } }
   .tries .takes { font-style:normal; }
   /* who made a step: ai on a filled chip, ink on bone; not ai on an outlined one (2026-11-30: the bare words were hard to tell apart) */
-  .steps .ai, .steps .ai.on { display:inline-block; margin-left:.7em; padding:3px 8px 2px; border-radius:9px; font:400 11px/1.2 var(--mono); letter-spacing:.06em; text-shadow:none; vertical-align:2px; }
+  .steps .ai, .steps .ai.on { display:inline-block; margin-left:.7em; padding:3px 8px 2px; border-radius:9px; font:400 12px/1.2 var(--mono); letter-spacing:.06em; text-shadow:none; vertical-align:2px; }
   .steps .ai { color:var(--bone); box-shadow:inset 0 0 0 1px rgba(223,229,236,.45); } .steps .ai.on { color:var(--ink); background:var(--bone); box-shadow:none; }
   @media print { .steps .ai { box-shadow:none !important; border:1px solid #888; } main ol.steps .ai.on, .ledge .trk i { color:#030304 !important; background:#dfe5ec !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; } .lam .lbar i { -webkit-print-color-adjust:exact; print-color-adjust:exact; } .lamd > * { display:block !important; } .lamd summary::after { content:"" !important; } }
   /* 06: the inside of a copy, the piece itself in a frame (script: iframe[data-inside]) */
@@ -301,7 +301,7 @@
   @media screen and (prefers-reduced-motion:no-preference) { .kick .bw .h, .kick .bw .br { animation:bwbreath 9s ease-in-out infinite; animation-delay:calc(var(--i, 0)*-2.3s); } }
   @keyframes bwbreath { 0%, 22%, 100% { opacity:1; } 50%, 68% { opacity:.1; } }
   .kick .alt { display:inline-grid; text-align:left; }
-  .kick .alt > span { grid-area:1/1; font:300 11px/1 var(--mono); letter-spacing:.08em; color:var(--dim); transition:opacity .6s; }
+  .kick .alt > span { grid-area:1/1; font:300 12px/1 var(--mono); letter-spacing:.08em; color:var(--dim); transition:opacity .6s; }
   .kick .alt .two { opacity:0; color:#b4c0cd; }
   .kick:hover .alt .one, .kick:focus-within .alt .one { opacity:0; } .kick:hover .alt .two, .kick:focus-within .alt .two { opacity:1; }
   /* the glossary, almost hidden: a faint [ ] at the foot, or the k key */
@@ -313,8 +313,8 @@
   .gloss p code { font-size:12px; }   /* the dry copies' line, at the page's smallest size, never under it */
   .gloss dl { margin:0; }
   .gloss div { display:grid; grid-template-columns:minmax(0, 8.5em) minmax(0, 1fr); column-gap:18px; padding:9px 0; border-top:1px solid rgba(223,229,236,.08); }
-  .gloss dt { font:300 italic 22px/1.25 var(--serif); color:var(--bone); } .gloss dt .br { font-style:normal; color:var(--dim); }
-  .gloss dd { margin:0; font-size:15.5px; color:var(--dim); }
+  .gloss dt { font:300 italic 21px/1.25 var(--serif); color:var(--bone); } .gloss dt .br { font-style:normal; color:var(--dim); }
+  .gloss dd { margin:0; font-size:16px; color:var(--dim); }
   .foot { margin-top:20vh; padding-bottom:18vh; }
   .foot ul { list-style:none; margin:0 0 2.6em; padding:0; }
   .foot li { padding:4px 0; }
@@ -346,7 +346,7 @@
     .say { font-size:17px; letter-spacing:-.04em; }   /* mono: 9.5 px a letter, so the longest of these lines (66 letters) holds to two lines at 375 px */
     .row { grid-template-columns:minmax(0, 1fr); gap:28px; } .row.two { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
     .steps li { grid-template-columns:2.6em minmax(0, 1fr); }
-    .steps h3 { font-size:17px; } .steps p, .lin .takes, .supply dd { font-size:15.5px; }
+    .steps h3 { font-size:17px; } .steps p, .lin .takes, .supply dd { font-size:16px; }
     .thesis p { font-size:19px; } .toc a { grid-template-columns:2.2em 4.6em minmax(0, 1fr); } .duo { grid-template-columns:minmax(0, 1fr); row-gap:1.4em; } .duo figure.side { grid-column:1; max-width:15rem; }
     .supply div { grid-template-columns:minmax(0, 1fr); }
   }
@@ -370,17 +370,17 @@
   @media (prefers-reduced-motion:reduce) { .pal .ph span { transition:none; } }
   .rs { display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); text-align:center; margin-top:8px; } .rs b { font-weight:400; color:var(--bone); text-align:left; grid-column:1 / -1; }
   .moves { width:100%; border-collapse:collapse; margin:1.8em 0 2.4em; }
-  .moves th { font:400 11px/1.6 var(--mono); letter-spacing:.08em; color:var(--dim); text-align:left; padding:0 14px 8px 0; }
-  .moves td { font:300 13.5px/1.55 var(--mono); color:var(--dim); vertical-align:top; padding:10px 14px 10px 0; border-top:1px solid rgba(223,229,236,.10); }
+  .moves th { font:400 12px/1.6 var(--mono); letter-spacing:.08em; color:var(--dim); text-align:left; padding:0 14px 8px 0; }
+  .moves td { font:300 14px/1.55 var(--mono); color:var(--dim); vertical-align:top; padding:10px 14px 10px 0; border-top:1px solid rgba(223,229,236,.10); }
   .moves td:first-child { color:var(--bone); white-space:nowrap; }
   .grp { margin:1.6em 0 .2em; color:var(--bone); } .nw { white-space:nowrap; }
-  @media (max-width:600px) { .rs { font-size:10.5px; letter-spacing:0; } .moves thead { display:none; } .moves tr { display:block; padding:10px 0; border-top:1px solid rgba(223,229,236,.10); } .moves td { display:block; border:0; padding:1px 0; } .moves td[data-h]::before { content:attr(data-h) "  "; color:#7d8590; } }
+  @media (max-width:600px) { .rs { font-size:12px; letter-spacing:0; } .moves thead { display:none; } .moves tr { display:block; padding:10px 0; border-top:1px solid rgba(223,229,236,.10); } .moves td { display:block; border:0; padding:1px 0; } .moves td[data-h]::before { content:attr(data-h) "  "; color:#7d8590; } }
   .nums { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:21px; margin:1.8em 0 2.2em; }
   .nums.two { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .nums.two b { font-size:26px; }   /* mono: "4.2 to 6.6 billion m³" is 21 letters, and at 34 px it ran out of its column and was cut in print */
   .ico { width:15px; height:15px; margin-right:.45em; vertical-align:-2px; fill:currentColor; }
   .nums > div { display:grid; grid-template-columns:minmax(0, 1fr); align-items:center; }
-  .nums i { font:400 11px/1 var(--mono); font-style:normal; letter-spacing:.08em; color:var(--dim); margin-bottom:.7em; }   /* which body clock */
+  .nums i { font:400 12px/1 var(--mono); font-style:normal; letter-spacing:.08em; color:var(--dim); margin-bottom:.7em; }   /* which body clock */
   .nums b { font:300 34px/1.05 var(--serif); font-variant-numeric:lining-nums; color:var(--bone); white-space:nowrap; }   /* lining figures: a 1 that reads as one */
   .nums.clocks > div { align-content:start; }
   .nums span { font:400 12px/1.55 var(--mono); letter-spacing:.04em; color:var(--dim); }
@@ -413,7 +413,7 @@
   @media (prefers-reduced-motion: reduce) { .edge .mark { animation:none; } }
   @media print { .asis { display:none !important; } }
   .axis .drag:focus-visible + .mark, .axis .track:hover .mark { box-shadow:0 0 0 4px rgba(159,176,194,.25), 0 0 10px rgba(159,176,194,.8); }
-  .axis .tick.was { text-decoration:line-through; text-decoration-color:var(--ro); }
+  .axis .tick.was { text-decoration:line-through; text-decoration-color:var(--pearl-3); }
   @media (max-width:960px) {
     figure.side { grid-column:1; grid-row:auto; max-width:22rem; margin:0 0 2em; }
     .time { grid-column:1; }
@@ -444,7 +444,7 @@
   .prints .pt.on canvas { box-shadow:0 0 0 1px rgba(223,229,236,.42), 0 0 18px rgba(159,176,194,.2); }
   .prints .pt:hover canvas, .prints .pt:focus-visible canvas { box-shadow:0 0 0 1px rgba(159,176,194,.7), 0 0 14px rgba(159,176,194,.3); }
   .prints .v { font:400 12px/1 var(--mono); letter-spacing:.04em; color:var(--dim); }
-  .prints .on .v { color:#b4c0cd; } .prints .was .v { text-decoration:line-through; text-decoration-color:var(--ro); }
+  .prints .on .v { color:#b4c0cd; } .prints .was .v { text-decoration:line-through; text-decoration-color:var(--pearl-3); }
   .vread { margin:18px 0 0; min-height:3.4em; }
   .prints-fig figcaption { margin-top:4px; }
   .vread b { font-weight:400; color:var(--bone); margin-right:.7em; }
@@ -527,7 +527,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <div class="pair">
 <div class="tx">
 <p class="verse" data-r><span>one heartbeat,</span><span>printed 48 times,</span><span>tuned to the edge of chaos.</span></p>
-<p data-r>under the glass, a heartbeat with nobody in it: a ball of white membranes round a black hole. <em>a cell, an eye, a heart; none of them, quite.</em> i made it in midjourney — one loop, 5.2 s, the length of a breath<sup class="fn">1</sup> — <b>a pulse with no blood.</b> [s[i|y]n[k][w]hole is that heartbeat, printed 48 times in a steel basin, each body stepped from steady, through doubling, <span class="hl">into chaos</span>. now and then, one skips.</p>
+<p data-r>under the glass, a heartbeat with nobody in it: a ball of white membranes round a black hole. <em>a cell, an eye, a heart; none of them, quite.</em> i made it in midjourney — one loop, 5.2 s, the length of a breath<sup class="fn">1</sup>. <b>a pulse with no blood.</b> [s[i|y]n[k][w]hole is that heartbeat, printed 48 times in a steel basin, each body stepped from steady, through doubling, <span class="hl">into chaos</span>. now and then, one skips.</p>
 <p data-r>warhol pulled 50 marilyns from one photograph, and the ink never landed the same way twice.<sup class="fn">2</sup> his trick was insistence, the way techno insists: <em>repeat a thing until it turns beautiful.</em> the uncanny lives between neighbours — one small step, and the system behaves like <span class="hl">someone else</span>.</p>
 <p class="quote" data-r>the most beautiful things usually have something nasty about them.</p>
 <p data-r>by day i image cells, and teach machines to find where one ends. a machine drew this body, and <em>i can't find where it ends.</em> tap one and you fall into its hole, where time goes missing. endless feeds have no bottom; this hole does — its water runs thin, never out, and you climb back up.</p>
@@ -540,7 +540,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </div>
 <div class="pair">
 <div class="tx">
-<p data-r>each body plays that loop at the pace of its own heart, so no two keep step for long. bodies are wider than their copies: where two overlap, the lighter membrane shows, and no border says where a copy ends. 48 = 8 × 6 — eight steps of r across, from steady to chaos; six paces down, 6% slowest to fastest. its two axes, here:</p>
+<p data-r>each body plays that loop at the pace of its own heart, so no two keep step for long. bodies are wider than their copies: where two overlap, the lighter membrane shows, and no border says where a copy ends. 48 = 8 × 6: eight steps of r across, from steady to chaos; six paces down, 6% slowest to fastest. its two axes, here:</p>
 </div>
 <div class="sd">
 <figure class="gfig wall" data-r><canvas class="g" data-g="wall" role="img" aria-label="the wall, small: 48 copies of one round body of white membranes with a black hole at its centre, eight across and six down, each at its own place in the loop; the bodies overlap, and where they do the lighter membrane shows; a dry copy is a little dimmer"></canvas><div class="rs mono" aria-hidden="true"><span>2.9</span><span>3.2</span><span>3.45</span><span>3.56</span><span>3.71</span><span>3.83</span><span>3.92</span><span>4.0</span></div><figcaption class="mono">r, across;  pace + 6%, down<br>pixel = max(copy, neighbours[8])</figcaption></figure>
@@ -577,7 +577,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <figure class="edge" data-r>
   <div class="bif"><span><canvas role="img" aria-label="the logistic map from r = 3 to 4, drawn as dots: one line splits into two, four, eight, then dissolves into chaos past 3.57, with a window of three near 3.83. The heart's own values light up where each print in the groove row beats."></canvas><i class="lo">repeats</i><i class="hi">chaos</i></span></div>
   <div class="axis mono"><span class="nm">r</span><span class="track"><i class="tick" style="left:0%">3</i><i class="tick" style="left:20%">3.2</i><i class="tick" style="left:50%">3.5</i><i class="tick here" style="left:71%">3.71</i><i class="tick" style="left:83%">3.83</i><i class="tick end" style="left:100%">4</i><input class="drag" type="range" min="3" max="4" step="0.01" value="3.71" aria-label="r, from 3 to 4: retunes this page's heart, and the piece you dive into"><b class="mark" style="left:71%"></b></span><span class="val">3.71</span><button class="asis" type="button" disabled aria-label="back to the piece's own r, 3.71" title="the piece's own r"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5M4.7 1.6v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-  <figcaption class="mono"><span class="beat" aria-live="off">never repeats · alive</span><span class="eq">x = r·x·(1 − x)</span></figcaption>
+  <figcaption class="mono"><span class="beat" aria-live="off">never repeats<span class="q">alive</span></span><span class="eq">x = r·x·(1 − x)</span></figcaption>
 </figure>
 </div>
 <div class="sd">
@@ -597,7 +597,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <details class="lamd" data-r><summary class="mono">how the skip runs, and why it is slow</summary>
 <pre class="code" aria-label="the palpitation, as the piece runs it"><span>early = x &gt; 0.92 <i>/* 1/16 beats at r = 3.71 */</i></span><span>if (early &amp;&amp; rest &gt; 4 s) palpitation(body) <i>/* one at a time */</i></span><span>pace = -0.6 for 3 s <i>/* slip: back through the loop */</i></span><span>pace = 1.8 for 3 s <i>/* hurry: make up the time */</i></span><span>light = body + .5*glow; neighbours[8] *= .75</span></pre>
 <p class="lamx" data-r>the first build let five hearts stumble at once, each over in a third of a second, too fast to find. so the skip was slowed to 6 s and given the wall to itself: one body, then 4 s of rest before the next.</p>
-<p class="lamx" data-r>nobody has measured whether this wall hypnotises. the studies say: hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">7</sup> and people coming out of it guess the time short.<sup class="fn">8</sup> a change slow enough passes unseen.<sup class="fn">9</sup> so the wall keeps slow hearts and counts your time for you. nothing flashes — light never jumps, only pace — well under the seizure rule.<sup class="fn">10</sup></p>
+<p class="lamx" data-r>nobody has measured whether this wall hypnotises. the studies say: hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">7</sup> and people coming out of it guess the time short.<sup class="fn">8</sup> a change slow enough passes unseen.<sup class="fn">9</sup> so the wall keeps slow hearts and counts your time for you. nothing flashes — light never jumps, only pace, well under the seizure rule.<sup class="fn">10</sup></p>
 </details>
 <figure class="gfig pal" data-r><canvas class="g" data-g="pal" role="img" aria-label="nine bodies of the clip, three by three. the middle one has a palpitation: it runs slowly backwards through its loop for 3 seconds, then forwards at nearly twice its pace for 3 seconds, a little lighter the while, the eight round it a quarter darker; then all nine rest"></canvas><div class="ph mono" aria-hidden="true"></div><figcaption class="mono">early = x &gt; 0.92<br>x: this page's heart, the trace below</figcaption></figure>
 </div>
@@ -1105,7 +1105,7 @@ function field(t){
     /* the heart the trace at the foot follows is this one: four corner ticks box it, and the box wears the trace's own label (rest, or the r a hand has tuned), so the two read as one thing */
     { const hb2 = HEART.BODY*RH + 10, tk = 14, lb = document.getElementById('ekgl'), say = lb ? lb.textContent : 'rest'; cx.strokeStyle = 'rgba(223,229,236,.6)'; cx.lineWidth = 1; cx.beginPath();
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const px = Math.round(hx + sx*hb2) + 0.5, py = Math.round(hy + sy*hb2) + 0.5; cx.moveTo(px - sx*tk, py); cx.lineTo(px, py); cx.lineTo(px, py - sy*tk); }
-      cx.stroke(); cx.font = '400 11px "IBM Plex Mono", ui-monospace, Menlo, monospace'; cx.fillStyle = 'rgba(223,229,236,.75)'; cx.textAlign = 'left'; cx.textBaseline = 'top';
+      cx.stroke(); cx.font = '400 12px "IBM Plex Mono", ui-monospace, Menlo, monospace'; cx.fillStyle = 'rgba(223,229,236,.75)'; cx.textAlign = 'left'; cx.textBaseline = 'top';
       cx.fillText(say === 'rest' || say === 'live' ? 'heart  r = 3.71' : 'heart  r = ' + say, hx - hb2 + 6, hy - hb2 + 6); cx.textAlign = 'right'; cx.textBaseline = 'bottom'; cx.fillText('trace  ↓', hx + hb2 - 6, hy + hb2 - 6); }
   } else if (on) {                                                              // until the clip is in: the dark, and one thin ring of light at its edge
     cx.fillStyle = '#030304'; cx.beginPath(); cx.arc(hx, hy, RH, 0, 6.2832); cx.fill();
@@ -1585,8 +1585,8 @@ function drawBif(){
 /* the chaos tree is the one tuning control (2026-11-30, Kat: "keep it simple as possible with chaos diagram as hero"). r is held where you drag it, so the page's heart stays at your r and the way back into the water carries it; the reset returns to the piece's own 3.71. */
 { const fig = document.querySelector('figure.edge'); if (fig) { const inp = fig.querySelector('.drag'), mark = fig.querySelector('.mark'), val = fig.querySelector('.val'), reset = fig.querySelector('.asis');
     const beat = fig.querySelector('.beat');
-    const DESC = (r) => r < 3 ? 'settles' : r < 3.45 ? 'repeats every 2' : r < 3.569 ? 'doubling · near the edge' : Math.abs(r - 3.83) < 0.025 ? 'a window of 3' : r < 3.8 ? 'never repeats · alive' : r < 3.95 ? 'restless' : 'static';
-    const show = (r) => { mark.style.left = ((r - 3)*100).toFixed(1) + '%'; val.textContent = r.toFixed(2); if (beat) beat.textContent = DESC(r); };
+    const DESC = (r) => r < 3 ? ['settles'] : r < 3.45 ? ['repeats every 2'] : r < 3.569 ? ['doubling', 'near the edge'] : Math.abs(r - 3.83) < 0.025 ? ['a window of 3'] : r < 3.8 ? ['never repeats', 'alive'] : r < 3.95 ? ['restless'] : ['static'];
+    const show = (r) => { mark.style.left = ((r - 3)*100).toFixed(1) + '%'; val.textContent = r.toFixed(2); if (beat) { const d = DESC(r); beat.innerHTML = d[0] + (d[1] ? '<span class="q">' + d[1] + '</span>' : ''); } };
     const tuneLive = (r) => { document.querySelectorAll('.live iframe, iframe[data-inside]').forEach((f) => { try { const b = f.contentWindow && f.contentWindow.__basin; if (b && b.tune) b.tune({ rm:Math.max(3.42, Math.min(4, r)) }); } catch (e) {} }); };   // the dial re-tunes the running live piece itself, same origin, eased half a second
     const carry = () => { const on = Math.abs(RT.r - 3.71) > 0.001; if (reset) reset.disabled = !on;
       document.querySelectorAll('a[data-piece="home"]').forEach((a) => { a.href = PIECE.home + (on ? '?rm=' + RT.r.toFixed(2) : ''); }); };
