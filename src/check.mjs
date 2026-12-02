@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Two checks of the piece, Node 22+, no packages: the real-time check of the page on any address (a local port, or the public one after a publish), and --thirst (the thirst model, a slow drift over the wall, solved from the piece's own code).
+// node src/check.mjs --about <address of about.html>: the about page opens bare and furnishes itself on scroll, no heading runs past two lines, the lede ends at the foot of the first view on a desk, no text sits loose outside an element, no paragraph is set one word a line, and the dial reaches the dive link and the wall.
 // It loads the page in a headless Chrome, lets it pour, puts a hand in, drags, lets go, and fails (exit 1) unless:
 //   the water runs, the look is the default (k 0.25, no line under the basin, the code on the drain's rim), the reservoir pours when no
 //   spring answers, the drag grips, the hand's time is told on the way out, and the page logged no error.
@@ -23,7 +24,7 @@
 import fs from 'node:fs';
 const ARGS = process.argv.slice(2), THIRST = ARGS.includes('--thirst'), ABOUT = ARGS.includes('--about'), [url, png] = ARGS.filter((a) => a !== '--thirst' && a !== '--about');
 const PORT = +process.env.CHECK_PORT || 9396, nap = (ms) => new Promise((r) => setTimeout(r, ms));
-if (!url && !THIRST) { console.log('usage: node src/check.mjs <address> [out.png]   or   node src/check.mjs --thirst [address]'); process.exit(2); }
+if (!url && !THIRST) { console.log('usage: node src/check.mjs <address> [out.png]   or   node src/check.mjs --thirst [address]   or   node src/check.mjs --about <address of about.html>'); process.exit(2); }
 const fails = [], need = (ok, what) => { if (!ok) fails.push(what); };
 if (THIRST) {                                                       // the drift's numbers, solved from the thirst model itself
   const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'), idx = read('index.html'), abt = read('about.html');
@@ -70,29 +71,32 @@ if (ABOUT) {                                                        // node src/
   need(!down.bare && down.bar === 1 && down.clock === 1, `a screen down, the bar or the clock has not come back: bar ${down.bar}, clock ${down.clock}`);
   need(top.cue === 0 && top.wide <= 0, `the first screen carries a line of text under the title (${top.cue} characters; it shows, it does not tell), or the page is ${top.wide} px wider than the window`);
   // no stray text on the page: words straight in <body> are a note to self that slipped out of a comment (2026-12-02: a comment closed early and the build notes printed above the title, on screen and in the PDF)
-  const stray = await js(`[...document.body.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim().slice(0, 60)).join(' | ')`);
-  need(!stray, `text sits loose in <body>, outside every element (a comment closed early?): "${stray}"`);
+  const stray = await js(`[...document.querySelectorAll('body, main, section')].flatMap((e) => [...e.childNodes]).filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim().slice(0, 60)).join(' | ')`);
+  need(!stray, `text sits loose in <body>, <main> or a <section>, outside every element (a comment closed early?): "${stray}"`);
   // no heading runs past two lines, on a desk or a phone (Kat 2026-11-29: "headings should be 2 lines at most"). A heading: the title, a section's kick, a step's h3, a .say line.
   // Lines are counted from the boxes the text is set in: a box that starts below the bottom of the line before it begins a new line (a raised note mark does not).
-  const LINES = `JSON.stringify([...document.querySelectorAll('h1, h2, h3, p.say')].map((e) => { const r = document.createRange(); r.selectNodeContents(e);
+  const NLINES = `((e) => { const r = document.createRange(); r.selectNodeContents(e);
     const b = [...r.getClientRects()].filter((q) => q.width > 1 && q.height > 1).sort((x, y) => x.top - y.top); let n = 0, foot = -1e9;
-    for (const q of b) { if (q.top > foot - 0.35*q.height) n++; foot = Math.max(foot, q.bottom); }
+    for (const q of b) { if (q.top > foot - 0.35*q.height) n++; foot = Math.max(foot, q.bottom); } return n; })`;   // one line counter for the heading and paragraph checks
+  const LINES = `JSON.stringify([...document.querySelectorAll('h1, h2, h3, p.say')].map((e) => { const n = ${NLINES}(e);
     return [n, e.tagName.toLowerCase() + (e.className ? '.' + e.className.split(' ')[0] : ''), e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60)]; }))`;
   const long = {};
-  for (const [w, h] of [[1280, 800], [375, 812]]) { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:w < 600 }); await nap(1200);
+  for (const [w, h] of [[1280, 800], [1920, 1080], [375, 812]]) { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:w < 600 }); await nap(1200);
     const all = JSON.parse(await js(LINES)); long[w] = all.filter((x) => x[0] > 2); if (process.env.HEADINGS) console.log(w, JSON.stringify(all));
     need(all.length >= 6, `only ${all.length} headings found at ${w} px: the heading check is reading the wrong page`);   // four screens since 2026-12-01: the title, four kicks, the .say lines
     for (const [n, tag, text] of long[w]) need(false, `at ${w} px a heading runs to ${n} lines: ${tag} "${text}"`);
     // no paragraph squeezed into a sliver: one of 8 words or more set on as many lines as 6 in 10 of its words reads one word a line (2026-12-02: the phone's verse sat in a 0 px grid column, 15 words on 15 lines; the print-only figures (.po, parked off screen) are skipped)
-    const thin = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('p, li, .verse span')].filter((e) => e.checkVisibility() && !e.closest('.po')).map((e) => { const n = e.textContent.trim().split(/\\s+/).length, r = document.createRange(); r.selectNodeContents(e);
-      const lines = new Set([...r.getClientRects()].filter((q) => q.width > 0.5).map((q) => Math.round(q.top))).size; return [n, lines, Math.round(e.getBoundingClientRect().width), e.textContent.trim().slice(0, 40)]; }).filter(([n, lines]) => n >= 8 && lines >= 0.6*n))`));
-    for (const [n, lines, px, text] of thin.slice(0, 3)) need(false, `at ${w} px a paragraph of ${n} words runs to ${lines} lines (${px} px wide): "${text}"`); }
+    const thin = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('p, li, .verse span')].filter((e) => e.checkVisibility() && !e.closest('.po')).map((e) => [e.textContent.trim().split(/\\s+/).length, ${NLINES}(e),
+      Math.round(e.getBoundingClientRect().width), e.textContent.trim().slice(0, 40)]).filter(([n, lines]) => n >= 8 && lines >= 0.6*n))`));
+    for (const [n, lines, px, text] of thin.slice(0, 3)) need(false, `at ${w} px a paragraph of ${n} words runs to ${lines} lines (${px} px wide): "${text}"`);
+    // on a desk the first view is the title, the heart and the lede at its foot: the lede ends between 0.8 and 0.95 of the window (2026-12-02: a margin summed from the hero's sizes put it there, and a min-height summed the same way had drifted)
+    if (w > 960) { const foot = await js(`scrollTo(0, 0), (document.querySelector('.thesis p').getBoundingClientRect().bottom + scrollY)/innerHeight`); need(foot > 0.8 && foot < 0.95, `at ${w} px the lede ends at ${foot.toFixed(2)} of the first view, not between 0.8 and 0.95`); } }
   await send('Emulation.clearDeviceMetricsOverride');
   // one r for the page: the dial at 3.2 reaches the dive link, the dive label and the wall's columns
   const dial = JSON.parse(await js(`(() => { const i = document.querySelector('figure.edge .drag'); i.value = 3.2; i.dispatchEvent(new Event('input', { bubbles:true })); const a = document.querySelector('a[data-piece="home"]');
     return JSON.stringify({ href:a && a.getAttribute('href'), rv:(document.querySelector('.rv-r') || {}).textContent, cols:(document.querySelector('.wallmap .cols') || {}).textContent }); })()`));
   need(dial.href && dial.href.endsWith('?rm=3.20') && dial.rv === '3.20' && /3\.20/.test(dial.cols || ''), `the dial at 3.2 did not reach the dive link, its label and the wall's columns: ${JSON.stringify(dial)}`);
-  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the dial reaches the dive link and the wall; the about page opens bare and furnishes itself on scroll, and no heading runs past two lines at 1280 or 375 px'); ws.close(); process.exit(fails.length ? 1 : 0);
+  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the dial reaches the dive link and the wall; the about page opens bare and furnishes itself on scroll; no heading runs past two lines and no paragraph is set one word a line at 1280, 1920 or 375 px; the lede ends at the foot of the first view on a desk; no text sits loose outside an element'); ws.close(); process.exit(fails.length ? 1 : 0);
 }
 const STATE = `(() => { const b = window.__basin, q = b.kq, code = document.getElementById('code'), rim = document.querySelector('svg text'), about = document.getElementById('about');
   return { water:+b.water.toFixed(3), k:b.k, grip:+b.grip.toFixed(3), soft:+q.soft.toFixed(2), clear:+q.clear.toFixed(2), lost:q.lost, clock:+q.w.toFixed(2), seq:b.seq, prompt:b.prompt.slice(0, 40),
