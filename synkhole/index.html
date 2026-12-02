@@ -40,10 +40,15 @@
   body.doc #code { display:none; }                               /* the document shows the prompt beside the mirror */
   #about { position:fixed; right:28px; bottom:22px; font-size:11.5px; color:rgba(138,141,147,.2); text-decoration:none; padding:8px 0 8px 13px; text-shadow:0 0 6px var(--ink), 0 0 2px var(--ink); transition:color .5s; }   /* the one way out of the water, barely there: the page about the piece */
   #about:hover, #about:focus-visible { color:var(--bone); transition-duration:.2s; }   /* found by a hand or a key, it reads; a tap goes straight through */
-  body.wall #about { opacity:0; pointer-events:none; }   /* on the wall the way to the about page is a tap in the bottom right corner (meltGo); the link stays for a key or a screen reader, unseen until it has focus */
-  body.wall #about:focus-visible { opacity:1; }
+  body.wall #about { right:4px; bottom:2px; padding:20px 24px 20px 30px; color:rgba(223,229,236,.72); letter-spacing:.14em; background:radial-gradient(closest-side, rgba(3,3,4,.92) 45%, rgba(3,3,4,0)); transition:color .5s, opacity .9s; }   /* on the wall the way out is seen (2026-12-01, Kat: "too hard to figure out how to get to the about page"): the word, half lit, in the corner that also takes a tap or a drag (meltGo) */
+  body.wall #about::before { content:""; display:inline-block; width:7px; height:7px; margin-right:.75em; border-radius:50%; vertical-align:.5px; box-shadow:inset 0 0 0 1px currentColor; animation:aboutbeat 2.14s ease-in-out infinite; }   /* a drain in miniature, swelling on the wall's own beat (HEART_BL*2, the clip at half pace) */
+  body.wall #about:hover, body.wall #about:focus-visible { color:var(--bone); }
+  body.wall.deep #about, body.wall.deep h1 { opacity:0; pointer-events:none; }   /* inside a copy, or melting to the about page: only the water */
+  @keyframes aboutbeat { 0%, 100% { transform:scale(1); } 12% { transform:scale(1.35); } 30% { transform:scale(1); } }
+  @media (prefers-reduced-motion:reduce) { body.wall #about::before { animation:none; } }
+  body.wall h1 { position:fixed; left:2px; top:0; width:auto; height:auto; overflow:visible; clip:auto; padding:22px 30px 22px 26px; font-size:13px; letter-spacing:.3em; text-transform:none; color:rgba(223,229,236,.66); background:radial-gradient(closest-side, rgba(3,3,4,.92) 50%, rgba(3,3,4,0)); transition:opacity .9s; }   /* the name, quiet, so a visitor knows what this is */
   body.sink #about, body.doc #about, body.framed #about { display:none; }   /* in the stone, in a document, or framed by another page: only the water */
-  @media (max-width:600px) { h1 { left:16px; top:16px; font-size:16px; } #about { right:16px; bottom:13px; } }
+  @media (max-width:600px) { h1 { left:16px; top:16px; font-size:16px; } #about { right:16px; bottom:13px; } body.wall h1 { left:0; top:0; padding:16px 22px 16px 16px; font-size:12px; letter-spacing:.22em; } body.wall #about { right:0; bottom:0; padding:14px 16px 14px 24px; } }
 </style>
 </head>
 <body>
@@ -115,7 +120,7 @@ const HEART_ON = (new URLSearchParams(location.search).get('r') || 'grid') === '
    DIM: the most of its light a wholly dry body would lose; PACE: how fast the wall plays the clip (half: the clip swells five times a loop, once a second, which read as blinking; at half, a swell every two seconds);
    the palpitation, one body at a time: SLIP, HURRY: how far under and over its own pace that body runs, each for PAL_S seconds, eased over SLIP_S seconds; GLOW: how much lighter it is meanwhile, SHADE: how much of their light the eight bodies round it give up, so it stands in a pool of shade and is found at a glance;
    REST: seconds the wall keeps before another body may take one; F0: the frame the about page's first body stands on as it opens (the melt to that page draws it there too) */
-const HEART_DIA = 1.38, HEART_FILL = 0.9, HEART_NF = 64, HEART_AN = 8, HEART_PX = 416, HEART_LOOP = 5.2, HEART_BL = 1.07, HEART_DIM = 0.45, HEART_PACE = 0.5, HEART_SLIP = 1.6, HEART_HURRY = 0.8, HEART_SLIP_S = 1.2, HEART_PAL_S = 3, HEART_GLOW = 0.5, HEART_SHADE = 0.25, HEART_REST = 4, HEART_F0 = 1.66, HEART_BODY = 4.2;
+const HEART_DIA = 1.38, HEART_FILL = 0.9, HEART_NF = 125, HEART_AN = 12, HEART_PX = 416, HEART_LOOP = 5.2, HEART_BL = 1.07, HEART_DIM = 0.45, HEART_PACE = 0.5, HEART_SLIP = 1.6, HEART_HURRY = 0.8, HEART_SLIP_S = 1.2, HEART_PAL_S = 3, HEART_GLOW = 0.5, HEART_SHADE = 0.25, HEART_REST = 4, HEART_F0 = 3.24, HEART_BODY = 4.2;
 /* three of the tuned numbers a visitor may move, from the about page's own sliders and in the link that page writes back here:
    ?wide=<0.86 to 1.9> a body's width in copies; ?dim=<0 to 0.9> the share of its light a wholly dry body loses; ?rm=<3.42 to 4> where the wall's middle heart sits on the map (every heart moves with it, none below 2.5 or past 4).
    __basin.tune({ wide, dim, rm }) sets them on a running wall, eased over half a second so nothing jumps; with none given the wall is as built */
@@ -1411,9 +1416,10 @@ function heartUp(u, t, kin){                          /* the clip for one copy: 
   /* how much of the body shows: none until the clip is in (the wall keeps its water, and keeps it if the clip never comes), then it fades in */
   gl.uniform4f(u.uHB, (1 - kss(0, 1, kin))*heart.a, TUNE.wide/HEART_FILL, 1, Math.max(0, Math.min(3, Math.log2(HEART_PX/(TUNE.wide/HEART_FILL*2*t.hh*view.dpr)))));
 }
-function heartLoad(){                                 /* the atlas: 64 frames of the clip, 8 by 8, one grey channel */
+function heartLoad(){                                 /* the atlas: all 125 frames of the 24 fps clip, 12 by 12, one grey channel (2026-12-01: was 64, every other frame, which at half pace played 6 frames a second and read as a pulsing dissolve) */
   const t = heart.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([0]));
-  const im = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+  const im = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); const mx = gl.getParameter(gl.MAX_TEXTURE_SIZE); let src = im; if (im.width > mx) { src = document.createElement('canvas'); src.width = src.height = mx; src.getContext('2d').drawImage(im, 0, 0, mx, mx); }   /* a GPU that takes less than the atlas's 4992 px gets it scaled down: frames are read by their place in the grid, not by pixels */
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); heart.at = performance.now(); };
   im.onerror = () => console.warn('heart.webp did not load: the wall keeps its water');
@@ -1452,6 +1458,7 @@ function sameWater(u, wall){                          // for the checks (__basin
   const done = grid.same.done; grid.same = null; done({ worst, lit:+(4*lit/a.length).toFixed(3), fall:!!grid.fall });   // worst: the largest difference in any channel, in grey levels of 255; lit: the share of the frame that shows something
 }
 function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once per copy, each over its cell and a margin beyond it, with its own heart; in the margin a copy keeps only the dots that are its own, on one lattice of dots about 5.5 screen pixels apart
+  const deep = !!(grid.zt || grid.z > 0.02 || grid.fall || grid.melt); if (deep !== grid.deep) { grid.deep = deep; document.body.classList.toggle('deep', deep); }   // the name and the way out step back while you are inside a copy or melting away
   const d = view.dpr; gridLayout(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
   const fl = gridLens(), bent = fl, g = grid.g, Z = grid.Z, kin = kss(0.25, 0.85, grid.e)*(grid.fall && fl ? 1 - fl.round : 1);
   /* the look changes once in a fall, at its point (2026-11-30: the fall was "switching between too many styles"): bodies on the wall's side of it, dotted water on the copy's side, every copy on the screen alike, and the one
