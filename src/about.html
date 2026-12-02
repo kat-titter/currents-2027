@@ -34,11 +34,11 @@
      the wall's are crests (index.html: "the wall's beats are kwave's crests: the one basin's ripple rings are not drawn here").
      2026-11-30, one spine: the page is seven steps in the order the piece is met (01 beat, 02 x 48, 03 heart, 04 skip, 05 thirst, 06 hole, 07 made), then a colophon (installation, live, the glossary).
      Each story has one home: the fall in 06, the palpitation in 04, the thirst in 05, the three ais in 01 with who made which step in 07. On a desk the text shares the width with a side column
-     of figures and notes, and the first screen carries the title, the verse and the seven steps; up to 960 px it is one column and the opening is as it was. Notes are numbered in reading order. -->
+     of figures and notes, and the first screen carries the title, the verse and the seven steps; up to 960 px it is one column and the opening is as it was. Notes are numbered in reading order.
      2026-12-01, four screens (Kat: "3 to 4 horizontal pages ... everything should connect and build off of each other"): 01 hear[t] what it is, 02 [l]edge the map with lambda, the
      twin heart and the wall's columns as ticks, 03 [w]hole the wall as that map in space with the edge drawn down it, 04 [t]hirst the water, the studies, the making ledger and the
      live piece. One r (RT.r) drives all of them through rViews(); the dive carries it as ?rm. In print each screen is one black landscape page, with the static versions of
-     the live parts (.po): the sink and three clocks, six small multiples of the dial, the palpitation, thirst a minute apart. The seven-step notes above describe the page before.
+     the live parts (.po): the sink and three clocks, six small multiples of the dial, the palpitation, thirst a minute apart. The seven-step notes above describe the page before. -->
 
 <style>
   :root { --page:1680px; --side:48px;   /* the page measure on a desk: its widest, and the room at each side. Sections and the opening both read it */
@@ -120,7 +120,7 @@
   .tx > .say:not(:first-child) { margin-top:1.5em; }
   /* house-of-leaves type diversity: verse, pull-quote, highlight, inline emphasis — to break the wall of text and let it move */
   .verse { margin:1.3em 0 1.5em; font:300 clamp(21px,2.5vw,26px)/1.46 var(--serif); letter-spacing:-.012em; color:var(--bone); }
-  .verse span { display:block; } .verse span:nth-child(2) { padding-left:1.4em; } .verse span:nth-child(3) { padding-left:2.8em; }
+  .verse span { display:block; } .thesis .verse p span { display:inline; }   /* the thesis verse keeps its words on their lines (the hole's span is a word, not a line) */ .verse span:nth-child(2) { padding-left:1.4em; } .verse span:nth-child(3) { padding-left:2.8em; }
   .pull { margin:1em 0 1.1em; font:300 clamp(27px,3.6vw,42px)/1.08 var(--serif); letter-spacing:-.022em; color:var(--bone); }
   .hl { color:var(--bone); box-shadow:inset 0 -.46em 0 rgba(159,176,194,.17); }
   main .tx b, main .tx strong { font-weight:600; color:var(--bone); }
@@ -416,7 +416,7 @@
     #home, .frame, .homecue { display:none !important; }
   }
   /* the four screens (2026-12-01, Kat: "3 to 4 horizontal pages ... everything should connect and build off of each other"): each a window tall on a desk and one landscape page in print */
-  .side1 { grid-column:3; align-self:end; } .side1 .label { margin:0 0 1.6em; line-height:1.7; } .side1 .label b { font-weight:400; color:var(--bone); }
+  .side1 { grid-column:3; align-self:end; } @media (max-width:960px) { .side1 { grid-column:1; margin-top:2em; } }   /* one column up to 960 px: in column 3 it made a grid of three and the verse ran one word a line */ .side1 .label { margin:0 0 1.6em; line-height:1.7; } .side1 .label b { font-weight:400; color:var(--bone); }
   .homecue { margin:1.4em 0 0; color:#8a8d93; }
   .toc a { grid-template-columns:2.2em 5.6em minmax(0, 1fr); }
   @media (min-width:961px) {
