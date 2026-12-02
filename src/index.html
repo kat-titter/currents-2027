@@ -111,9 +111,9 @@ const HEART_ON = (new URLSearchParams(location.search).get('r') || 'grid') === '
    REST: seconds the wall keeps before another body may take one; F0: the frame the about page's first body stands on as it opens (the melt to that page draws it there too) */
 const HEART_DIA = 1.38, HEART_FILL = 0.9, HEART_NF = 125, HEART_AN = 12, HEART_PX = 416, HEART_LOOP = 5.2, HEART_BL = 1.07, HEART_DIM = 0.45, HEART_PACE = 0.5, HEART_SLIP = 1.6, HEART_HURRY = 0.8, HEART_SLIP_S = 1.2, HEART_PAL_S = 3, HEART_GLOW = 0.5, HEART_SHADE = 0.25, HEART_REST = 4, HEART_F0 = 3.24, HEART_BODY = 4.2;
 /* three of the tuned numbers a visitor may move, from the about page's own sliders and in the link that page writes back here:
-   ?wide=<0.86 to 1.9> a body's width in copies; ?dim=<0 to 0.9> the share of its light a wholly dry body loses; ?rm=<3.42 to 4> where the wall's middle heart sits on the map (every heart moves with it, none below 2.5 or past 4).
+   ?wide=<0.86 to 1.9> a body's width in copies; ?dim=<0 to 0.9> the share of its light a wholly dry body loses; ?rm=<3 to 4> where the wall's middle heart sits on the map (2026-12-01: from 3, so a visitor can tune the whole wall into order and see the screensaver) (every heart moves with it, none below 2.5 or past 4).
    __basin.tune({ wide, dim, rm }) sets them on a running wall, eased over half a second so nothing jumps; with none given the wall is as built */
-const TUNE_SPAN = { wide:[0.86, 1.9, HEART_DIA], dim:[0, 0.9, HEART_DIM], rm:[3.42, 4, 3.71] }, TUNE = {}, TUNE_TO = {};
+const TUNE_SPAN = { wide:[0.86, 1.9, HEART_DIA], dim:[0, 0.9, HEART_DIM], rm:[3, 4, 3.71] }, TUNE = {}, TUNE_TO = {};
 const tuneFit = (k, v) => { const [lo, hi, def] = TUNE_SPAN[k]; v = parseFloat(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def; };
 for (const k in TUNE_SPAN) TUNE[k] = TUNE_TO[k] = tuneFit(k, new URLSearchParams(location.search).get(k));
 const heart = { tex:null, a:0, at:0 };
