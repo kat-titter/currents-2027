@@ -81,7 +81,8 @@ if (ABOUT) {                                                        // node src/
   const LINES = `JSON.stringify([...document.querySelectorAll('h1, h2, h3, p.say')].map((e) => { const n = ${NLINES}(e);
     return [n, e.tagName.toLowerCase() + (e.className ? '.' + e.className.split(' ')[0] : ''), e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60)]; }))`;
   const long = {};
-  for (const [w, h] of [[1280, 800], [1920, 1080], [375, 812]]) { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:w < 600 }); await nap(1200);
+  const SIZES = [[1280, 800], [1920, 1080], [375, 812]];   // the --about widths, named once: the loop and the PASS line both read them
+  for (const [w, h] of SIZES) { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:w < 600 }); await nap(1200);
     const all = JSON.parse(await js(LINES)); long[w] = all.filter((x) => x[0] > 2); if (process.env.HEADINGS) console.log(w, JSON.stringify(all));
     need(all.length >= 6, `only ${all.length} headings found at ${w} px: the heading check is reading the wrong page`);   // four screens since 2026-12-01: the title, four kicks, the .say lines
     for (const [n, tag, text] of long[w]) need(false, `at ${w} px a heading runs to ${n} lines: ${tag} "${text}"`);
@@ -96,7 +97,7 @@ if (ABOUT) {                                                        // node src/
   const dial = JSON.parse(await js(`(() => { const i = document.querySelector('figure.edge .drag'); i.value = 3.2; i.dispatchEvent(new Event('input', { bubbles:true })); const a = document.querySelector('a[data-piece="home"]');
     return JSON.stringify({ href:a && a.getAttribute('href'), rv:(document.querySelector('.rv-r') || {}).textContent, cols:(document.querySelector('.wallmap .cols') || {}).textContent }); })()`));
   need(dial.href && dial.href.endsWith('?rm=3.20') && dial.rv === '3.20' && /3\.20/.test(dial.cols || ''), `the dial at 3.2 did not reach the dive link, its label and the wall's columns: ${JSON.stringify(dial)}`);
-  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the dial reaches the dive link and the wall; the about page opens bare and furnishes itself on scroll; no heading runs past two lines and no paragraph is set one word a line at 1280, 1920 or 375 px; the lede ends at the foot of the first view on a desk; no text sits loose outside an element'); ws.close(); process.exit(fails.length ? 1 : 0);
+  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the dial reaches the dive link and the wall; the about page opens bare and furnishes itself on scroll; no heading runs past two lines and no paragraph is set one word a line at ' + SIZES.map(([w]) => w).join(', ') + ' px; the lede ends at the foot of the first view on a desk; no text sits loose outside an element'); ws.close(); process.exit(fails.length ? 1 : 0);
 }
 const STATE = `(() => { const b = window.__basin, q = b.kq, code = document.getElementById('code'), rim = document.querySelector('svg text'), about = document.getElementById('about');
   return { water:+b.water.toFixed(3), k:b.k, grip:+b.grip.toFixed(3), soft:+q.soft.toFixed(2), clear:+q.clear.toFixed(2), lost:q.lost, clock:+q.w.toFixed(2), seq:b.seq, prompt:b.prompt.slice(0, 40),

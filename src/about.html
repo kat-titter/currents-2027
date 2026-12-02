@@ -161,13 +161,12 @@
   .toc .w { color:var(--bone); } .toc code { font:400 12px/1.7 var(--mono); color:var(--dim); letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .toc a:hover .w, .toc a:focus-visible .w { color:#fff; } .toc a:hover code, .toc a:focus-visible code { color:var(--bone); }
   .toc .more a { grid-template-columns:2.2em minmax(0, 1fr); }
-  /* a desk: the title and its one sentence stand top left, the heart top right (field(): on its floor), the verse and the four screens' contents under them, all on the first screen. Up to 960 px the opening is as it was: title and sentence at the foot, the rest a scroll down */
+  /* a desk: the first view is the title top left, the heart top right (field(): on its floor) and the lede at its foot; the verse, the name and the four screens' contents wait one scroll down. Up to 960 px the opening is as it was: title and sentence at the foot, the rest a scroll down */
   @media (min-width:961px) {
-    :root { --hero-top:clamp(100px, 13vh, 124px); --title:clamp(48px, 5vw, 64px); --lede-room:205px; }   /* --lede-room: the lede's three lines (about 88 px) and the band the heartbeat trace keeps clear at the foot (about 117 px); check.mjs --about pins where the lede lands */
+    :root { --hero-top:clamp(100px, 13vh, 124px); --title:clamp(48px, 5vw, 64px); --below-heart:clamp(120px, 18vh, 160px); --lede-room:205px; }   /* --below-heart: the contents start under the heart, which reaches 301 px down. --lede-room, measured at 1280 x 800: the lede's three lines (88 px), the verse's 1.3em top margin (34 px) and the band the heartbeat trace keeps clear (86 px, as section.scr's foot). check.mjs --about pins where the lede lands */
     .hero { min-height:0; display:block; max-width:var(--page); margin:0 auto; padding:var(--hero-top) var(--side) 0; }
     .hero h1 { font-size:var(--title); } .hero h1 br { display:none; }
     .hero .cue { display:none; }
-    .thesis { margin-top:clamp(120px, 18vh, 160px); }   /* the contents start under the heart, which reaches 301 px down */
   }
   pre.code { margin:1.4em 0 1.6em; padding:0 0 0 14px; border-left:1px solid rgba(223,229,236,.22); font:400 12px/1.75 var(--mono); letter-spacing:.02em; color:var(--bone); white-space:pre-wrap; counter-reset:ln; }
   pre.code span { display:block; padding-left:2.4em; text-indent:-2.4em; } pre.code span::before { counter-increment:ln; content:counter(ln); display:inline-block; width:2.4em; text-indent:0; color:#7d8590; }
@@ -425,9 +424,9 @@
   @media (min-width:961px) {
     section.scr { min-height:100vh; margin-top:0; padding-top:clamp(64px, 9vh, 96px); padding-bottom:max(6vh, 88px); align-content:center; }   /* the foot keeps clear of the heartbeat trace */
     #edge, #wall { grid-template-columns:9.6rem minmax(0, 25fr) minmax(0, 40fr); }
-    #thirst { grid-template-columns:9.6rem minmax(0, 36fr) minmax(0, 29fr); }
-    .side1 { grid-column:3; align-self:end; }   /* the name and the steps beside the verse; up to 960 px they follow it in the one column */   /* 9.6rem: "thirst / hirst" and its ring on one line under the word */
-    .thesis.scr1 { margin-top:max(clamp(120px, 18vh, 160px), calc(100vh - var(--hero-top) - var(--title) - var(--lede-room))); padding-bottom:9vh; }   /* the first view is the title, the heart and the one sentence at its foot; the rest waits one scroll down (2026-12-02: the old min-height assumed a hero ~120 px shorter, and stray text above the title had been making up the difference) */
+    #thirst { grid-template-columns:9.6rem minmax(0, 36fr) minmax(0, 29fr); }   /* 9.6rem: "thirst / hirst" and its ring on one line under the word */
+    .side1 { grid-column:3; align-self:end; }   /* the name and the steps beside the verse; up to 960 px they follow it in the one column */
+    .thesis.scr1 { margin-top:max(var(--below-heart), calc(100vh - var(--hero-top) - var(--title) - var(--lede-room))); padding-bottom:9vh; }   /* the first view is the title, the heart and the one sentence at its foot; the rest waits one scroll down (2026-12-02: the old min-height assumed a hero ~120 px shorter, and stray text above the title had been making up the difference) */
   }
   .edge .bif { margin-top:18px; } .edge .bif i { top:-18px; }
   .edge .bif canvas { height:clamp(150px, 27vh, 250px); }

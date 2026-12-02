@@ -13,7 +13,7 @@ Kat: "make bigger edits and revisions according to the findings the juror would 
 
 Playtest, design and art review of live 6cee308 (findings, proofs and the measured wall clip: side-session notes `playtest-review-2026-12-02.md`). Kat: "Yes, fix the breaks".
 - Private build notes printed above the title (desk, phone, PDF p1): the head comment closed early, and the 12-01 note was written after its `-->`. The `-->` now ends the note.
-- Phone and tablet (up to 960 px): the verse ran one word a line (0 px wide at 390, 54 px at 768). `.side1 { grid-column:3 }` came after the one-column rule and made two implicit tracks; under 961 px it is now column 1.
+- Phone and tablet (up to 960 px): the verse ran one word a line (0 px wide at 390, 54 px at 768). `.side1 { grid-column:3 }` (one class) outranks the one-column rule's `section > *` in any order (specificity, not source order; review-3 caught the first wording) and made two implicit tracks; under 961 px it is now column 1.
 - With the stray text gone, screen 01 rose 113 to 226 px and the fold cut the verse. `.thesis.scr1` (961 px and up) now takes a margin that puts the lede at the foot of the first view (86 to 90% of its height at 1024 to 1920; live was 87 to 93%), the rest one scroll down. The old min-height assumed a hero ~120 px shorter.
 - `check.mjs --about` now fails on text loose in `<body>` and on a paragraph of 8+ words set on 6 lines in 10 or more (print-only `.po` skipped). Live fails on both; the branch passes. `--thirst` PASS; legibility 1280/400: only the known pearl letters.
 - check.mjs needs a page tab in its Chrome (`curl -X PUT 127.0.0.1:9396/json/new?about:blank`); without one it crashes reading `webSocketDebuggerUrl` (the "undici" crash noted 12-01).
