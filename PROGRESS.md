@@ -14,7 +14,9 @@ Done (commits 41dfa57, 09c106e):
 
 Checks: grid check field matches at 320x480, 960x800, 961x800; drift FAIL 0.110 is pre-existing (main 0.114 per PR #43). `check.mjs --about` and `--thirst` crashed in undici fetch before running: not yet diagnosed.
 
-Next (Kat 2026-12-01, last message): "learn from the peptides book example: minimize the big blank (black) space at the bottom of each page. if you use the page, use the page; fill it with valuable, interesting content that supports the piece". Pages 1-4 each leave the bottom third or more empty. Then: before/after motion clips (wall way-out, clip 6 -> 12 fps, about dial), fix the two crashed checks, draft PR, stop for Kat's word. At 1280x800 screen 3 runs ~150 px over a window.
+Done after that (99be4c4, draft PR #46): every printed page used to its foot (sink + three clocks; six small multiples of the dial; the palpitation; thirst a minute apart; the making ledger, on screen too). Still 4 pages.
+
+Was next (Kat 2026-12-01): "learn from the peptides book example: minimize the big blank (black) space at the bottom of each page. if you use the page, use the page; fill it with valuable, interesting content that supports the piece". Pages 1-4 each leave the bottom third or more empty. Then: before/after motion clips (wall way-out, clip 6 -> 12 fps, about dial), fix the two crashed checks, draft PR, stop for Kat's word. At 1280x800 screen 3 runs ~150 px over a window.
 
 
 ## 2026-11-21: about page truth pass for the grid (branch `about-truth`)
