@@ -1155,7 +1155,8 @@ const RP4 = new Float32Array(4*RN), ORB = new Float32Array(32), CEL = new Float3
 function ripUp(u, rip){ for (let i = 0; i < RN; i++) { const e = rip[i]; RP4.set(e ? [simTime - e[0], e[1], e[2], e[3]] : [-1, 0, 0, 0], 4*i); } gl.uniform4fv(u['uRp[0]'], RP4); }
 function orbUp(u, orb){ if (!u['uOrb[0]']) return; for (let i = 0; i < 16; i++) { const e = orb[i]; ORB[2*i] = e ? e[0] : 0.37; ORB[2*i + 1] = e ? simTime - e[1] : 1e4; } gl.uniform4fv(u['uOrb[0]'], ORB); }
 const hNew = (r, seed, o) => Object.assign({ r, seed, wv:null, eps:0, bt:0, bl:1.1, lx:0.37, dub:0.16, ect:0, pend:0, post:0, nb:0, steps:0, stepAt:0, dubDone:true, ba:1, rip:[], orb:[], ph:0, pulse:0, f0:0, sus:1, tf:1, r0:r }, o);
-const hHz = (h) => (h.f0 ? h.f0*(1 + 0.3*Math.min(1, drainAmt/0.6)) : 0.9 + 0.4*Math.min(1, drainAmt/0.6))*(1 + 0.045*Math.sin(6.28318*((h.nb % 32) + h.bt/h.bl)/32))*(1 + 0.3*kq.tq)*(1 - 0.18*kq.under)*h.tf;
+const hOrd = (r) => Math.pow(Math.max(0, Math.min(1, (3.5699 - r)/0.5699)), 0.7), HEART_SYNC = 2.4;   // how ordered a heart is: 1 at r 3 and below, 0 from the edge of chaos on (2026-12-02: the wall read as one texture at any r; order on the steady side has to be seen as unison)
+const hHz = (h) => (h.f0 ? h.f0*(1 + 0.3*Math.min(1, drainAmt/0.6)) : 0.9 + 0.4*Math.min(1, drainAmt/0.6))*(1 + 0.045*Math.sin(6.28318*((h.nb % 32) + h.bt/h.bl)/32))*(1 + 0.3*kq.tq)*(1 - 0.18*kq.under)*(1 + (h.tf - 1)*(1 - 0.85*hOrd(h.r ?? 4)));
 function hBeat(h, dt, rip, x0, y0, dub){              // one heart that is not the piece's own: the same beat, its own r; true on the frame it beats
 // past r = 4 (the chaos column wanders to 4.006) x can leave 0..1 and run off to minus infinity, and the heart stops for good: so it is nudged back in, as the about page's heart is
   h.bt += dt; let beat = false;
@@ -1572,6 +1573,11 @@ function gridHearts(dt){
     if (h.pal >= 0) { h.pal += dt; if (h.pal > 2*HEART_PAL_S) { h.pal = -1; grid.pal = null; grid.palT = 0; } }
     const pace = h.pal < 0 ? 1 : h.pal < HEART_PAL_S ? 1 - HEART_SLIP : 1 + HEART_HURRY;   /* in step with its heart, slipping back, or hurrying */
     h.hs += (pace - h.hs)*(1 - Math.exp(-dt/HEART_SLIP_S)); h.hl += ((h.pal >= 0 ? 1 : 0) - h.hl)*(1 - Math.exp(-dt/1.5)); h.hb += h.hr*h.hs*dt; });
+  /* ordered bodies fall into step with their neighbours (coupled phase oscillators, after Kuramoto): each loop is pulled toward the four round it, as strongly as both are ordered. Steady columns melt into one beat,
+     the edge loosens them into clusters that form and break, and past it each keeps its own (2026-12-02: before this the wall's motion measured the same at r 3.0 and 3.71) */
+  if (c) { const dp = grid.hearts.map((h, i) => { const o = hOrd(h.r); if (o <= 0 || h.pal >= 0) return 0; const x = i % c, y = Math.floor(i/c); let s = 0;
+      for (const [dx, dy] of NB4) { const n = grid.hearts[((y + dy + rows) % rows)*c + (x + dx + c) % c]; s += hOrd(n.r)*Math.sin(6.28318*(n.hb - h.hb)); } return HEART_SYNC*o*s/6.28318*dt; });
+    grid.hearts.forEach((h, i) => { h.hb += dp[i]; }); }
   /* each body's light: more for the one with the palpitation, less for the eight round it (the wall is a torus) */
   { const p = grid.hearts.findIndex((h) => h.hl > 0.003); grid.hearts.forEach((h, i) => { let sh = 0; if (p >= 0 && c) for (const [j, n] of grid.hearts.entries()) if (j !== i && n.hl > 0.003) { const dx = Math.abs(i % c - j % c), dy = Math.abs(Math.floor(i/c) - Math.floor(j/c)); if (Math.min(dx, c - dx) <= 1 && Math.min(dy, rows - dy) <= 1) sh = Math.max(sh, n.hl); }
     h.lt = (1 + HEART_GLOW*h.hl)*(1 - HEART_SHADE*sh); }); }
