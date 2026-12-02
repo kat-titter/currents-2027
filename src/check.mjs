@@ -78,10 +78,14 @@ if (ABOUT) {                                                        // node src/
   const long = {};
   for (const [w, h] of [[1280, 800], [375, 812]]) { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:w < 600 }); await nap(1200);
     const all = JSON.parse(await js(LINES)); long[w] = all.filter((x) => x[0] > 2); if (process.env.HEADINGS) console.log(w, JSON.stringify(all));
-    need(all.length >= 20, `only ${all.length} headings found at ${w} px: the heading check is reading the wrong page`);
+    need(all.length >= 6, `only ${all.length} headings found at ${w} px: the heading check is reading the wrong page`);   // four screens since 2026-12-01: the title, four kicks, the .say lines
     for (const [n, tag, text] of long[w]) need(false, `at ${w} px a heading runs to ${n} lines: ${tag} "${text}"`); }
   await send('Emulation.clearDeviceMetricsOverride');
-  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the about page opens bare and furnishes itself on scroll, and no heading runs past two lines at 1280 or 375 px'); ws.close(); process.exit(fails.length ? 1 : 0);
+  // one r for the page: the dial at 3.2 reaches the dive link, the dive label and the wall's columns
+  const dial = JSON.parse(await js(`(() => { const i = document.querySelector('figure.edge .drag'); i.value = 3.2; i.dispatchEvent(new Event('input', { bubbles:true })); const a = document.querySelector('a[data-piece="home"]');
+    return JSON.stringify({ href:a && a.getAttribute('href'), rv:(document.querySelector('.rv-r') || {}).textContent, cols:(document.querySelector('.wallmap .cols') || {}).textContent }); })()`));
+  need(dial.href && dial.href.endsWith('?rm=3.20') && dial.rv === '3.20' && /3\.20/.test(dial.cols || ''), `the dial at 3.2 did not reach the dive link, its label and the wall's columns: ${JSON.stringify(dial)}`);
+  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the dial reaches the dive link and the wall; the about page opens bare and furnishes itself on scroll, and no heading runs past two lines at 1280 or 375 px'); ws.close(); process.exit(fails.length ? 1 : 0);
 }
 const STATE = `(() => { const b = window.__basin, q = b.kq, code = document.getElementById('code'), rim = document.querySelector('svg text'), about = document.getElementById('about');
   return { water:+b.water.toFixed(3), k:b.k, grip:+b.grip.toFixed(3), soft:+q.soft.toFixed(2), clear:+q.clear.toFixed(2), lost:q.lost, clock:+q.w.toFixed(2), seq:b.seq, prompt:b.prompt.slice(0, 40),
