@@ -1,5 +1,14 @@
 # [s[i/y][k][w]hole: progress
 
+## 2026-12-02 later: juror pass (branch `juror-pass`, stacked on `about-breaks`)
+
+Kat: "make bigger edits and revisions according to the findings the juror would notice".
+- Wall (index.html): ordered hearts fall into step with their neighbours (Kuramoto, `hOrd`, `HEART_SYNC` 2.4), pace spread 15% on the ordered side. Unison by column at r 3.71 (mean pairwise correlation of motion, stepped clock 15 fps): before 0.02 everywhere; after 0.95 0.97 0.88 | edge 0.00 | chaos 0.03.
+- Wall: a tap brightens the chosen body (+25% at 0.18 s); the spring poll stops after three misses (pointer only).
+- About: screen 01 opens on the sink in Kat's words; 04 no longer repeats it; 03 says what the wall does; "hole" no longer alone on a line (`.verse p span` inline on screen); the water number wraps before "billion"; ticks fold to "‹ 1–4"; bracket letters breathe to .38.
+- Checks: --about PASS, --thirst PASS, legibility 1280/400 pearl letters only. Grid: drift 0.1221 and three probe FAILs, identical on live 6cee308 in the same long-running Chrome (control), so not from this branch; hearts in step 0.98 / out 0.13.
+- Still open: screens 03/04 at 1280x800 are 884/906 px (were 969/991); thirst on the wall still not readable as water without the about page (a visual change for Kat's eye); title on one or two lines (options shown to Kat).
+
 ## 2026-12-02: playtest + reviews, then the two about-page breaks (branch `about-breaks`)
 
 Playtest, design and art review of live 6cee308 (findings, proofs and the measured wall clip: side-session notes `playtest-review-2026-12-02.md`). Kat: "Yes, fix the breaks".
