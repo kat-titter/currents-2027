@@ -892,10 +892,12 @@ async function poll(){
     return true;
   } catch (e) { repoint(); return false; }
 }
-let pollWait = 1200;                                   // a spring that does not answer is asked less often
+let pollWait = 1200, pollMiss = 0;                                   // a spring that does not answer is asked less often
 const IMG = params.get('img'), BUBBLES = params.get('bubbles') !== '0', GLASS = params.get('glass') === '0' ? 0 : 1;   // ?glass=0: no glass (the documents show the layers one by one)   // ?img=<picture>: pour one picture, no spring (the documents use it to show the water's layers); ?bubbles=0: none
 if (IMG) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { upload(im); live.prompt = ''; }; im.src = new URL(IMG, location.href).href; }
-else (function tick(){ poll().then((ok) => { pollWait = ok ? 1200 : Math.min(15000, pollWait*1.6); setTimeout(tick, pollWait); }); })();
+else (function tick(){ poll().then((ok) => { pollMiss = ok ? 0 : pollMiss + 1; pollWait = ok ? 1200 : Math.min(15000, pollWait*1.6);
+  if (pollMiss < 3) { setTimeout(tick, pollWait); return; }   // three misses: the spring sleeps. Ask only the pointer (on this site, no error) until it names another spring (2026-12-02: a dead tunnel logged an error every 15 s for a juror's whole visit)
+  const was = SPRING; (function wake(){ repoint(); if (SPRING !== was) { pollMiss = 0; pollWait = 1200; tick(); } else setTimeout(wake, 30000); })(); }); })();
 
 // ---- ?reservoir: water while the spring sleeps. When no spring answers, the page pours stored dreams through the live fluid: runs of frames
 // the spring dreamed earlier (reservoir/index.json, beside the page), the runs in a fresh order every visit, the frames of a run in order, so
@@ -1352,7 +1354,7 @@ function gridTap(x, y){                               // on the wall a tap goes 
   if (grid.fall || grid.melt) return;
   if (cornerZone(x, y)) { meltGo(); return; }
   grid.idle = 0;
-  if (!grid.zt) { const t = grid.tiles[gridAt(x, y)]; grid.sel = t.hi; grid.depth = 0; grid.slow = 0; grid.fall = fallBegin(t.cx, t.cy, 1); }   // you fall into that copy's drain, there on the wall, and come out inside it (to: where the fall lets you out, 1 in the copy, 0 on the wall)
+  if (!grid.zt) { const t = grid.tiles[gridAt(x, y)]; grid.sel = t.hi; grid.hearts[t.hi].tapT = 1; grid.depth = 0; grid.slow = 0; grid.fall = fallBegin(t.cx, t.cy, 1); }   // you fall into that copy's drain, there on the wall, and come out inside it (to: where the fall lets you out, 1 in the copy, 0 on the wall)
   else if (gridDrain(x, y)) grid.fall = fallBegin(grid.home.cx, grid.home.cy);
   gridCursor(x, y);
 }
@@ -1569,7 +1571,8 @@ function gridHearts(dt){
     grid.hearts.forEach((h, i) => { h.hb += dp[i]; }); }
   /* each body's light: more for the one with the palpitation, less for the eight round it (the wall is a torus) */
   { const p = grid.hearts.findIndex((h) => h.hl > 0.003); grid.hearts.forEach((h, i) => { let sh = 0; if (p >= 0 && c) for (const [j, n] of grid.hearts.entries()) if (j !== i && n.hl > 0.003) { const dx = Math.abs(i % c - j % c), dy = Math.abs(Math.floor(i/c) - Math.floor(j/c)); if (Math.min(dx, c - dx) <= 1 && Math.min(dy, rows - dy) <= 1) sh = Math.max(sh, n.hl); }
-    h.lt = (1 + HEART_GLOW*h.hl)*(1 - HEART_SHADE*sh); }); }
+    h.tapV = (h.tapV ?? 0) + ((h.tapT ?? 0) - (h.tapV ?? 0))*(1 - Math.exp(-dt/0.12)); h.tapT = (h.tapT ?? 0)*Math.exp(-dt/0.7);   /* a tap is answered in light at once: up in a tenth of a second, back over about one (2026-12-02: the first sign of a fall came at 0.8 s) */
+    h.lt = (1 + HEART_GLOW*h.hl + 0.45*h.tapV)*(1 - HEART_SHADE*sh); }); }
   /* leaving for the about page, the bodies go out one by one, each on its own beat (h.left), and past MELT_ALL of the way whichever are still lit; one stays. Turned round by Escape they all come back. h.go: how far out, eased over half a second, never a blink.
      On the way back from that page (no keep) they come up together, with the melt */
   { const f = grid.melt, k = f && f.keep; grid.hearts.forEach((h, i) => { const want = !k || f.v < 0 || i === k.hi ? 0 : h.left || f.p > MELT_ALL ? 1 : 0; if (!k || f.v < 0) h.left = false;

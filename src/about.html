@@ -121,6 +121,7 @@
   /* house-of-leaves type diversity: verse, pull-quote, highlight, inline emphasis — to break the wall of text and let it move */
   .verse { margin:1.3em 0 1.5em; font:300 clamp(21px,2.5vw,26px)/1.46 var(--serif); letter-spacing:-.012em; color:var(--bone); }
   .verse span { display:block; } .verse span:nth-child(2) { padding-left:1.4em; } .verse span:nth-child(3) { padding-left:2.8em; }
+  .verse p span { display:inline; padding-left:0; }   /* a word lit inside a line (the pearl "hole") stays in its line; print already said so (2026-12-02: "hole" sat alone on its own line at every width) */
   .pull { margin:1em 0 1.1em; font:300 clamp(27px,3.6vw,42px)/1.08 var(--serif); letter-spacing:-.022em; color:var(--bone); }
   .hl { color:var(--bone); box-shadow:inset 0 -.46em 0 rgba(159,176,194,.17); }
   main .tx b, main .tx strong { font-weight:600; color:var(--bone); }
@@ -258,7 +259,7 @@
   /* each heading's double reading breathes: the bracketed letter and its brackets sink almost out of sight and come back, about once every nine seconds, so [w]hole is hole for a breath.
      Only light changes; each heading keeps its own time (--i), so the page never pulses as one (Kat 2026-11-23: "double entendres to pop out at me, but kind of like slow, pulsy, breathy") */
   @media screen and (prefers-reduced-motion:no-preference) { .kick .bw .h, .kick .bw .br { animation:bwbreath 9s ease-in-out infinite; animation-delay:calc(var(--i, 0)*-2.3s); } }
-  @keyframes bwbreath { 0%, 22%, 100% { opacity:1; } 50%, 68% { opacity:.1; } }
+  @keyframes bwbreath { 0%, 22%, 100% { opacity:1; } 50%, 68% { opacity:.38; } }   /* the bracket letter breathes, never out of sight (2026-12-02: at .1 the [l] of [l]edge read as gone) */
   .kick .alt { display:inline-grid; text-align:left; }
   .kick .alt > span { grid-area:1/1; font:300 12px/1 var(--mono); letter-spacing:.08em; color:var(--dim); transition:opacity .6s; }
   .kick .alt .two { opacity:0; color:#b4c0cd; }
@@ -333,7 +334,8 @@
   @media (max-width:600px) { .rs { font-size:12px; letter-spacing:0; } .moves thead { display:none; } .moves tr { display:block; padding:10px 0; border-top:1px solid rgba(223,229,236,.10); } .moves td { display:block; border:0; padding:1px 0; } .moves td[data-h]::before { content:attr(data-h) "  "; color:#7d8590; } }
   .nums { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:21px; margin:1.8em 0 2.2em; }
   .nums.two { grid-template-columns:repeat(2, minmax(0, 1fr)); }
-  .nums.two b { font-size:26px; }   /* mono: "4.2 to 6.6 billion m³" is 21 letters, and at 34 px it ran out of its column and was cut in print */
+  .nums.two b { font-size:26px; white-space:normal; } .nums b .nw { font:inherit; letter-spacing:inherit; color:inherit; white-space:nowrap; }   /* where the column is narrow it wraps before "billion", never before the unit (2026-12-02: "m³" stood alone, then ran out of the column) */
+    /* mono: "4.2 to 6.6 billion m³" is 21 letters, and at 34 px it ran out of its column and was cut in print */
   .nums > div { display:grid; grid-template-columns:minmax(0, 1fr); align-items:center; }
   .nums i { font:400 12px/1 var(--mono); font-style:normal; letter-spacing:.08em; color:var(--dim); margin-bottom:.7em; }   /* which body clock */
   .nums b { font:300 34px/1.05 var(--serif); font-variant-numeric:lining-nums; color:var(--bone); white-space:nowrap; }   /* lining figures: a 1 that reads as one */
@@ -511,8 +513,8 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 
 <section class="thesis scr1" data-n="01">
   <div class="verse">
-  <p data-r>an alien heartbeat: one beautiful body, and a black hole where its heart should be.</p>
-  <p data-r>the alien is an ai. it lives outside our time and space; step inside, and you lose yours.</p>
+  <p data-r>an alien heartbeat: one beautiful body, and a black&nbsp;hole where its heart should be.</p>
+  <p data-r>the alien is an ai. it began at a sink: late one night, thirsty, with no cup, i put my head under a bathroom tap and drank while strangers took their turns behind me. nobody asked whose water it was.</p>
   <p class="quiet" data-r>1 heartbeat<br>0 bodies it ever belonged to<br>48 copies, each a little off…<br>so are we.</p>
   </div>
   <div aria-hidden="true" class="po p1fill">
@@ -564,7 +566,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <div class="pair">
 <div class="tx">
 <p class="say" data-r>48 = 8 × 6. the wall is the map, laid out in space.</p>
-<p data-r>each column is one point on the map: steady on the left, then doubling, the edge (the dashed line), chaos, and a window of three at 3.83. down each column the pace runs from 3% slower to 3% faster, so twins slide out of step and back in.<sup class="fn">2</sup> move r, and the edge walks across the wall.</p>
+<p data-r>each column is one point on the map. on the steady side the hearts fall into step and beat as one; past the edge each keeps its own time.<sup class="fn">2</sup> move r, and the edge walks across the wall.</p>
 <p data-r>each body is wider than its copy: where two overlap the lighter membrane shows, and no border says where one ends.<sup class="fn">3</sup> past the edge a heart can skip, slipping back through its loop, then hurrying, lit. <em>47 hearts on their own time read as a pattern. one that breaks its own time reads as alive.</em></p>
 <p data-r>tap a body and you fall into its hole: the wall turns inside out round you, every copy holding all the others, like the pearls of indra's net.<sup class="fn">4</sup> pull from the drain to the rim to climb out.</p>
 <figure aria-hidden="true" class="po palfig"><canvas class="g" data-g="pal" role="img" aria-label="nine bodies of the clip, three by three; the middle one has skipped a beat: it slips back through its loop, then hurries, a little lighter, the eight round it a quarter darker"></canvas><div class="ph mono" aria-hidden="true"></div><figcaption class="mono">a skip: early = x &gt; 0.92, one body at a time</figcaption></figure>
@@ -572,7 +574,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <div class="sd">
 <figure class="gfig wallmap" data-r><canvas class="g" data-g="wall" role="img" aria-label="the wall, small: 48 copies of one round body of white membranes with a black hole at its centre, eight across and six down, each at its own place in the loop, the lighter membrane showing where they overlap. A dashed line runs down the wall where the edge of chaos falls between its columns."></canvas>
   <div class="cols mono" aria-hidden="true"></div>
-  <figcaption class="mono">r, across: the column's place on the map, moved by yours<br>pace, down: 0.97 to 1.03;  pixel = max(copy, neighbours[8])</figcaption></figure>
+  <figcaption class="mono">r, across: the column's place on the map, moved by yours<br>pace, down: 0.97 to 1.03 past the edge;  pixel = max(copy, neighbours[8])</figcaption></figure>
 <aside class="note" data-r><b>2</b>two pianos, one a hair faster: steve reich, <a href="https://www.boosey.com/cr/music/Steve-Reich-Piano-Phase/102359">piano phase</a>, 1967</aside>
 <aside class="note" data-r><b>3</b>one photograph, 50 prints, no two alike: warhol, <a href="https://www.tate.org.uk/art/artworks/warhol-marilyn-diptych-t03093">marilyn diptych</a>, 1962</aside>
 <aside class="note" data-r><b>4</b>a pearl at every knot, each reflecting all the others: mumford, series and wright, <a href="https://assets.cambridge.org/97805213/52536/frontmatter/9780521352536_frontmatter.pdf">indra's pearls</a>, 2002</aside>
@@ -585,11 +587,11 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <div class="pair">
 <div class="tx">
 <p class="say" data-r>i freedive on one breath. so does this basin.</p>
-<p data-r>it began at a sink. late one night, thirsty, with no cup, i put my head under a bathroom tap and drank while strangers took their turns behind me. nobody asked whose water it was. the machines that dreamed this water drink too, mostly where nobody sees it, and santa fe is a city in a desert.</p>
+<p data-r>the machines that dreamed this water drink too, mostly where nobody sees it, and santa fe is a city in a desert.</p>
 <p data-r>so the piece gets one water for all 48. slow swells cross the wall, and where they pile up a body dims. chaos drinks most. hands do not spend it; time does.</p>
 <div class="nums two" data-r>
   <div><b>700,000 l</b><span>clean freshwater training gpt-3 could directly evaporate</span></div>
-  <div><b>4.2 to 6.6 billion m³</b><span>water global ai demand may withdraw in 2027. <span class="mono">li et al., <a href="https://arxiv.org/abs/2304.03271">arxiv:2304.03271</a></span></span></div>
+  <div><b>4.2 to 6.6 <span class="nw">billion m³</span></b><span>water global ai demand may withdraw in 2027. <span class="mono">li et al., <a href="https://arxiv.org/abs/2304.03271">arxiv:2304.03271</a></span></span></div>
 </div>
 <p data-r>nobody has measured whether this wall hypnotises. the studies say hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">5</sup> that people coming out of it guess the time short,<sup class="fn">6</sup> and that a change slow enough passes unseen.<sup class="fn">7</sup> so the wall keeps slow hearts, and counts your time for you. nothing flashes.</p>
 
@@ -1018,8 +1020,8 @@ function drawBif(){
     x.strokeStyle = held ? 'rgba(159,176,194,.35)' : 'rgba(159,176,194,.15)'; x.beginPath(); x.moveTo(Math.round(X(cr)) + 0.5, B.top); x.lineTo(Math.round(X(cr)) + 0.5, B.h); x.stroke();
     for (const [t0, r, v] of HB.xs) { const a = HT - t0; if (a < 0 || a > 6) continue; const k = Math.exp(-0.6*a); x.strokeStyle = `rgba(241,245,249,${(0.25 + 0.75*k).toFixed(3)})`; x.lineWidth = 1.2; x.beginPath(); x.arc(X(r), Yx(v), 2.5 + 2.5*k, 0, 6.2832); x.stroke(); }
     x.font = '400 10px ' + MONO; x.textAlign = 'center'; let off = 0;   /* the wall's eight columns, where your r puts them; 5 is this page's heart */
-    for (let a = 0; a < 8; a++) { const r = WALLR(a); if (r < 3) { off++; continue; } const X0 = Math.round(X(r)) + 0.5; x.fillStyle = a === 4 ? 'rgba(241,245,249,.95)' : 'rgba(159,176,194,.8)'; x.fillText(String(a + 1), X0, 9); x.fillRect(X0 - 0.5, 12, 1, 6); }
-    if (off) { x.textAlign = 'left'; x.fillStyle = 'rgba(159,176,194,.8)'; x.fillText('‹ ' + [...Array(off)].map((_, i) => i + 1).join(' '), 0, 9); }
+    for (let a = 0; a < 8; a++) { const r = WALLR(a); if (off === a && (r < 3 || X(r) < 34)) { off++; continue; }   /* off the map's left, or too near it to label: folded into the ‹ range */ const X0 = Math.round(X(r)) + 0.5; x.fillStyle = a === 4 ? 'rgba(241,245,249,.95)' : 'rgba(159,176,194,.8)'; x.fillText(String(a + 1), X0, 9); x.fillRect(X0 - 0.5, 12, 1, 6); }
+    if (off) { x.textAlign = 'left'; x.fillStyle = 'rgba(159,176,194,.8)'; x.fillText('‹ ' + (off > 1 ? '1–' + off : '1'), 0, 9); }
     const pz = Math.exp(-3.4*beatAge());                                              // the heart now: a bright filled dot at (r, x) that swells on each beat. it sits on one point at low r and scatters across the band at high r, so the behaviour is seen, not told
     x.fillStyle = `rgba(241,245,249,${(0.55 + 0.45*pz).toFixed(3)})`; x.beginPath(); x.arc(X(cr), Yx(HB.lx), 2.3 + 3.6*pz, 0, 6.2832); x.fill(); }
 }
