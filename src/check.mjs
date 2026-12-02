@@ -81,7 +81,8 @@ if (ABOUT) {                                                        // node src/
   const LINES = `JSON.stringify([...document.querySelectorAll('h1, h2, h3, p.say')].map((e) => { const n = ${NLINES}(e);
     return [n, e.tagName.toLowerCase() + (e.className ? '.' + e.className.split(' ')[0] : ''), e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60)]; }))`;
   const long = {};
-  for (const [w, h] of [[1280, 800], [1920, 1080], [375, 812]]) { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:w < 600 }); await nap(1200);
+  const SIZES = [[1280, 800], [1920, 1080], [375, 812]];   // the --about widths, named once: the loop and the PASS line both read them
+  for (const [w, h] of SIZES) { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:w < 600 }); await nap(1200);
     const all = JSON.parse(await js(LINES)); long[w] = all.filter((x) => x[0] > 2); if (process.env.HEADINGS) console.log(w, JSON.stringify(all));
     need(all.length >= 6, `only ${all.length} headings found at ${w} px: the heading check is reading the wrong page`);   // four screens since 2026-12-01: the title, four kicks, the .say lines
     for (const [n, tag, text] of long[w]) need(false, `at ${w} px a heading runs to ${n} lines: ${tag} "${text}"`);
@@ -96,7 +97,7 @@ if (ABOUT) {                                                        // node src/
   const dial = JSON.parse(await js(`(() => { const i = document.querySelector('figure.edge .drag'); i.value = 3.2; i.dispatchEvent(new Event('input', { bubbles:true })); const a = document.querySelector('a[data-piece="home"]');
     return JSON.stringify({ href:a && a.getAttribute('href'), rv:(document.querySelector('.rv-r') || {}).textContent, cols:(document.querySelector('.wallmap .cols') || {}).textContent }); })()`));
   need(dial.href && dial.href.endsWith('?rm=3.20') && dial.rv === '3.20' && /3\.20/.test(dial.cols || ''), `the dial at 3.2 did not reach the dive link, its label and the wall's columns: ${JSON.stringify(dial)}`);
-  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the dial reaches the dive link and the wall; the about page opens bare and furnishes itself on scroll; no heading runs past two lines and no paragraph is set one word a line at 1280, 1920 or 375 px; the lede ends at the foot of the first view on a desk; no text sits loose outside an element'); ws.close(); process.exit(fails.length ? 1 : 0);
+  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the dial reaches the dive link and the wall; the about page opens bare and furnishes itself on scroll; no heading runs past two lines and no paragraph is set one word a line at ' + SIZES.map(([w]) => w).join(', ') + ' px; the lede ends at the foot of the first view on a desk; no text sits loose outside an element'); ws.close(); process.exit(fails.length ? 1 : 0);
 }
 const STATE = `(() => { const b = window.__basin, q = b.kq, code = document.getElementById('code'), rim = document.querySelector('svg text'), about = document.getElementById('about');
   return { water:+b.water.toFixed(3), k:b.k, grip:+b.grip.toFixed(3), soft:+q.soft.toFixed(2), clear:+q.clear.toFixed(2), lost:q.lost, clock:+q.w.toFixed(2), seq:b.seq, prompt:b.prompt.slice(0, 40),
@@ -200,8 +201,12 @@ try {
     const STALL = 1200;                                              // beats in 30 minutes below which a heart has stalled: 0.67 a second, where the slowest rests at 0.87
     const hs = await js(`(() => { const g = __basin.hearts.grid, n0 = g.hearts.map((h) => h.nb), s = __basin.beats(1800), nb = g.hearts.map((h, i) => h.nb - n0[i]), up = s.findIndex((v) => v > 0.55);
       let lockings = 0, on = false; for (const v of s) { if (!on && v > 0.55) { on = true; lockings++; } else if (on && v < 0.3) on = false; }
-      return { lo:Math.min(...s), hi:Math.max(...s), slipsAfterLock:up >= 0 && s.slice(up).some((v) => v < 0.3), lockings, least:Math.min(...nb), most:Math.max(...nb), alive:__basin.thirst.beating }; })()`);
+      return { lo:Math.min(...s), hi:Math.max(...s), slipsAfterLock:up >= 0 && s.slice(up).some((v) => v < 0.3), lockings, least:Math.min(...nb), most:Math.max(...nb), alive:__basin.thirst.beating,
+        order:(() => { const by = {}; for (const h of g.hearts) (by[h.r0.toFixed(3)] ||= []).push(h.hb); return Object.entries(by).map(([r, hb]) => [+r, +(Math.hypot(hb.reduce((a, v) => a + Math.cos(6.28318*v), 0), hb.reduce((a, v) => a + Math.sin(6.28318*v), 0))/hb.length).toFixed(2)]).sort((p, q) => p[0] - q[0]); })() }; })()`);
     console.log('hearts  ', JSON.stringify(hs));
+    // the steady side beats as one, chaos keeps each its own: per column of one r, how aligned its bodies' clip phases are (|mean of e^(2 pi i hb)|, 1 = one beat), the <order> block's headline (2026-12-02)
+    { const st = hs.order.filter(([r]) => r <= 3.2).map(([, R]) => R), ch = hs.order.filter(([r]) => r >= 3.71).map(([, R]) => R), mean = (v) => v.reduce((a, x) => a + x, 0)/v.length; console.log('order   ', JSON.stringify(hs.order));
+      need(st.length && Math.min(...st) >= 0.8 && ch.length && mean(ch) <= 0.6, `the steady columns do not beat as one, or chaos does: steady ${JSON.stringify(st)}, chaos ${JSON.stringify(ch)} (want every steady column 0.8 or more, chaos 0.6 or less on average)`); }
     need(hs.alive === 48 && hs.least > STALL, `a heart stopped or stalled in 30 minutes: ${hs.alive} of 48 beating, the slowest ${hs.least} beats`);
     need(hs.hi > 0.55, `the hearts never fall into step: the share of neighbours in step never passes ${hs.hi}`);
     // the wall's body: the clip must be in, every pace a number. The palpitation is one body at a time (2026-11-30: five at once, each a third of a second, could not be found): watched for 6 s and more (until the wall is free), never more than one body

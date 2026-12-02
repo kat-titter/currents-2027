@@ -877,18 +877,19 @@ function upload(im){
 }
 // on the public site, a spring that stops answering may have moved (a restart opens a new tunnel): ask the pointer again
 let lastAnswer = performance.now(), lastAsk = 0;
-function repoint(){
-  if (!location.hostname.endsWith('github.io') || params.get('img')) return;   // the sink keeps its own spring
-  const now = performance.now(); if (now - lastAnswer < 15000 || now - lastAsk < 15000) return;
+function repoint(){                                   // asks the pointer where the spring is now; resolves true when it names a new one, so the poll stops backing off (2026-12-02, review-3)
+  if (!location.hostname.endsWith('github.io') || params.get('img')) return Promise.resolve(false);   // the sink keeps its own spring
+  const now = performance.now(); if (now - lastAnswer < 15000 || now - lastAsk < 15000) return Promise.resolve(false);
   lastAsk = now;
-  fetch(POINTER_HOME + '?t=' + Date.now(), { cache:'no-store' }).then((r) => r.json()).then((j) => { if (j && j.feed && j.feed !== SPRING) { SPRING = j.feed; live.seq = null; } }).catch(() => {});
+  return fetch(POINTER_HOME + '?t=' + Date.now(), { cache:'no-store', signal:AbortSignal.timeout(4000) }).then((r) => r.json())   /* bounded like now.json: the poll waits on this, so a stalled request must not stop it */
+    .then((j) => { if (j && j.feed && j.feed !== SPRING) { SPRING = j.feed; live.seq = null; return true; } return false; }).catch(() => false);
 }
 async function poll(){
   if (!SPRING || document.hidden) return true;
   try {
     const base = new URL(SPRING, location.href), ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 4000);
     const r = await fetch(new URL('now.json', base), { cache:'no-store', signal:ctl.signal }); clearTimeout(tm);
-    if (!r.ok) { repoint(); return false; }
+    if (!r.ok) return await repoint();   // a moved spring is asked again at once; a sleeping one, after the backoff
     const j = await r.json(); lastAnswer = performance.now();
     if (!(SRC === 'sink' && lever)) live.tap = j.tap !== false;
     live.face = !!j.face;                                                // the spring sees a face at the sink            // the sink's lever, wherever it is
@@ -901,12 +902,12 @@ async function poll(){
     const im = new Image(); im.crossOrigin = 'anonymous'; const s = j.seq; im.onload = () => { if (s === live.seq) { upload(im); springAt = performance.now(); } };   // a slow old frame never lands after a newer one
     im.src = new URL(file, base).href;
     return true;
-  } catch (e) { repoint(); return false; }
+  } catch (e) { return await repoint(); }
 }
 let pollWait = 1200;                                   // a spring that does not answer is asked less often
 const IMG = params.get('img'), BUBBLES = params.get('bubbles') !== '0', GLASS = params.get('glass') === '0' ? 0 : 1;   // ?glass=0: no glass (the documents show the layers one by one)   // ?img=<picture>: pour one picture, no spring (the documents use it to show the water's layers); ?bubbles=0: none
 if (IMG) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { upload(im); live.prompt = ''; }; im.src = new URL(IMG, location.href).href; }
-else (function tick(){ poll().then((ok) => { pollWait = ok ? 1200 : Math.min(15000, pollWait*1.6); setTimeout(tick, pollWait); }); })();
+else (function tick(){ poll().then((ok) => { pollWait = ok ? 1200 : Math.min(120000, pollWait*1.6); setTimeout(tick, pollWait); }); })();   // a sleeping spring is asked less and less, up to every two minutes, and never given up on (2026-12-02: at most 15 s it logged an error every 15 s; review-3 asked for one backoff, not a sleep switch)
 
 // ---- ?reservoir: water while the spring sleeps. When no spring answers, the page pours stored dreams through the live fluid: runs of frames
 // the spring dreamed earlier (reservoir/index.json, beside the page), the runs in a fresh order every visit, the frames of a run in order, so
@@ -1154,7 +1155,13 @@ function kTick(dt, now){                              // once a frame: the clock
 const RP4 = new Float32Array(4*RN), ORB = new Float32Array(32), CEL = new Float32Array(32);
 function ripUp(u, rip){ for (let i = 0; i < RN; i++) { const e = rip[i]; RP4.set(e ? [simTime - e[0], e[1], e[2], e[3]] : [-1, 0, 0, 0], 4*i); } gl.uniform4fv(u['uRp[0]'], RP4); }
 function orbUp(u, orb){ if (!u['uOrb[0]']) return; for (let i = 0; i < 16; i++) { const e = orb[i]; ORB[2*i] = e ? e[0] : 0.37; ORB[2*i + 1] = e ? simTime - e[1] : 1e4; } gl.uniform4fv(u['uOrb[0]'], ORB); }
-const hNew = (r, seed, o) => Object.assign({ r, seed, wv:null, eps:0, bt:0, bl:1.1, lx:0.37, dub:0.16, ect:0, pend:0, post:0, nb:0, steps:0, stepAt:0, dubDone:true, ba:1, rip:[], orb:[], ph:0, pulse:0, f0:0, sus:1, tf:1, r0:r }, o);
+// <order> the steady side beats as one, its one home: src/deploy.py copies everything from this line to </order> into about.html's // <order> line, so the about page's small walls run the same rule (2026-12-02)
+const hOrd = (r) => Math.pow(Math.max(0, Math.min(1, (3.5699 - r)/0.5699)), 0.7), HEART_SYNC = 2.4, ORDER_SPREAD = 0.85;   // how ordered a heart is (1 at r 3 and below, 0 from the edge of chaos 3.5699 on); the pull between neighbours per second; the share of the pace spread that order removes
+const orderTf = (tf0, r) => 1 + (tf0 - 1)*(1 - ORDER_SPREAD*hOrd(r));   // a heart's pace, its spread narrowed as far as it is ordered
+function orderStep(hs, at, dt){ const dp = hs.map((h, i) => { const o = hOrd(h.r); if (o <= 0 || h.pal >= 0) return 0; let s = 0; for (const n of at(i)) s += hOrd(n.r)*Math.sin(6.28318*(n.hb - h.hb)); return HEART_SYNC*o*s/6.28318*dt; });
+  hs.forEach((h, i) => { h.hb += dp[i]; }); }   // coupled phase oscillators, after Kuramoto: each loop is pulled toward its four neighbours', as strongly as both are ordered; at(i) lists heart i's neighbours
+// </order>
+const hNew = (r, seed, o) => Object.assign({ r, seed, wv:null, eps:0, bt:0, bl:1.1, lx:0.37, dub:0.16, ect:0, pend:0, post:0, nb:0, steps:0, stepAt:0, dubDone:true, ba:1, rip:[], orb:[], ph:0, pulse:0, f0:0, sus:1, tf:1, tf0:1, tapT:0, tapV:0, r0:r }, o);
 const hHz = (h) => (h.f0 ? h.f0*(1 + 0.3*Math.min(1, drainAmt/0.6)) : 0.9 + 0.4*Math.min(1, drainAmt/0.6))*(1 + 0.045*Math.sin(6.28318*((h.nb % 32) + h.bt/h.bl)/32))*(1 + 0.3*kq.tq)*(1 - 0.18*kq.under)*h.tf;
 function hBeat(h, dt, rip, x0, y0, dub){              // one heart that is not the piece's own: the same beat, its own r; true on the frame it beats
 // past r = 4 (the chaos column wanders to 4.006) x can leave 0..1 and run off to minus infinity, and the heart stops for good: so it is nudged back in, as the about page's heart is
@@ -1175,7 +1182,7 @@ function hBeat(h, dt, rip, x0, y0, dub){              // one heart that is not t
 }
 // ?r=grid (the piece's default, Kat 2026-11-21: "grid best, but denser, less text"; "the evolutionary warhol angle"; "insistence ... repetition until beautiful. here, uncanny is slight change in x and y"):
 // one heart, repeated 48 times over one water and one dream, as a lineage. Along the long side each copy is a step further along r, through 1, 2, 4 and 8 beats, today's 3.71, the window of 3, into chaos;
-// along the short side each beats a hair faster than the one before (6% end to end), so a line of identical rhythms drifts out of step, as in phase music. Every copy's r also wanders a hair on its own,
+// along the short side each beats a hair faster than the one before (6% end to end), so past the edge a line of identical rhythms drifts out of step, as in phase music; on the steady side the <order> block pulls them into one beat. Every copy's r also wanders a hair on its own,
 // so the copies at an edge of order flicker across it. Every neighbour is almost the same, never quite. No words on the page, not even under a pointer (Kat 2026-11-21: "show dont tell. no hover to reveal paramaters"): the about page names the axes
 const GRID_RS = [2.9, 3.2, 3.45, 3.56, 3.71, 3.83, 3.92, 4.0];
 const GRID_MARGIN = 0.3;                              // how far a copy reaches past its cell, as a share of the cell's smaller half: there its dots and its neighbour's interleave. Wider, and each copy is cropped more
@@ -1228,7 +1235,7 @@ function navTick(dt){
 function gridAssign(c, rows){                         // which copy steps which setting depends on the page's shape: r runs along its longer side
   const long = c >= rows, na = long ? c : rows, nb = long ? rows : c;
   grid.hearts.forEach((h, i) => { const a = long ? i % c : Math.floor(i/c), b = long ? Math.floor(i/c) : i % c;
-    h.r0 = gridR(na > 1 ? a/(na - 1) : 0.5); h.tf = (1 + 0.06*(nb > 1 ? b/(nb - 1) - 0.5 : 0))*(1 + 0.05*(kh(i*0.77 + 0.4) - 0.5)); });   // and each its own pace, a hair off its row's
+    h.r0 = gridR(na > 1 ? a/(na - 1) : 0.5); h.tf = h.tf0 = (1 + 0.06*(nb > 1 ? b/(nb - 1) - 0.5 : 0))*(1 + 0.05*(kh(i*0.77 + 0.4) - 0.5)); });   // and each its own pace, a hair off its row's
   grid.cr = c; grid.hearts.forEach((h, i) => { h.ink = h.inkT = dryAt(i); });   // laid out anew, each copy starts as dry as the drift has it now, with no easing from the old layout
 }
 function gridLayout(){                                // the grid whose cells are nearest square: the body is one square clip, so square cells tile it with no black gutter between columns or rows (on a desk this is 8 x 6, the documented wall)
@@ -1362,7 +1369,7 @@ function gridTap(x, y){                               // on the wall a tap goes 
   if (grid.fall || grid.melt) return;
   if (cornerZone(x, y)) { meltGo(); return; }
   grid.idle = 0;
-  if (!grid.zt) { const t = grid.tiles[gridAt(x, y)]; grid.sel = t.hi; grid.depth = 0; grid.slow = 0; grid.fall = fallBegin(t.cx, t.cy, 1); }   // you fall into that copy's drain, there on the wall, and come out inside it (to: where the fall lets you out, 1 in the copy, 0 on the wall)
+  if (!grid.zt) { const t = grid.tiles[gridAt(x, y)]; grid.sel = t.hi; grid.hearts[t.hi].tapT = 1; grid.depth = 0; grid.slow = 0; grid.fall = fallBegin(t.cx, t.cy, 1); }   // you fall into that copy's drain, there on the wall, and come out inside it (to: where the fall lets you out, 1 in the copy, 0 on the wall)
   else if (gridDrain(x, y)) grid.fall = fallBegin(grid.home.cx, grid.home.cy);
   gridCursor(x, y);
 }
@@ -1557,7 +1564,7 @@ function gridHearts(dt){
   const c = grid.cr, rows = c ? GRID_N/c : 0;
   for (const k in TUNE) TUNE[k] = Math.abs(TUNE_TO[k] - TUNE[k]) < 1e-4 ? TUNE_TO[k] : TUNE[k] + (TUNE_TO[k] - TUNE[k])*(1 - Math.exp(-dt/0.5));
   grid.hearts.forEach((h, i) => { const x = c ? i % c : 0, y = c ? Math.floor(i/c) : 0;
-    h.r = (TUNE.rm === 3.71 ? h.r0 : Math.max(2.5, Math.min(4, h.r0 + TUNE.rm - 3.71))) + 0.006*(2*kNoise(simTime/23 + h.seed*7.1) - 1);   // a grid copy's r wanders a hair round its place
+    h.r = (TUNE.rm === 3.71 ? h.r0 : Math.max(2.5, Math.min(4, h.r0 + TUNE.rm - 3.71))) + 0.006*(2*kNoise(simTime/23 + h.seed*7.1) - 1); h.tf = orderTf(h.tf0, h.r);   // a grid copy's r wanders a hair round its place, and its pace spread narrows as far as it is ordered
     h.eps = GRID_EPS*kss(0.42, 0.62, 0.5*kNoise(0.37*x + 0.21*y + simTime/29) + 0.5*kNoise(0.41*y - 0.17*x + simTime/37 + 5.3));
     if (hBeat(h, dt, h.rip, 0, 0, true)) { h.inkT = dryAt(i); if (grid.melt && grid.melt.keep && grid.melt.v > 0) h.left = true;   /* leaving for the about page: this body goes out on this beat */   // a copy drinks on its beat
       if (c) for (const [dx, dy] of NB4) { const n = grid.hearts[((y + dy + rows) % rows)*c + (x + dx + c) % c], f = n.bt/n.bl; if (f > 0.2 && f < 1) n.bt = Math.min(1, f + n.eps*f*f)*n.bl; } }
@@ -1572,9 +1579,13 @@ function gridHearts(dt){
     if (h.pal >= 0) { h.pal += dt; if (h.pal > 2*HEART_PAL_S) { h.pal = -1; grid.pal = null; grid.palT = 0; } }
     const pace = h.pal < 0 ? 1 : h.pal < HEART_PAL_S ? 1 - HEART_SLIP : 1 + HEART_HURRY;   /* in step with its heart, slipping back, or hurrying */
     h.hs += (pace - h.hs)*(1 - Math.exp(-dt/HEART_SLIP_S)); h.hl += ((h.pal >= 0 ? 1 : 0) - h.hl)*(1 - Math.exp(-dt/1.5)); h.hb += h.hr*h.hs*dt; });
+  /* ordered bodies fall into step with their neighbours (coupled phase oscillators, after Kuramoto): each loop is pulled toward the four round it, as strongly as both are ordered. Steady columns melt into one beat,
+     the edge loosens them into clusters that form and break, and past it each keeps its own (2026-12-02: before this the wall's motion measured the same at r 3.0 and 3.71) */
+  if (c) orderStep(grid.hearts, (i) => NB4.map(([dx, dy]) => grid.hearts[((Math.floor(i/c) + dy + rows) % rows)*c + (i % c + dx + c) % c]), dt);
   /* each body's light: more for the one with the palpitation, less for the eight round it (the wall is a torus) */
   { const p = grid.hearts.findIndex((h) => h.hl > 0.003); grid.hearts.forEach((h, i) => { let sh = 0; if (p >= 0 && c) for (const [j, n] of grid.hearts.entries()) if (j !== i && n.hl > 0.003) { const dx = Math.abs(i % c - j % c), dy = Math.abs(Math.floor(i/c) - Math.floor(j/c)); if (Math.min(dx, c - dx) <= 1 && Math.min(dy, rows - dy) <= 1) sh = Math.max(sh, n.hl); }
-    h.lt = (1 + HEART_GLOW*h.hl)*(1 - HEART_SHADE*sh); }); }
+    h.tapV += (h.tapT - h.tapV)*(1 - Math.exp(-dt/0.12)); h.tapT *= Math.exp(-dt/0.7);   /* a tap is answered in light at once: up in a tenth of a second, back over about one (2026-12-02: the first sign of a fall came at 0.8 s) */
+    h.lt = (1 + HEART_GLOW*h.hl + 0.45*h.tapV)*(1 - HEART_SHADE*sh); }); }
   /* leaving for the about page, the bodies go out one by one, each on its own beat (h.left), and past MELT_ALL of the way whichever are still lit; one stays. Turned round by Escape they all come back. h.go: how far out, eased over half a second, never a blink.
      On the way back from that page (no keep) they come up together, with the melt */
   { const f = grid.melt, k = f && f.keep; grid.hearts.forEach((h, i) => { const want = !k || f.v < 0 || i === k.hi ? 0 : h.left || f.p > MELT_ALL ? 1 : 0; if (!k || f.v < 0) h.left = false;

@@ -1,10 +1,19 @@
 # [s[i/y][k][w]hole: progress
 
+## 2026-12-02 later: juror pass (branch `juror-pass`, stacked on `about-breaks`)
+
+Kat: "make bigger edits and revisions according to the findings the juror would notice".
+- Wall (index.html): ordered hearts fall into step with their neighbours (Kuramoto, `hOrd`, `HEART_SYNC` 2.4), pace spread 15% on the ordered side. Unison by column at r 3.71 (mean pairwise correlation of motion, stepped clock 15 fps): before 0.02 everywhere; after 0.95 0.97 0.88 | edge 0.00 | chaos 0.03.
+- Wall: a tap brightens the chosen body (+25% at 0.18 s); the spring poll backs off to every 2 minutes and never gives up, and a pointer that names a new spring resets it at once.
+- About: screen 01 opens on the sink in Kat's words; 04 no longer repeats it; 03 says what the wall does; "hole" no longer alone on a line (`.verse p span` inline on screen); the water number wraps before "billion"; ticks fold to "‹ 1–4"; bracket letters breathe to .38.
+- Checks: --about PASS, --thirst PASS, legibility 1280/400 pearl letters only. Grid: drift 0.1221 and three probe FAILs, identical on live 6cee308 in the same long-running Chrome (control), so not from this branch; hearts in step 0.98 / out 0.13.
+- Still open: screens 03/04 at 1280x800 are 884/906 px (were 969/991); thirst on the wall still not readable as water without the about page (a visual change for Kat's eye). Title: two lines everywhere (T2, Kat's pick), print title 30pt so the PDF stays 4 pages. The steady-side rule lives once, in index.html's // <order> block, which deploy.py copies into the about page.
+
 ## 2026-12-02: playtest + reviews, then the two about-page breaks (branch `about-breaks`)
 
 Playtest, design and art review of live 6cee308 (findings, proofs and the measured wall clip: side-session notes `playtest-review-2026-12-02.md`). Kat: "Yes, fix the breaks".
 - Private build notes printed above the title (desk, phone, PDF p1): the head comment closed early, and the 12-01 note was written after its `-->`. The `-->` now ends the note.
-- Phone and tablet (up to 960 px): the verse ran one word a line (0 px wide at 390, 54 px at 768). `.side1 { grid-column:3 }` came after the one-column rule and made two implicit tracks; under 961 px it is now column 1.
+- Phone and tablet (up to 960 px): the verse ran one word a line (0 px wide at 390, 54 px at 768). `.side1 { grid-column:3 }` (one class) outranks the one-column rule's `section > *` in any order (specificity, not source order; review-3 caught the first wording) and made two implicit tracks; under 961 px it is now column 1.
 - With the stray text gone, screen 01 rose 113 to 226 px and the fold cut the verse. `.thesis.scr1` (961 px and up) now takes a margin that puts the lede at the foot of the first view (86 to 90% of its height at 1024 to 1920; live was 87 to 93%), the rest one scroll down. The old min-height assumed a hero ~120 px shorter.
 - `check.mjs --about` now fails on text loose in `<body>` and on a paragraph of 8+ words set on 6 lines in 10 or more (print-only `.po` skipped). Live fails on both; the branch passes. `--thirst` PASS; legibility 1280/400: only the known pearl letters.
 - check.mjs needs a page tab in its Chrome (`curl -X PUT 127.0.0.1:9396/json/new?about:blank`); without one it crashes reading `webSocketDebuggerUrl` (the "undici" crash noted 12-01).
