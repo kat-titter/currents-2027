@@ -1,5 +1,12 @@
 # [s[i/y][k][w]hole: progress
 
+## 2026-12-02 night: the tap (branch `sink-tap`, stacked on `juror-pass`)
+
+Kat: the sink "definitely does need a faucet", then: make it read as rendered, "the computer world to the real world, the interface"; picked B, the low-poly wireframe ("a little bit sharper, easier to see"), maybe C (glass ghost) once seen live.
+- doc/steel_sink.webp: the photo with a camera-matched wireframe tap (wall plate over both backsplash holes, gooseneck, no handles, dry) and a thin HUD box `tap // rendered`. Camera: least squares on 14 points, 0.41 px mean error. The sink figure is print-only (PDF page 1).
+- Making ledger: "the tap, ai-assisted: a low-poly wireframe over the real sink, rendered by code claude wrote".
+- To swap in C: the renders and scene live in the session scratchpad faucet/ (steel_sink_faucet_C_hud.png); save it as synkhole/doc/steel_sink.webp (WEBP q88) and rebuild. The scene (faucet.html, fit_camera.py, camera.json) redraws any look.
+
 ## 2026-12-02 later: juror pass (branch `juror-pass`, stacked on `about-breaks`)
 
 Kat: "make bigger edits and revisions according to the findings the juror would notice".
