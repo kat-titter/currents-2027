@@ -1,5 +1,22 @@
 # [s[i/y][k][w]hole: progress
 
+## 2026-12-01 evening: about page as four screens, branch `about-edge` (worktree .claude/worktrees/edge)
+
+Kat (Opus 4.8 sessions today regressed): "too hard to get to the about page", "jumpy", about page = show where the edge of chaos is, let the viewer play with where they are on it, dive back into the 48; "3 to 4 horizontal pages"; chose "4 screens, keep hypnotic" and "labels now, rename later".
+Built on PR #43 (seamless 8x6, home portal, now-dot) with main (#44/#45) merged in.
+
+Done (commits 41dfa57, 09c106e):
+- GitHub descriptions: currents-2027 = the new piece; vanitas-veritas = the earlier piece's source; veritas = its live pages. No renames (the Pages address is in the application). Rename to `synkhole` + redirect stub only after she submits.
+- Wall (src/index.html): title top left and a beating `about` bottom right, each on a soft black pool; both hide inside a copy or melt (body.deep). rm range now 3 to 4.
+- Heart clip: atlas rebuilt from all 125 frames of ~/Claude/Projects/tiat_slop_2026/currents_2027/k_sheets/ref_heartbeat_624.mp4 (12x12 of 416 px, q72 WebP, 1.97 MB). Old atlas = every other frame (corr 0.999), played 6 fps at half pace = "jumpy" dissolve. Both pages' N/AN/F0 updated (F0 1.66 -> 3.24). GPU < 4992 px gets a scaled copy.
+- About (src/about.html): 3,972 -> ~850 words, 17,816 -> ~3,900 px at 1440x900. 01 hear[t] (thesis, wall label, toc); 02 [l]edge (map + lambda strip + twin-heart strip + 8 column ticks, readout); 03 [w]hole (wall glyph with columns shifted by your r, cols strip, dashed edge line); 04 [t]hirst (story, water numbers, hypnosis kept visible, making, live piece, colophon). One r (RT.r) drives all; dive carries ?rm. Wall glyph at 30 fps (FAST.wall).
+- Print: black paper to the edge, 11 x 8.5 in, exactly 4 pages (headless Chrome + PDFKit count). Cover image og.jpg on page 1.
+
+Checks: grid check field matches at 320x480, 960x800, 961x800; drift FAIL 0.110 is pre-existing (main 0.114 per PR #43). `check.mjs --about` and `--thirst` crashed in undici fetch before running: not yet diagnosed.
+
+Next (Kat 2026-12-01, last message): "learn from the peptides book example: minimize the big blank (black) space at the bottom of each page. if you use the page, use the page; fill it with valuable, interesting content that supports the piece". Pages 1-4 each leave the bottom third or more empty. Then: before/after motion clips (wall way-out, clip 6 -> 12 fps, about dial), fix the two crashed checks, draft PR, stop for Kat's word. At 1280x800 screen 3 runs ~150 px over a window.
+
+
 ## 2026-11-21: about page truth pass for the grid (branch `about-truth`)
 
 Kat: "the about page seems like it's out of date ... honest, accurate, transparent with the methods. Show don't tell ... true with capital T's."
