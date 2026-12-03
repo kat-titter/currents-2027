@@ -1,5 +1,18 @@
 # [s[i/y][k][w]hole: progress
 
+## 2026-12-02 late night: the about page as six screens, the specimen (branch `about-specimen`)
+
+Kat's notes: numbering started at 2; benchmark length; the theme is AI as a new, thirsty form of life (water scarcity is only the hook); more creative formats; text spacing measured. She picked structure A (six screens) and theme T2 + T1's last line.
+- Benchmark (read this session): CURRENTS 2025 work pages 45-160 words (mean ~120), one block, third person; Vanitas Web doc ~1,600 words; black paper ~4,060. About page before 1,058 words (1,225 with glossary), after 1,339 (1,537).
+- 01 hear[t] now has its label, so counting starts at 01 (screen, contents, bar `NN / 06`, PDF page 1). Sink story kept word for word.
+- 02 [a]live (new): one body as a specimen, HUD corner marks and three live tags (body frame, heart r and x, thirst dry); the signs of life in her voice ("it has no body, so i gave it one"); a four-row record table (sign / in the machine / in the piece). Print: plus one turn of the body, 8 of 125 frames.
+- 03 [l]edge and 04 [w]hole kept; their text column widened (25fr to 30fr) so lines run 42 letters, not 35.
+- 05 [t]hirst: a metabolism strip of dots (eats, sweats, drinks, dims) with its numbers: IEA Energy and AI 2025 (415 TWh in 2024, 1.5%; ~945 by 2030), heat, Li et al. (700,000 l; 4.2-6.6 billion m3), the piece's 0.22; closes on "like me at that tap, it doesn't ask whose water it is."
+- 06 di[v]e (dive / die): "i freedive on one breath. so does this basin.", the hypnosis studies, the making ledger as a 14 px table (was 11 px with words cut by ellipsis), the live piece, colophon. Print: the glossary prints on this page.
+- Legibility: verse and pull quote lose their negative tracking; phone .say loses -.04em. check.mjs --about now asserts the numbering (01.. on every label, contents, bar) and every passage's size, leading and measure; live main fails both, this branch passes.
+- Checks: --about PASS, --thirst PASS (on CHECK_PORT=9398, a fresh Chrome; 9396 held a stale Chrome from the juror-pass session), legibility 1280/400 light/dark: only the known pearl letters. PDF: 6 pages (was 4), black to the edge, each page used.
+- At 1280x800: 02 818 px, 05 806, 06 910 (04 872 as before); all six fit at 1440x900 and 1920x1080.
+
 ## 2026-12-02 night: the tap (branch `sink-tap`, stacked on `juror-pass`)
 
 Kat: the sink "definitely does need a faucet", then: make it read as rendered, "the computer world to the real world, the interface"; picked B, the low-poly wireframe ("a little bit sharper, easier to see"), maybe C (glass ghost) once seen live.
