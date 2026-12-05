@@ -48,6 +48,25 @@
   @media (prefers-reduced-motion:reduce) { body.wall #about::before { animation:none; } }
   body.sink #about, body.doc #about, body.framed #about { display:none; }   /* in the stone, in a document, or framed by another page: only the water */
   @media (max-width:600px) { h1 { left:16px; top:16px; font-size:16px; } #about { right:16px; bottom:13px; } body.wall #about { right:0; bottom:0; padding:14px 16px 14px 24px; } }
+  /* the way out of a copy, told quietly (2026-12-05: it was too hard to find). Two lines share one place, under the drain and on the about link's baseline: the wall's question (#ask), which goes as you enter a copy and comes back
+     only if you were floated out, not once you have found the way yourself (body.found); and inside, the hint (#hint), after a first pull let go short or six seconds in. The door keeps the about link's corner: about on the wall,
+     surface inside, a real button that a key finds from the moment you arrive and the eye a little after the hint (body.door), so the pull is offered first. All three wear the about link's half light; the classes are set in gridTick */
+  .say, #surface { position:fixed; margin:0; font:inherit; font-size:11.5px; letter-spacing:.14em; color:rgba(223,229,236,.5); text-shadow:0 0 6px var(--ink), 0 0 2px var(--ink); background:radial-gradient(closest-side, rgba(3,3,4,.7) 30%, rgba(3,3,4,0));
+    opacity:0; visibility:hidden; transition:opacity 1.2s, color .5s, visibility 0s 1.2s; }
+  .say { left:50%; bottom:18px; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 56px); padding:2px 12px; border-radius:14px; text-align:center; text-wrap:balance; pointer-events:none;
+    background:rgba(3,3,4,.8); box-shadow:0 0 16px 14px rgba(3,3,4,.8); text-shadow:0 0 2px var(--ink), 0 0 5px var(--ink), 0 0 9px var(--ink); }   /* a sentence is longer than the about link's round pool: a soft pill of its own length, feathered, so every letter has the same dark under it on the bright wall */
+  body.wall:not(.deep):not(.found) #ask { opacity:1; visibility:visible; transition:opacity .9s, visibility 0s; animation:sayin 2s 1s backwards; }   /* it comes up after the wall has */
+  body.in.hint #hint { opacity:1; visibility:visible; transition:opacity 1.6s, visibility 0s; }
+  @keyframes sayin { from { opacity:0; } }
+  #surface { right:12px; bottom:8px; padding:12px 16px 12px 22px; border:0; border-radius:22px; cursor:pointer; pointer-events:none; -webkit-appearance:none; appearance:none; }
+  #surface::before { content:""; display:inline-block; width:6px; height:6px; margin-right:.9em; border:solid currentColor; border-width:1px 0 0 1px; transform:translateY(1.5px) rotate(45deg); }   /* up: two drawn strokes, no glyph for a font to swap */
+  body.in #surface { visibility:visible; transition:opacity 1.2s, color .5s, visibility 0s; }   /* in the Tab order from arrival; hidden on the wall and through a fall */
+  body.in.door #surface { opacity:1; pointer-events:auto; }
+  body.in #surface:focus-visible { opacity:1; color:var(--bone); outline:1px solid var(--bone); outline-offset:-5px; transition-duration:.2s; }
+  body.in.door #surface:hover { color:var(--bone); transition-duration:.2s; }
+  body.wall.in #about { visibility:hidden; }   /* inside, a key's next stop is the surface button, not the unseen about link */
+  body.sink :is(.say, #surface), body.doc :is(.say, #surface), body.framed :is(.say, #surface) { display:none; }   /* in the stone, in a document, or framed by another page: only the water */
+  @media (max-width:600px) { .say { bottom:54px; } #surface { right:0; bottom:0; padding:14px 16px 14px 24px; } }   /* a phone: the line stands one line above the corner, so the two never meet */
 </style>
 </head>
 <body>
@@ -56,6 +75,9 @@
 <div id="dry"></div>
 <pre id="code" class="dry"><span id="water">water = None</span><span id="grip"></span></pre>
 <a id="about" href="about.html">about</a>
+<p id="ask" class="say">Can you find your way out of the Synkhole?</p>
+<p id="hint" class="say">Pull from the drain toward the rim.</p>
+<button id="surface" type="button" aria-label="Surface: return to the wall">surface</button>
 <script>
 (() => {
 'use strict';
@@ -1053,8 +1075,9 @@ function tap(on){
   lever = !on; live.tap = on;
   try { fetch(new URL('tap', new URL(SPRING, location.href)), { method:'POST', headers:{ 'X-Face-Key': params.get('key') || '' }, body: on ? 'on' : 'off' }); } catch (e) {}
 }
-addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { if (SRC === 'sink') tap(false); else plug = true; } } });
-addEventListener('keyup', (e) => { if (e.code === 'Space') { if (SRC === 'sink') tap(true); else { plug = false; gulp = 1; } } });
+const onControl = (e) => e.target instanceof Element && !!e.target.closest('button, a');   // a key meant for the button or link that has the focus (Space presses the surface button) is not the plug's
+addEventListener('keydown', (e) => { if (e.code === 'Space' && !onControl(e)) { e.preventDefault(); if (!e.repeat) { if (SRC === 'sink') tap(false); else plug = true; } } });
+addEventListener('keyup', (e) => { if (e.code === 'Space' && !onControl(e)) { if (SRC === 'sink') tap(true); else { plug = false; gulp = 1; } } });
 addEventListener('blur', () => { reach(false); if (lever) tap(true); if (plug) { plug = false; gulp = 1; } });   // a lost window never leaves the sink off
 
 // ---- ?k: the weirder water. kq.w is the current's clock (1 true, 0 stalled, below 0 backwards); kq.d is the picture's, a little late
@@ -1188,7 +1211,8 @@ const GRID_RS = [2.9, 3.2, 3.45, 3.56, 3.71, 3.83, 3.92, 4.0];
 const GRID_MARGIN = 0.3;                              // how far a copy reaches past its cell, as a share of the cell's smaller half: there its dots and its neighbour's interleave. Wider, and each copy is cropped more
 const GRID_EPS = 0.5;                                 // the most a neighbour's beat can pull a heart's next beat nearer (times f squared, f how far through its own beat it is)
 const gridR = (f) => { const x = f*(GRID_RS.length - 1), i = Math.min(GRID_RS.length - 2, Math.floor(x)); return GRID_RS[i] + (GRID_RS[i + 1] - GRID_RS[i])*(x - i); };
-const grid = RCON === 'grid' ? { melt:null,   /* the melt to the about page or back from it: { p, v, hold }, p 0 on the wall and 1 on that page's field */ hearts:[...Array(GRID_N)].map((_, i) => hNew(3.71, i*0.618, { wv:[], bt:1.1*kh(i + 0.6), lx:0.2 + 0.6*kh(i*1.31 + 0.2) })),   /* every heart starts at its own place in its beat */ z:0, zt:0, zc:0, climb:null, drag:null, sel:0, depth:0, idle:0, slow:0, fall:null, fallHold:false, climbHold:false, home:null, P:null, Z:1, hover:-1,   /* z: how far into copy sel (0 wall, 1 in), zt: where it is heading, slow: floating up; zc: the pull's stretch, eased; climb: the pull as the hand has it; drag: where it began; depth: falls through this drain; idle: seconds alone; fall: {s, v, x, y}; home: sel's own tile; P: the wall's period on screen; Z: its scale */ tiles:[], cr:0, label:null, ox:0, oy:0, vx:0, vy:0, hx:null, hy:null, gh:0 } : null;
+const grid = RCON === 'grid' ? { melt:null,   /* the melt to the about page or back from it: { p, v, hold }, p 0 on the wall and 1 on that page's field */ hearts:[...Array(GRID_N)].map((_, i) => hNew(3.71, i*0.618, { wv:[], bt:1.1*kh(i + 0.6), lx:0.2 + 0.6*kh(i*1.31 + 0.2) })),   /* every heart starts at its own place in its beat */ z:0, zt:0, zc:0, climb:null, drag:null, sel:0, depth:0, idle:0, slow:0, fall:null, fallHold:false, climbHold:false, home:null, P:null, Z:1, hover:-1,   /* z: how far into copy sel (0 wall, 1 in), zt: where it is heading, slow: floating up; zc: the pull's stretch, eased; climb: the pull as the hand has it; drag: where it began; depth: falls through this drain; idle: seconds alone; fall: {s, v, x, y}; home: sel's own tile; P: the wall's period on screen; Z: its scale */ tiles:[], cr:0, label:null, ox:0, oy:0, vx:0, vy:0, hx:null, hy:null, gh:0,
+  inT:0, hintAt:null, found:false, learned:false, arc:{ a:0, th:0, r:1, won:0 } } : null;   /* the way out, told quietly: inT, seconds settled in this copy (falls not counted); hintAt, the inT at which the hint came up (null: not yet); found: you have left a copy by your own hand; learned: a pull has got you out; arc: the pull's arc (a its light, th and r where it stands, won 0 to 1 once the pull is out) */
 // ?nav=lost (with the grid; Kat 2026-11-21, "bumpy, hard to navigate multiverse. lost"): the copies sit on a loop that wraps past every edge. The hand's motion pushes the field, friction slows it,
 // and every cell's edge is a small bump it sticks on; a stranger beat of the drain's heart kicks it a cell aside; alone, it drifts. With no words, you cannot tell which universe you are in
 const NAV = !!grid && params.get('nav') === 'lost';
@@ -1364,7 +1388,28 @@ function gridSim(x, y){                               // a hand on the screen re
   if (l) { const p = lensSee(l, x, y); if (!p) return [0.5, 0.5]; [x, y] = p; }
   const t = grid.tiles[gridAt(x, y)]; grid.hover = t.hi; return [0.5 + (x - t.cx)/t.S, 0.5 + (t.cy - y)/t.S];
 }
+// the way out of a copy, made findable (2026-12-05: it was too hard to discover). The gesture is the same: pull from the drain outward, and let go short and the basin slides you back in. What changed: the pull lets go
+// PULL_OUT of the way to the rim, not at the rim itself; it may begin a little wider than the drain's tap, and at once after a pull that slid back (the tap's zone waits about a second for the basin to settle, and a second
+// try in that second was taken for a hold); and while you pull, a faint arc stands ahead of your hand where the pull lets go (arcDraw): reach it and you rise
+const PULL_OUT = 2/3, PULL_REACH = 0.2;               // of the way from where the pull began to the rim; and how near the drain a pull may begin, in copy sizes (the tap keeps 0.16)
+const HINT_AFTER = 6, DOOR_AFTER = 6;                 // seconds inside a copy before the hint comes up by itself; and from the hint until the surface button comes up for the eye (a key finds it from the start)
 const gridDrain = (x, y) => grid.zt && grid.z > 0.99 && !grid.fall && grid.zc < 0.02 && Math.hypot(x - grid.home.cx, y - grid.home.cy)/grid.home.S < 0.16;   // inside a copy: is this on its drain?
+const pullZone = (x, y) => grid.zt && grid.z > 0.99 && !grid.fall && Math.hypot(x - grid.home.cx, y - grid.home.cy)/grid.home.S < PULL_REACH;   // inside a copy: may a pull begin here?
+const bodyHas = {}, bodyIs = (name, on) => { if (bodyHas[name] !== on) { bodyHas[name] = on; document.body.classList.toggle(name, on); } };   // a class on the body, written only when it changes
+const ARC_SPAN = 0.45, ARC_LINE = 1.5, ARC_LIGHT = 0.85;   // the arc: radians either side of the pull, its line's width in page pixels, and its light at the let-go line
+let arcEl = null;
+function arcDraw(){                                   // once a frame: the arc ahead of a pull, a piece of the circle the hand must reach, one thin line like the ring round the drain, its ends fading out; it fades with the slide back, and opens as you rise
+  const A = grid.arc; if (A.a < 0.004) { if (arcEl && arcEl.on) { arcEl.svg.style.opacity = '0'; arcEl.on = false; } return; }
+  if (!arcEl) { const mk = (n) => document.createElementNS('http://www.w3.org/2000/svg', n), svg = mk('svg'), grad = mk('linearGradient'), path = mk('path'); svg.setAttribute('aria-hidden', 'true'); svg.id = 'arc';
+    Object.assign(svg.style, { position:'fixed', inset:'0', width:'100%', height:'100%', pointerEvents:'none', opacity:'0' });
+    grad.id = 'arcfade'; grad.setAttribute('gradientUnits', 'userSpaceOnUse'); for (const [at, op] of [[0, 0], [0.22, 0.6], [0.5, 1], [0.78, 0.6], [1, 0]]) { const st = mk('stop'); st.setAttribute('offset', at); st.setAttribute('stop-color', '#dfe5ec'); st.setAttribute('stop-opacity', op); grad.append(st); }
+    path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'url(#arcfade)'); path.setAttribute('stroke-width', ARC_LINE); path.setAttribute('stroke-linecap', 'round'); svg.append(grad, path); document.body.append(svg); arcEl = { svg, grad, path, on:false }; }
+  const won = ease5(A.won), r = A.r*(1 + 0.05*won), half = ARC_SPAN*(1 + 0.7*won), cx = view.w/2, cy = view.h/2;   // out: the arc opens and drifts on outward as it fades
+  const x0 = cx + r*Math.cos(A.th - half), y0 = cy + r*Math.sin(A.th - half), x1 = cx + r*Math.cos(A.th + half), y1 = cy + r*Math.sin(A.th + half);
+  arcEl.path.setAttribute('d', `M${x0.toFixed(1)},${y0.toFixed(1)}A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}`); arcEl.path.setAttribute('opacity', (ARC_LIGHT*A.a).toFixed(3));
+  for (const [k, v] of [['x1', x0], ['y1', y0], ['x2', x1], ['y2', y1]]) arcEl.grad.setAttribute(k, v.toFixed(1));   // the fade runs along the chord, end to end
+  if (!arcEl.on) { arcEl.svg.style.opacity = '1'; arcEl.on = true; }
+}
 function gridTap(x, y){                               // on the wall a tap goes into that copy (in the bottom right corner, to the about page); inside, a tap on the drain falls through it, and back into this basin
   if (grid.fall || grid.melt) return;
   if (cornerZone(x, y)) { meltGo(); return; }
@@ -1377,6 +1422,7 @@ function gridOut(slow){                               // back up to the wall; a 
   if (grid.melt) { if (!grid.melt.gone) grid.melt.v = -1.5; return; }   // melting toward the about page: back to the wall, unless already through
   if (grid.fall) { if (grid.fall.to === 0) return; grid.fall.v = grid.fall.s < 0.5*FALL ? -3 : 3; grid.fall.out = 1; return; }   // already on the way out; else back up the way it came, or on out, whichever is nearer
   if (!grid.zt) return;
+  if (!slow) grid.found = true;                      // by your own hand (a pull, Escape, two fingers, the surface button): the wall's question is answered, and stays unasked. Floated up after half a minute alone, it is asked again
   if (grid.climb == null && grid.zc < 0.05) { grid.fall = fallBegin(grid.home.cx, grid.home.cy, 0); gridCursor(); return; }   // out the way you came in: through the drain, and the far side is the wall. Only a pull to the rim still rises (the hand's own climb)
   grid.climb = null; grid.drag = null;               // a pull under way ends; its stretch eases off by itself as you rise, so the camera and the lens both stay continuous
   grid.zt = 0; grid.depth = 0; grid.slow = slow ? 1 : 0; gridCursor();
@@ -1384,21 +1430,23 @@ function gridOut(slow){                               // back up to the wall; a 
 function gridCursor(x, y){ canvas.style.cursor = grid.fall || grid.melt ? 'none' : x !== undefined && cornerZone(x, y) ? 'pointer' : grid.climb != null ? 'grabbing' : !grid.zt || (x !== undefined && gridDrain(x, y)) ? 'zoom-in' : 'default'; }
 if (grid) {                                           // on the wall a tap goes in; inside, a tap on the drain falls through, a pull from the drain to the rim climbs out (Esc or two fingers too); a press held elsewhere reaches into the water every copy shares
   canvas.style.cursor = 'zoom-in'; let dn = null; const downs = new Map();
-  canvas.setAttribute('aria-label', 'Forty-eight basins seen from above, one water and one dream, each beating to a heart a step further from order. Tap one to go in. Inside, tap the drain to fall through it: space folds inside out round you, down to one point, and opens again on the same basin. To climb out, pull from the drain to the rim, or press Escape. Press and hold to reach into the water they share.');
+  canvas.setAttribute('aria-label', 'Forty-eight basins seen from above, one water and one dream, each beating to a heart a step further from order. Tap one to go in. Inside, tap the drain to fall through it: space folds inside out round you, down to one point, and opens again on the same basin. To climb out, pull from the drain toward the rim, press Escape, or use the Surface button. Press and hold to reach into the water they share.');
   const rim = (x, y) => { const c = { cx:view.w/2, cy:view.h/2 }, dx = x - c.cx, dy = y - c.cy, L = Math.hypot(dx, dy) || 1; return 0.92*Math.min(view.w/2/Math.max(1e-3, Math.abs(dx/L)), view.h/2/Math.max(1e-3, Math.abs(dy/L))); };   // how far the rim is that way
   canvas.addEventListener('pointerdown', (ev) => { grid.idle = 0; downs.set(ev.pointerId, performance.now());
     if (downs.size === 2 && [...downs.values()].every((t) => performance.now() - t < 300)) { gridOut(); dn = null; return; }   // two fingers: out
-    dn = { x:ev.clientX, y:ev.clientY, t:performance.now() }; grid.drag = gridDrain(ev.clientX, ev.clientY) ? { x:ev.clientX, y:ev.clientY, d0:Math.hypot(ev.clientX - view.w/2, ev.clientY - view.h/2) } : null; });   // the pull is measured from the screen's centre, which does not move as the copy lets go of the edges
+    dn = { x:ev.clientX, y:ev.clientY, t:performance.now() }; grid.drag = pullZone(ev.clientX, ev.clientY) ? { x:ev.clientX, y:ev.clientY, d0:Math.hypot(ev.clientX - view.w/2, ev.clientY - view.h/2) } : null; });   // the pull is measured from the screen's centre, which does not move as the copy lets go of the edges
   canvas.addEventListener('pointermove', (ev) => { grid.idle = 0;
-    const D = grid.drag; if (D && grid.zt && !grid.fall) { const d = Math.hypot(ev.clientX - view.w/2, ev.clientY - view.h/2), R = rim(ev.clientX, ev.clientY);
-      if (grid.climb != null || Math.hypot(ev.clientX - D.x, ev.clientY - D.y) > 10) { grid.climb = Math.max(0, Math.min(1, (d - D.d0)/Math.max(20, R - D.d0)));
-        if (grid.climb >= 0.98) { dn = null; gridOut(); } } }   // the rim: out
+    const D = grid.drag; if (D && grid.zt && !grid.fall) { const dx = ev.clientX - view.w/2, dy = ev.clientY - view.h/2, d = Math.hypot(dx, dy), reach = Math.max(20, PULL_OUT*(rim(ev.clientX, ev.clientY) - D.d0));   // reach: how far this pull must go, that way
+      if (grid.climb != null || Math.hypot(ev.clientX - D.x, ev.clientY - D.y) > 10) { if (grid.climb == null) grid.arc.won = 0;
+        grid.climb = Math.max(0, Math.min(1, (d - D.d0)/reach)); grid.arc.th = Math.atan2(dy, dx); grid.arc.r = D.d0 + reach;   // 1 at the let-go line, so the basin is stretched there as far as it was at the rim, and the arc stands on that line
+        if (grid.climb >= 1) { dn = null; grid.learned = true; grid.arc.won = 1e-3; gridOut(); } } }   // far enough: out
     if (dn && Math.hypot(ev.clientX - dn.x, ev.clientY - dn.y) > 24 && Math.hypot(view.w - ev.clientX, view.h - ev.clientY) < 0.6*cornerReach() && meltGo()) dn = null;   // a drag into the bottom right corner goes there too
     gridCursor(ev.clientX, ev.clientY); });
-  const up = (ev) => { downs.delete(ev.pointerId); const d = dn; dn = null; grid.drag = null; if (grid.climb != null) { grid.climb = null; gridCursor(ev.clientX, ev.clientY); return; }   // let go short: back in
+  const up = (ev) => { downs.delete(ev.pointerId); const d = dn; dn = null; grid.drag = null; if (grid.climb != null) { grid.climb = null; if (grid.zt && grid.hintAt == null) grid.hintAt = grid.inT; gridCursor(ev.clientX, ev.clientY); return; }   // let go short: back in, and the first time the hint comes up
     if (d && performance.now() - d.t < 300 && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 10) gridTap(ev.clientX, ev.clientY); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', (ev) => { downs.delete(ev.pointerId); dn = null; grid.drag = null; grid.climb = null; });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { grid.idle = 0; gridOut(); } });
+  document.getElementById('surface').addEventListener('click', () => { grid.idle = 0; gridOut(); });   // the surface button: out in one press, as Escape
   document.body.classList.add('wall');                // the about link: unseen, for a key or a screen reader; on the wall Enter melts to the about page as a tap in the corner does
   document.getElementById('about').addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; if (meltGo() || (grid.melt && !grid.melt.gone)) e.preventDefault(); });
   const meltBack = () => { if (!WAY_OUT) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { grid.melt = null; gridCursor(); return; }   /* less motion asked for: the wall as it is at rest */ grid.melt = { p:1, v:-1, hold:0.5 }; if (grid.hearts) for (const h of grid.hearts) h.out = 1;   /* every body is out from the start, as the field at p = 1 says: until the first frame set it, a body's light read as full (src/check.mjs caught that reading 3 runs in 7) */ heart.quick = true; gridCursor(); };   /* no keep: on the way back the field is the about page's own, with its body where that page has it */   /* back from the about page: its field, the last thing that page showed, and the wall's bodies come up out of it */
@@ -1464,7 +1512,7 @@ function sameWater(u, wall){                          // for the checks (__basin
   const done = grid.same.done; grid.same = null; done({ worst, lit:+(4*lit/a.length).toFixed(3), fall:!!grid.fall });   // worst: the largest difference in any channel, in grey levels of 255; lit: the share of the frame that shows something
 }
 function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once per copy, each over its cell and a margin beyond it, with its own heart; in the margin a copy keeps only the dots that are its own, on one lattice of dots about 5.5 screen pixels apart
-  const deep = !!(grid.zt || grid.z > 0.02 || grid.fall || grid.melt); if (deep !== grid.deep) { grid.deep = deep; document.body.classList.toggle('deep', deep); }   // the name and the way out step back while you are inside a copy or melting away
+  bodyIs('deep', !!(grid.zt || grid.z > 0.02 || grid.fall || grid.melt));   // the name and the way out step back while you are inside a copy or melting away
   const d = view.dpr; gridLayout(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
   const fl = gridLens(), bent = fl, g = grid.g, Z = grid.Z, kin = kss(0.25, 0.85, grid.e)*(grid.fall && fl ? 1 - fl.round : 1);
   /* the look changes once in a fall, at its point (2026-11-30: the fall was "switching between too many styles"): bodies on the wall's side of it, dotted water on the copy's side, every copy on the screen alike, and the one
@@ -1555,6 +1603,12 @@ function gridTick(dt){                                // the camera's state, onc
   if (!grid.climbHold) grid.zc += (Math.pow(grid.climb ?? 0, 1.5) - grid.zc)*(1 - Math.exp(-dt/(grid.climb != null ? 0.12 : 0.35)));   // the pull lags the hand; let go, and the basin slides back in
   grid.idle = grid.fall || grid.climbHold || hand.down ? 0 : grid.idle + dt;   // a hand held still is not alone
   if (grid.zt && grid.idle > 30 && !grid.fall && grid.climb == null) gridOut(true);   // left alone half a minute, the water floats you back up to the wall
+  const inside = !!grid.zt && !grid.fall, A = grid.arc, pulling = grid.climb != null;   // inside: settled in a copy, no fall under way
+  grid.inT = grid.zt ? grid.inT + (grid.fall ? 0 : dt) : 0; if (!grid.zt) grid.hintAt = null;
+  if (inside && grid.hintAt == null && !grid.learned && grid.inT > HINT_AFTER) grid.hintAt = grid.inT;   // the hint by itself, until a pull has once got you out: a cue that stops after first use (a pull let go short still brings it, in the pointer's up)
+  A.a += ((pulling ? kss(0, 0.3, grid.climb)*(0.5 + 0.5*kss(0.3, 1, grid.climb)) : 0) - A.a)*(1 - Math.exp(-dt/(pulling ? 0.12 : A.won ? 0.5 : 0.35)));   // the arc's light: seen early, at half on a short pull, whole at the line; then gone with the slide back
+  if (A.won) A.won = Math.min(1, A.won + dt/0.9); arcDraw();
+  bodyIs('in', inside); bodyIs('hint', grid.hintAt != null); bodyIs('door', inside && grid.inT > (grid.hintAt ?? HINT_AFTER) + DOOR_AFTER); bodyIs('found', grid.found);   // what the page's three quiet lines go by (the CSS at .say and #surface)
 }
 // the hearts feel each other (Kat 2026-11-22: "every individual hole is like a different heartbeat, and like sometimes they're in sync and sometimes it's out of tune, like Edge of Chaos"):
 // a beat pulls each of its four neighbours' next beat nearer, more the later that neighbour is in its own beat (pulse-coupled oscillators, after Peskin, Mirollo and Strogatz, as ?r=sync).
@@ -1790,6 +1844,7 @@ if (grid) Object.defineProperties(window.__basin, { tap:{ value:(x, y) => gridTa
   same:{ value:() => new Promise((done) => { grid.same = { done }; }) },   // for the checks: is the water left out only where no dot shows it? (sameWater)
   beats:{ value:(secs, dt = 1/60) => { const out = []; for (let s = 0, k = 0; s < secs; s += dt, k++) { simTime += dt; gridHearts(dt); if (k % 30 === 0) out.push(+gridSync().toFixed(2)); } return out; } },   // for the checks: the hearts alone, run ahead; how in step they were, twice a second. It moves the page's clock on with them, so a check calls it last
 
+  way:{ get: () => ({ in:!!bodyHas.in, hint:!!(bodyHas.in && bodyHas.hint), door:!!bodyHas.door, found:grid.found, learned:grid.learned, inT:+grid.inT.toFixed(2), out:PULL_OUT, reach:PULL_REACH, arc:{ a:+grid.arc.a.toFixed(3), th:+grid.arc.th.toFixed(3), r:Math.round(grid.arc.r) } }) },   // for the checks: the way out as the page tells it (settled inside, the hint up, the surface button up, left by your own hand, a pull has got you out, seconds inside), where a pull lets go and may begin, and the arc
   climbHold:{ value:(p) => { grid.climbHold = p !== undefined; if (p !== undefined) grid.zc = Math.pow(p, 1.5); } },
   fall:{ get: () => { const at = { in:grid.zt ? grid.sel : null, z:+grid.z.toFixed(2), depth:grid.depth, climb:+grid.zc.toFixed(2) }; if (!grid.fall) return { f:null, ...at }; const l = fallLens(grid.fall); return { f:+l.f.toFixed(3), v:grid.fall.v, wet:+fallWet().toFixed(3), re2:Number.isFinite(l.m) ? Math.round(l.m) : 'inf', pt:+l.pt.toFixed(2), ...at }; } } });   // for the documents: tap, hold the fall at a point, read where it is   // ?r=<concept>: the other hearts, for the documents and the checks
 const nextFrame = params.has('snap') ? (f) => setTimeout(() => f(performance.now()), 16) : requestAnimationFrame;   // ?snap runs on timers, so stills render even off screen
