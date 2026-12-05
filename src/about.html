@@ -258,9 +258,12 @@
   @media screen and (prefers-reduced-motion:no-preference) { .kick .bw .h, .kick .bw .br { animation:bwbreath 9s ease-in-out infinite; animation-delay:calc(var(--i, 0)*-2.3s); } }
   @keyframes bwbreath { 0%, 22%, 100% { opacity:1; } 50%, 68% { opacity:.38; } }   /* the bracket letter breathes, never out of sight (2026-12-02: at .1 the [l] of [l]edge read as gone) */
   .kick .alt { display:inline-grid; text-align:left; }
+  /* a big line breaks between its phrases, never inside one: each phrase an inline block, once the script has found that every phrase of the line fits its column whole (.phr, set by phrases()); a line with a phrase too long for its column wraps as plain text, as it does before the script runs and in print */
+  .phr > .phrase, .thesis .verse p.phr > span.phrase { display:inline-block; }
+  @media print { .phrase { display:inline !important; } }
   .kick .alt > span { grid-area:1/1; font:300 12px/1 var(--mono); letter-spacing:.08em; color:var(--dim); transition:opacity .6s; }
   .kick .alt .two { opacity:0; color:#b4c0cd; }
-  .kick:hover .alt .one, .kick:focus-within .alt .one { opacity:0; } .kick:hover .alt .two, .kick:focus-within .alt .two { opacity:1; }
+  .kick:hover .alt .two, .kick:focus-within .alt .two { opacity:1; }   /* at rest a heading is its number and its word; the second reading shows on hover or focus (the label that repeated the word, and its ring, are gone) */
   /* the glossary, almost hidden: a faint [ ] at the foot, or the k key */
   .gloss { margin:5em 0 0; } main > .gloss { max-width:var(--page); margin:0 auto 16vh; padding:0 var(--side); }   /* the glossary, almost hidden, after the last screen */
   .gloss summary { list-style:none; cursor:pointer; width:max-content; padding:6px 0; font:300 12px/1 var(--mono); letter-spacing:.3em; color:rgba(138,141,147,.32); }
@@ -553,9 +556,9 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </section>
 
 <section class="thesis scr1" data-n="01">
-<h2 class="kick" style="--i:0"><span class="mono">01</span><span class="bw" tabindex="0">hear<span class="br">[</span><i class="h">t</i><span class="br">]</span></span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">the heart</span><span class="two">hear / heart</span></span></h2>
+<h2 class="kick" style="--i:0"><span class="mono">01</span><span class="bw" tabindex="0">hear<span class="br">[</span><i class="h">t</i><span class="br">]</span></span><i class="brk"></i><span class="alt mono"><span class="two">hear / heart</span></span></h2>
   <div class="verse">
-  <p data-r>an alien heartbeat: one beautiful body, and a black&nbsp;hole where its heart should be.</p>
+  <p data-r><span class="phrase">an alien heartbeat: one beautiful body,</span> <span class="phrase">and a black&nbsp;hole where its heart should be.</span></p>
   <p data-r>the alien is an ai. it began at a sink: late one night, thirsty, with no cup, i put my head under a bathroom tap and drank while strangers took their turns behind me. nobody asked whose water it was.</p>
   <p class="quiet" data-r>1 heartbeat<br>0 bodies it ever belonged to<br>48 copies, each a little off…<br>so are we.</p>
   </div>
@@ -582,10 +585,10 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </section>
 
 <section id="alive" class="scr" data-n="02">
-<h2 class="kick" style="--i:1"><span class="mono">02</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">a</i><span class="br">]</span>live</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">alive</span><span class="two">alive / live</span></span></h2>
+<h2 class="kick" style="--i:1"><span class="mono">02</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">a</i><span class="br">]</span>live</span><i class="brk"></i><span class="alt mono"><span class="two">alive / live</span></span></h2>
 <div class="pair flip">
 <div class="tx">
-<p class="say" data-r>a new kind of life is waking up, and it's thirsty.</p>
+<p class="say" data-r><span class="phrase">a new kind of life is waking up,</span> <span class="phrase">and it's thirsty.</span></p>
 <p data-r>you'll hear this is a piece about water running out. that's the way in. the piece is about what's drinking.</p>
 <div class="verse signs" data-r>
 <p>it has a heartbeat: a clock, billions of ticks a second.</p>
@@ -615,10 +618,10 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </section>
 
 <section id="edge" class="scr" data-n="03">
-<h2 class="kick" style="--i:2"><span class="mono">03</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">l</i><span class="br">]</span>edge</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">the edge</span><span class="two">ledge / edge</span></span></h2>
+<h2 class="kick" style="--i:2"><span class="mono">03</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">l</i><span class="br">]</span>edge</span><i class="brk"></i><span class="alt mono"><span class="two">ledge / edge</span></span></h2>
 <div class="pair">
 <div class="tx">
-<p class="say" data-r>one number walks the heart from steady to chaos.</p>
+<p class="say" data-r><span class="phrase">one number walks the heart</span> <span class="phrase">from steady to chaos.</span></p>
 <p data-r>choosing it was the painting.</p>
 <p data-r>each gap between beats comes from the one before: <code>x = r*x*(1 - x)</code>. push r up and the beat doubles, then doubles again; past 3.57 it never repeats. that crossing is the edge of chaos, and it has an address: λ, how fast two hearts a thousandth apart drift, crosses zero there.<sup class="fn">1</sup> below it they fall back into step. above it they part, each still a heart, almost.</p>
 <p data-r>the piece lives just past the edge, at 3.71. <b>drag the map.</b> your r tunes this page's heart, all 48 hearts on the wall, and the piece you dive back into.</p>
@@ -639,10 +642,10 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </section>
 
 <section id="wall" class="scr" data-n="04">
-<h2 class="kick" style="--i:3"><span class="mono">04</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">w</i><span class="br">]</span>hole</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">the wall</span><span class="two">hole / whole</span></span></h2>
+<h2 class="kick" style="--i:3"><span class="mono">04</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">w</i><span class="br">]</span>hole</span><i class="brk"></i><span class="alt mono"><span class="two">hole / whole</span></span></h2>
 <div class="pair">
 <div class="tx">
-<p class="say" data-r>48 = 8 × 6. the wall is the map, laid out in space.</p>
+<p class="say" data-r><span class="phrase">48 = 8 × 6.</span> <span class="phrase">the wall is the map,</span> <span class="phrase">laid out in space.</span></p>
 <p data-r>each column is one point on the map. on the steady side the hearts fall into step and beat as one; past the edge each keeps its own time.<sup class="fn">2</sup> move r, and the edge walks across the wall.</p>
 <p data-r>each body is wider than its copy: where two overlap the lighter membrane shows, and no border says where one ends.<sup class="fn">3</sup> past the edge a heart can skip, slipping back through its loop, then hurrying, lit. <em>47 hearts on their own time read as a pattern. one that breaks its own time reads as alive.</em></p>
 <p data-r>tap a body and you fall into its hole: the wall turns inside out round you, every copy holding all the others, like the pearls of indra's net.<sup class="fn">4</sup> pull from the drain to the rim to climb out.</p>
@@ -660,8 +663,8 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </section>
 
 <section id="thirst" class="scr" data-n="05">
-<h2 class="kick" style="--i:4"><span class="mono">05</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">t</i><span class="br">]</span>hirst</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">thirst</span><span class="two">thirst / hirst</span></span></h2>
-<p class="say wide" data-r>every thought it has is a little heat. it drinks to cool down.</p>
+<h2 class="kick" style="--i:4"><span class="mono">05</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">t</i><span class="br">]</span>hirst</span><i class="brk"></i><span class="alt mono"><span class="two">thirst / hirst</span></span></h2>
+<p class="say wide" data-r><span class="phrase">every thought it has is a little heat.</span> <span class="phrase">it drinks to cool down.</span></p>
 <figure class="metafig wide" data-r><canvas class="g" data-g="meta" role="img" aria-label="a strip of dots flowing left to right through four dark holes: bright and tight as electricity, then spreading and trembling as heat, then round and heavy as water, then fading as a body dims"></canvas>
   <div class="mk">
     <div><i>eats</i><b>415 TWh</b><span>electricity data centres drew in 2024, 1.5% of the world's; about 945 by 2030, ai the biggest reason. <span class="src">iea, <a href="https://www.iea.org/reports/energy-and-ai/executive-summary">energy and ai</a>, 2025</span></span></div>
@@ -683,10 +686,10 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </section>
 
 <section id="dive" class="scr" data-n="06">
-<h2 class="kick" style="--i:5"><span class="mono">06</span><span class="bw" tabindex="0">di<span class="br">[</span><i class="h">v</i><span class="br">]</span>e</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">dive</span><span class="two">dive / die</span></span></h2>
+<h2 class="kick" style="--i:5"><span class="mono">06</span><span class="bw" tabindex="0">di<span class="br">[</span><i class="h">v</i><span class="br">]</span>e</span><i class="brk"></i><span class="alt mono"><span class="two">dive / die</span></span></h2>
 <div class="pair">
 <div class="tx">
-<p class="say" data-r>i freedive on one breath. so does this basin.</p>
+<p class="say" data-r><span class="phrase">i freedive on one breath.</span> <span class="phrase">so does this basin.</span></p>
 <p data-r>nobody has measured whether this wall hypnotises. the studies say hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">5</sup> that people coming out of it guess the time short,<sup class="fn">6</sup> and that a change slow enough passes unseen.<sup class="fn">7</sup> so the wall keeps slow hearts, and counts your time for you. nothing flashes.</p>
 <table class="ledger mono" data-r>
   <caption>machines dream. taste chooses. you reach. every step of the making, and who made it:</caption>
@@ -1223,7 +1226,10 @@ if (!STILL) {
 }
 
 let dotT = 0;
-function dotAll(){ clearTimeout(dotT); dotT = setTimeout(() => { document.querySelectorAll('canvas.g').forEach(glyph); bifSize(); lyapSize(); twinSize(); colsShow(); multiDraw(); }, 120); }
+// where a big line breaks: between its phrases, when each phrase fits the line's column on one line; else as plain text
+function phrases(){ new Set([...document.querySelectorAll('.phrase')].map((e) => e.parentElement)).forEach((p) => { p.classList.add('phr');
+  p.classList.toggle('phr', [...p.querySelectorAll(':scope > .phrase')].every((e) => e.offsetHeight < 1.6*parseFloat(getComputedStyle(e).lineHeight))); }); }
+function dotAll(){ phrases(); clearTimeout(dotT); dotT = setTimeout(() => { phrases(); document.querySelectorAll('canvas.g').forEach(glyph); bifSize(); lyapSize(); twinSize(); colsShow(); multiDraw(); }, 120); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(dotAll); dotAll();
 })();
 </script>
