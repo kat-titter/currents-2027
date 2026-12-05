@@ -92,5 +92,5 @@ def harmonize(img):
 GOLD_TONE = (1.05, 0.98, 1.04)            # was (1.22, 0.80, 0.30): gold
 STYLE = STYLE.replace('a few tiny copper sparks', 'a few tiny pearl glints')
 NEG += ', gold, copper, brass, orange'
-# Kat, 2026-11-17: the two face subjects cut. To put them back, delete the next line.
+# The two face subjects are cut from this piece (2026-11-17). To put them back, delete the next line.
 CORE = [c for c in CORE if c not in ('a face, eyes closed', 'a face in profile')]
