@@ -29,7 +29,7 @@
   body.doc #code { display:none; }                               /* the document shows the prompt beside the mirror */
   #about { position:fixed; right:28px; bottom:22px; font-size:11.5px; color:rgba(138,141,147,.2); text-decoration:none; padding:8px 0 8px 13px; text-shadow:0 0 6px var(--ink), 0 0 2px var(--ink); transition:color .5s; }   /* the one way out of the water, barely there: the page about the piece */
   #about:hover, #about:focus-visible { color:var(--bone); transition-duration:.2s; }   /* found by a hand or a key, it reads; a tap goes straight through */
-  body.wall #about { right:12px; bottom:8px; padding:12px 16px 12px 22px; color:rgba(223,229,236,.5); letter-spacing:.14em; background:radial-gradient(closest-side, rgba(3,3,4,.7) 30%, rgba(3,3,4,0)); transition:color .5s, opacity .9s; }   /* quiet: found by a looking eye, lit by a hand */   /* on the wall the way out is seen (2026-12-01, Kat: "too hard to figure out how to get to the about page"): the word, half lit, in the corner that also takes a tap or a drag (meltGo) */
+  body.wall #about { right:12px; bottom:8px; padding:12px 16px 12px 22px; color:rgba(223,229,236,.5); letter-spacing:.14em; background:radial-gradient(closest-side, rgba(3,3,4,.7) 30%, rgba(3,3,4,0)); transition:color .5s, opacity .9s; }   /* quiet: found by a looking eye, lit by a hand */   /* on the wall the way out is seen (2026-12-01: the way to the about page was too hard to find): the word, half lit, in the corner that also takes a tap or a drag (meltGo) */
   body.wall #about::before { content:""; display:inline-block; width:7px; height:7px; margin-right:.75em; border-radius:50%; vertical-align:.5px; box-shadow:inset 0 0 0 1px currentColor; animation:aboutbeat 2.14s ease-in-out infinite; }   /* a drain in miniature, swelling on the wall's own beat (HEART_BL*2, the clip at half pace) */
   body.wall #about:hover, body.wall #about:focus-visible { color:var(--bone); }
   body.wall.deep #about { opacity:0; pointer-events:none; }   /* inside a copy, or melting to the about page: only the water */
@@ -78,7 +78,7 @@ const canvas = document.getElementById('c'), title = document.getElementById('ti
 const waterEl = document.getElementById('water'), gripEl = document.getElementById('grip'), codeEl = document.getElementById('code'), dry = document.getElementById('dry');
 // The look is the page: every setting in LOOK holds with a bare address. The same name in the address overrides it (?k=0: plain water; ?k=1: all the way in),
 // and <name>=off takes a default away (?kc=off: the line under the basin; ?kn=off, ?kf=off: time and the face follow k; ?km=off: no memory; ?kv=1: the fold; ?kw=off: the dream's own warm tones; ?reservoir=off; ?solo=off: the shared relays; ?r=off: one basin, its heart at 3.71).
-const LOOK = { k:'0.25', kn:'0.5', kf:'0.5', kb:'1', kc:'rim', km:'1', kw:'1', reservoir:'', solo:'', fill:'1', qd:'1', bh:'1', r:'grid' };   // r=grid: Kat 2026-11-21 picked it from four concepts, "grid best, but denser, less text" (?r=off: the one basin, its heart at 3.71, the piece before)   // fill, qd, bh: Kat 2026-11-19, "piece should fill page. more discrete quanta like dots of light ... helps see warping of time and space", "almost cosmic: black hole"   // km memory: on since Kat's "turn on fold and memory, drop the rest"; the fold off again since "the fold feels a bit basic, weird, ugly" (2026-11-17)
+const LOOK = { k:'0.25', kn:'0.5', kf:'0.5', kb:'1', kc:'rim', km:'1', kw:'1', reservoir:'', solo:'', fill:'1', qd:'1', bh:'1', r:'grid' };   // r=grid: chosen from four concepts on 2026-11-21, the grid, made denser and with less text (?r=off: the one basin, its heart at 3.71, the piece before)   // fill, qd, bh (2026-11-19): the piece fills the page; discrete quanta, dots of light, show the warping of time and space; almost cosmic, a black hole   // km memory: on, kept when the other moves were dropped; the fold is off again, since it read as basic and ugly (2026-11-17)
 const params = new URLSearchParams(LOOK);
 for (const [name, value] of new URLSearchParams(location.search)) { if (value === 'off') params.delete(name); else params.set(name, value); }
 if (window.top !== window.self) document.body.classList.add('framed');
@@ -141,7 +141,7 @@ const heart = { tex:null, a:0, at:0 };
 const WALL_CODE = 0.5;     // on the wall, how far the dots round a drain may turn to code: the share that turns out in the field (all the way was a black disc)
 const WALL_SHADE = 0.3;    // on the wall, how bright the wall's own lattice shows under the lens round a drain
 const QD = K > 0 ? kNum('qd', 0) : 0, QN = Math.max(24, Math.min(256, parseInt(params.get('qn')) || 128)), BH = K > 0 ? kNum('bh', 0) : 0;
-// ?r=<2.5 to 4>: the heart's own r, the logistic map that spaces its beats, held there (3.71 with ?r=off: past the edge of chaos). Concepts for many hearts (Kat 2026-11-20, "grid of heartbeats with different parameters"), each a way of choosing r:
+// ?r=<2.5 to 4>: the heart's own r, the logistic map that spaces its beats, held there (3.71 with ?r=off: past the edge of chaos). Concepts for many hearts (2026-11-20: a grid of heartbeats, each with its own parameters), each a way of choosing r:
 //   ?r=grid   (in LOOK, so the bare address; not in the stone or a document unless asked) forty-eight basins, one water: along the long side r steps from order (2.9, a steady beat) into chaos (4), along the short side the pace a hair; the dots show the beats' values, so each copy's period is drawn. Tap one to go in; inside, tap the drain to fall through it, through one point, back into the same basin; pull from the drain to the rim to climb out (Esc, two fingers, or 30 s alone)
 //   ?r=sync   seven hearts in one basin, each its own r and pace; a ring that reaches a heart pulls its next beat early, so they drift, lock and slip; a tap is a beat too
 //   ?r=field  every dot a heart, coupled to its four neighbours (a coupled map lattice, after Kaneko); the hand is a point on the plane of r (across) and coupling (up)
@@ -150,7 +150,7 @@ const RF = K > 0 && (!(params.has('sink') || params.has('doc')) || new URLSearch
       RCON = /^(grid|sync|field|held)$/.test(RF) ? RF : '', KR = !RF || RCON ? 3.71 : Math.max(2.5, Math.min(4, parseFloat(RF) || 3.71));
 const RN = RCON === 'sync' ? 32 : 16, RL = RCON === 'sync' ? 3.5 : 6.5;   // ripples at once, and how long each lives: seven hearts need more, shorter
 const hg = { a:0, t:0 };   // ?bh: how much gravity the hand has now (eased)
-// ?qd glyphs (Kat: "Yes, glyphs"; after v2's code in the grain): where a dot dies (near the hole, near a hand, everywhere as the basin drains) it turns into one letter of the page's own code line, read along its row
+// ?qd glyphs (after v2's code in the grain): where a dot dies (near the hole, near a hand, everywhere as the basin drains) it turns into one letter of the page's own code line, read along its row
 const gx = { tex:null, codes:new Float32Array(192), n:1, line:'' };
 function gxAtlas(){                       // printable ASCII and a dot, 16 by 6 slots of 48 px, the page's mono font, pale bone on black; made once
   const P = 48, cv = document.createElement('canvas'); cv.width = 16*P; cv.height = 6*P;
@@ -164,7 +164,7 @@ function gxAtlas(){                       // printable ASCII and a dot, 16 by 6 
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   return t;
 }
-const GX_WORDS = '[s]ink  [d]rain  s[pace]  [k]now  [c]lock  [h]old  pe[a]rl  [w]hole  ';   // a bracket hides a letter; take it out and the word says something else (Kat: "Yes, bracket words")
+const GX_WORDS = '[s]ink  [d]rain  s[pace]  [k]now  [c]lock  [h]old  pe[a]rl  [w]hole  ';   // a bracket hides a letter; take it out and the word says something else
 function gxLine(){                        // the line as the page writes it while a dream pours: the prompt, or the reservoir (without its comment); draining or dry, the bracket words
   const t = RCON === 'grid' ? GX_WORDS : water > 0.5 && live.prompt ? `water = dream("${live.prompt}")` : RES && res.on && water > 0.5 ? RES_LINE.split('  #')[0] : GX_WORDS;   // the grid's letters are always the bracket words
   if (t === gx.line) return; gx.line = t; gx.n = Math.max(1, Math.min(192, t.length));
@@ -173,7 +173,7 @@ function gxLine(){                        // the line as the page writes it whil
 
 const view = { w:1, h:1, cx:0, cy:0, S:1, dpr:1 };
 function layout(){
-  const w = innerWidth, h = innerHeight; view.w = w; view.h = h; view.dpr = Math.min(params.has('qd') ? 3 : 2, devicePixelRatio || 1);   // the dots are drawn at the screen's own pixels, up to 3 a point: crisp (Kat: "resolution should be very high, crisp visuals")
+  const w = innerWidth, h = innerHeight; view.w = w; view.h = h; view.dpr = Math.min(params.has('qd') ? 3 : 2, devicePixelRatio || 1);   // the dots are drawn at the screen's own pixels, up to 3 a point: crisp, at very high resolution
   const fit = params.has('sink') || params.has('doc') ? [1, 1] : w < 600 ? [0.94, 0.62] : [0.80, 0.74];   // in the stone the hole masks the edge; on the web, room for the words
   view.S = Math.min(fit[0]*w/(2*BX), fit[1]*h/(2*BY)); view.cx = w/2; view.cy = h/2;
   if (params.has('fill') && !params.has('sink') && !params.has('doc')) view.S = 1.02*Math.max(w/(2*BX), h/(2*BY));   // ?fill: the water fills the page, its edges past the screen's
@@ -365,8 +365,8 @@ float caustic(vec2 p, float t){                 // light focused by the moving s
 }
 void main(){
   if (uPt.w > 0.) { float d = length(gl_FragCoord.xy - uPt.xy); if (d > uPt.z + 1.) discard; o = vec4(pearl(0.04*uTime)*uPt.w*smoothstep(uPt.z + 0.5, uPt.z - 0.5, d), 1.); return; }   // the singularity: one point of light
-  if (uFar.w > 0.) {   // the far field of a fall (gridDraw, once over the screen, added). Deep in the lens the wall's dots are packed finer than a pixel and are no longer drawn, but their light is not lost (Kat 2026-11-29:
-    // "falling into a sinkhole should not go entirely to black ... less negative space"): where the lens packs the lattice n times finer, each 2 by 2 of its dots is gathered into one, and again, as often as it takes,
+  if (uFar.w > 0.) {   // the far field of a fall (gridDraw, once over the screen, added). Deep in the lens the wall's dots are packed finer than a pixel and are no longer drawn, but their light is not lost (a fall into a hole
+    // never goes entirely to black, and keeps less negative space): where the lens packs the lattice n times finer, each 2 by 2 of its dots is gathered into one, and again, as often as it takes,
     // without end. So through the singularity the screen holds the same lattice of dots, turned inside out about the one point. uFar: the lens's centre, its strength, on. uFar2: k (1: the lens t(1 - m); 0, at the singularity: m alone, the same seen from either side), the lattice's pitch in pixels
     vec2 t = gl_FragCoord.xy - uFar.xy; float tt = max(dot(t, t), 1e-3), m = uFar.z/tt, kr = uFar2.x + m, kt = uFar2.x - m, lp = max(abs(kr), abs(kt)), P = uFar2.y;
     float k = log2(max(lp, 1e-3)), ain = smoothstep(${FAR_K0.toFixed(6)}, 1.3, k); if (ain < 0.003) discard;   // k: how many times the lattice has had to double here
@@ -493,7 +493,7 @@ void main(){
   float sheen = 0.35 + 0.65*max(0., dot(normalize(q/B+1e-4), normalize(vec2(-0.6,0.8))));
   vec3 steel = vec3(0.10,0.105,0.11)*(0.7 + 0.6*sheen) + BONE*0.10*sheen*smoothstep(0.009, 0.0, abs(sd2 - 0.0012)/0.0012*0.009);
   col = mix(col, steel, lip*0.9);                        // dark brushed steel, catching the light on the upper left
-  if (cm > 0.) {   // the corner's ring is the wall's own light (Kat 2026-11-28: a ring that breathed on a sine read as a toy). Toward the ring the lens packs the dots finer than a pixel: they are no longer drawn as dots (cdim),
+  if (cm > 0.) {   // the corner's ring is the wall's own light (a ring that breathed on a sine read as a toy). Toward the ring the lens packs the dots finer than a pixel: they are no longer drawn as dots (cdim),
     // but their light is not lost. It is gathered as a point mass gathers it, brighter by 1/|1 - m^2| toward the ring, where the one patch of wall behind the mass is drawn out into a circle (an Einstein ring), and gone in the shadow past it.
     // What is read is the water itself, there, now (q0, where on its basin this pixel looks): the ring is as bright and as coloured as that water, and moves only as it moves. No clock.
     vec3 g = clamp(textureLod(uDye, C + q0, ${QD > 0 || BH > 0 ? 'uQD.y + 2.' : '3.'}).rgb, 0., 1.)*smoothstep(0.012, -0.03, sdBox(q0)); g = mix(g, vec3(lum(g)), clamp((min(g.r, g.g) - g.b)*6., 0., 1.));   // a few dots' worth of water, its warmth out as on the wall: no gold
@@ -580,7 +580,7 @@ vec2 khole(vec2 q, float r){       // 2 inside the ring the basin is seen again,
     put('display', 'uniform vec4 uKH;', 'uniform float uRound, uDepth;         // falling into a copy: its dots kept round on the screen, however the drain bends their grid; how many times you have fallen through this drain\n', 'before');
     put('display', 'uniform vec4 uKH;', 'uniform float uKStep;                 // seconds since the heart last stepped: a dot eases to its new size, never snaps\n', 'before');
     put('display', 'uniform vec4 uKH;', 'uniform vec4 uQD, uBH, uHG;      // quanta: cells across, the mip level of one cell, the clock of the dots, how much; the hole: its edge, its ring of focus, its twist, how faint the empty grid; the hand: where, its pull, its reach\n', 'before');
-    // nacre (Kat 2026-11-21: the bubble read "too shiny ... cheap video game", "mattify it or even make it iridescent"): a pearl has no hotspot, its light comes from inside, in thin layers.
+    // nacre (the bubble read as too shiny, like a cheap video game; matte or iridescent instead): a pearl has no hotspot, its light comes from inside, in thin layers.
     // With the dots on, a bubble loses its catch-light and its smooth rim light (the only marks on the page that were not dots); its dots go matte and wear the film in rings
     put('display', '+ 0.4*smoothstep(0.35, 0., abs(t-0.7))', '+ 0.4*(1. - uQD.w)*smoothstep(0.35, 0., abs(t-0.7))', 'swap');
     put('display', 'if (t < 1.) ql = bb.xy + dq*mix(1., mix(0.38, 1., ease), 1. - t*t);', 'if (t < 1.) { ql = bb.xy + dq*mix(1., mix(0.38, 1., ease), 1. - t*t); film = max(film, uQD.w*k*(1. - t*t)); }', 'swap');   // a popping bubble is nacre too, as it melts
@@ -604,7 +604,7 @@ vec2 khole(vec2 q, float r){       // 2 inside the ring the basin is seen again,
       float fw = clamp(length(fwidth(gp)), 1e-3, 2.);
       vec2 jx = dFdx(gp), jy = dFdy(gp); float jd = jx.x*jy.y - jy.x*jx.y;
       vec2 dpc = abs(jd) > 1e-8 ? vec2(-jy.y*gf.x + jy.x*gf.y, jx.y*gf.x - jx.x*gf.y)/jd : vec2(0.);   // the screen offset from this pixel to its dot's centre
-      float bFc = clamp(bubF + dFdx(bubF)*dpc.x + dFdy(bubF)*dpc.y, 0., 1.), bRc = clamp(bubR + dFdx(bubR)*dpc.x + dFdy(bubR)*dpc.y, 0., 1.), bMc = clamp(bubM + dFdx(bubM)*dpc.x + dFdy(bubM)*dpc.y, 0., 1.);   // the bubble read once per dot, at its centre: a dot is whole, never cut by a bubble's edge (Kat 2026-11-21: "jagged pizel edge")
+      float bFc = clamp(bubF + dFdx(bubF)*dpc.x + dFdy(bubF)*dpc.y, 0., 1.), bRc = clamp(bubR + dFdx(bubR)*dpc.x + dFdy(bubR)*dpc.y, 0., 1.), bMc = clamp(bubM + dFdx(bubM)*dpc.x + dFdy(bubM)*dpc.y, 0., 1.);   // the bubble read once per dot, at its centre: a dot is whole, never cut by a bubble's edge (a cut dot showed as a jagged pixel edge)
       float bz = max(max(bFc, 0.6*bRc), 0.7*bMc);
       fw = mix(fw, min(fw, 0.24), bz);                     // over a bubble a dot keeps a hard edge however the dome squeezes the grid: soft light among dots reads as gloss
       float tdiv = exp2(floor(min(3., -1.3*log2(max(bhClock, 0.05)))));   // one song: the dots step on the heart, half of them on every lub and dub, half on the lub alone; near the hole half time, then quarter, then eighth
@@ -612,7 +612,7 @@ vec2 khole(vec2 q, float r){       // 2 inside the ring the basin is seen again,
       float tE = mod(uQD.z, tD) < 0.5 ? smoothstep(0., 0.14, uKStep) : 1.;   // a dot whose step just came grows or shrinks to its new size over 0.14 s, done before the dub
       float tw8 = 0.72 + 0.28*mix(hash(gc + (tick - 1.)*0.137 + 0.5), hash(gc + tick*0.137 + 0.5), tE);
       float rad = min(0.47, (${RCON === 'grid' ? '0.15 + 0.34*pow(lq, 0.35)' : '0.08 + 0.38*sqrt(lq)'})*tw8 + 0.1*krip);   // on a ripple's crest each dot swells, a little
-      // the grid's dots (Kat 2026-11-22: "too much dark ... it should always be like a majority activated, visible black hole"): never under 0.15 of a cell, and dim water drawn larger, on a curve
+      // the grid's dots (too much dark before: most copies stay lit, each with its black hole showing): never under 0.15 of a cell, and dim water drawn larger, on a curve
       float dotm = smoothstep(rad + 0.5*fw, rad - 0.5*fw, length(gf));
       float ja = dot(jx, jx), jc = dot(jy, jy), jb = dot(jx, jy), sv = sqrt(max(1e-8, 0.5*(ja + jc + sqrt(max(0., (ja - jc)*(ja - jc) + 4.*jb*jb))))), dpx = length(dpc);   // sv: cells per pixel the way the grid is squeezed most
       float rpx = rad/sv, keep = smoothstep(0.45, 0.95, rpx);   // falling in, a dot is a disc on the screen as wide as its cell is narrow: round where the drain stretches the grid, gone (never a smear) where it packs it finer than a pixel
@@ -624,7 +624,7 @@ vec2 khole(vec2 q, float r){       // 2 inside the ring the basin is seen again,
       float nac = bz;                                                                                  // the bubble, its rim and the ring where the water curves down to it
       core = mix(core, film*(0.20*lb + 0.38*lq + 0.05), nac); lb *= 1. - 0.35*nac;               // nacre: in a bubble a dot loses its bone heart; its colour is the film's, one flat colour (a gradient across it made a lit bead), its light the cell's own, matte
       float ring = exp(-pow((g0 - min(rad*1.45 + 0.035, 0.44))/0.04, 2.))*(1. - uRound);                                       // and a thin halo round it, the film's colours shifted a step
-      vec3 dq = 1.75*dotm*core + 0.34*(1. - 0.7*nac)*ring*lb*kiri(x + 0.5 + 1.6*g0);   // every mark a dot: no soft glow (Kat 2026-11-21, a bubble's "jagged pizel edge": the glow was cut square at each cell's edge, and a bubble magnified the squares)
+      vec3 dq = 1.75*dotm*core + 0.34*(1. - 0.7*nac)*ring*lb*kiri(x + 0.5 + 1.6*g0);   // every mark a dot: no soft glow (a bubble showed a jagged pixel edge: the glow was cut square at each cell's edge, and a bubble magnified the squares)
       float r0 = 0.085*(0.85 + 0.3*tw8);                                                           // and where the water is dark the grid stays: every cell a faint dot, so the bend of space shows with no dream in it
       dq = max(dq, uBH.w*mix(BONE, film, 0.5)*mix(smoothstep(r0 + 0.5*fw, r0 - 0.5*fw, g0), smoothstep(0.45, 0.95, r0/sv)*smoothstep(r0/sv + 0.5, r0/sv - 0.5, dpx), uRound));
       float hc = 0.7*hash(gc + 0.37), gon = smoothstep(hc, hc + 0.2, max(1.4*(1. - bhClock), step(0.0001, uBH.x)*smoothstep(0.34, 0.09, bhr)) + uGX.z);   // where time runs slow, and as the water goes, a dot dies into the code it was dreamed from: cell by cell, not all at once
@@ -677,10 +677,10 @@ float korb(float back){ for (int i = 0; i < 15; i++) { vec4 s = uOrb[i/2]; vec2 
     }
     if (RCON === 'grid') {                               // thirst: a copy's dots go dry one by one, in patches, like a silkscreen running out of ink; each leaves a faint point of the grid
       put('display', 'uniform vec4 uKH;', 'uniform float uInkN[9], uInkSeed; uniform vec4 uCellE;   // how dry this copy and its eight neighbours are today (row by row, down the screen); where the patches fall; the cell: its half size in basin units, its column and row\n', 'before');
-      // one wall, no borders (Kat 2026-11-22: "no black borders, they should all kind of be into each other and almost share dots in the matrix at the edges"; inside a copy "I can actually see the border").
+      // one wall, no borders (no black lines between copies: they run into each other and share dots of the lattice at their edges; inside a copy no border shows either).
       // The dots sit on one lattice laid on the wall (uGS), and every copy is drawn past its cell's edge. Out there its dots thin out among its neighbour's, which thin out the other way: each dot
       // belongs to exactly one copy (uCW), so nothing is drawn twice, no seam is dark or bright, and no line says where one copy ends. Inside a copy every dot on the screen is its own: no edge at all.
-      // the pulse is a wave (Kat 2026-11-28: "the pulse is to obvious giving toy, screensaver ... hard science/physics"). Until then each beat drew its own crest by a formula: a gaussian at a set speed, every one alike, passing
+      // the pulse is a wave (2026-11-28: a pulse drawn by formula was too obvious and read as a toy or a screensaver; this one is physics). Until then each beat drew its own crest by a formula: a gaussian at a set speed, every one alike, passing
       // through the others as if alone. Now the wall holds one sheet of water (FS.wave, waveStep): its height and how fast it is rising, a few points to a dot, round the torus. A heart's beat pushes the sheet up along its rim, lub and dub,
       // and the wave equation does the rest: crests travel, spread, slow and bend near a drain, fall into it, meet and add, and die by the water's own drag. A dot is as large, and a rim as bright, as the water there is high.
       FS.wave = `
@@ -724,7 +724,7 @@ vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.
       put('display', 'vec2 gs = vec2(uQD.x, floor(uQD.x*0.75 + 0.5));', 'vec2 gs = uGS.xy; float kFar = 1. - smoothstep(8., 16., 2.*B.x*uS/gs.x);   // 1 on the wall, where a cell of the lattice is 5.5 pixels; 0 inside a copy, where it is 16 or more', 'swap');
       put('display', 'vec2 gp = (ql + B)/(2.*B)*gs, gc = floor(gp)', 'vec2 gp = (ql + B)/(2.*B)*gs + uGS.zw, gc = floor(gp)', 'swap');
       if (!FS.display.includes('(gc + 0.5)/gs')) throw new Error('k: display has no "(gc + 0.5)/gs"'); FS.display = FS.display.split('(gc + 0.5)/gs').join('(gc + 0.5 - uGS.zw)/gs');   // every place a dot's centre is read back from its index
-      // the pulse (Kat 2026-11-22: "too big and too sparse", "a ring with a hard edge"; "less hard edges, more seamless"; "more clear that this is that kind of alien heartbeat ... a big peak and a little peak"):
+      // the pulse (it was too big and too sparse, a ring with a hard edge; now seamless, with no hard edge, and plainly an alien heartbeat, a big peak and a little one):
       // a dot swells as a crest passes it and settles again, read at the dot's own centre on the wall, so a crest has no edge and runs on into the next copy
       put('display', TW, 'vec2 qs = q0 + dFdx(q0)*dpc.x + dFdy(q0)*dpc.y;   // this dot\'s centre on the screen, in basin units\n      vec3 kwv = kwave(qs); float kw = kwv.x + kwv.y, kr = kwv.y, ks = kwv.z, tw8 = ' + WAVE_REST.toFixed(2) + ' + ' + WAVE_SWELL.toFixed(2) + '*(1. - exp(-1.5*(kwv.x + 0.42*ks)));', 'swap');
       put('display', '0.35*vnoise(gc*0.06 + 0.03*uTime) + 0.05*uTime;', '0.35*vnoise(gc*0.06 + 0.03*uTime) + 0.05*uTime + 0.16*kw;', 'swap');   // and the film's colours shift a step on the crest
@@ -745,7 +745,7 @@ vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.
       put('display', 'float r0 = 0.085*(0.85 + 0.3*tw8);', 'float r0 = (0.085*(0.85 + 0.3*tw8) + 0.05*ks)*gEdge;', 'swap');   // the faint grid's dots are a little larger on the rim, always the same
       put('display', 'dq *= 1. - 0.85*smoothstep(0.2, 0.8, bMc);', ' dq *= 1. + 0.4*min(kr, 2.5); { float rr = 0.27; dq = max(dq, 0.4*min(kr, 2.2)*pearl(0.3 + 0.04*uTime + 0.5*kw)*smoothstep(rr + 0.5*fw, rr - 0.5*fw, g0)); }', 'after');   // every dot on the rim gives more light, and holds a pearl dot of its own whatever the dream is there (in the dream's light alone the ring was lost in its texture): larger and brighter on the beat
       put('display', 'dq = max(dq, uBH.w*mix(BONE, film, 0.5)*', 'dq = max(dq, uBH.w*(1. + 2.*min(kr, 2.5))*mix(BONE, film, 0.5)*', 'swap');   // on the rim the faint grid's dots are larger and brighter, so the ring reads over dark water too   // the faint grid fades with the rest
-      // the drain's ring of shade (Kat 2026-11-29: "sinkholes black ring around hole is too black"). Near a drain, where clocks run slow, a dot dies into a letter of the code. On the wall a cell is 5.5 pixels: a letter
+      // the drain's ring of shade (the black ring round a hole was too black). Near a drain, where clocks run slow, a dot dies into a letter of the code. On the wall a cell is 5.5 pixels: a letter
       // that small is no mark at all. Far from the drain only some dots turn, which gives the wall its scatter; within 0.09 of it every dot did, and the drain wore a black disc twice its own width. On the wall
       // (kFar) the turning now stops at WALL_CODE, the share it has out in the field, so the disc keeps as many dots as the field does: shade. Inside a copy, where a letter can be read, nothing changes
       put('display', 'max(1.4*(1. - bhClock), step(0.0001, uBH.x)*smoothstep(0.34, 0.09, bhr))', 'min(1. - ' + (1 - WALL_CODE).toFixed(2) + '*kFar, max(1.4*(1. - bhClock), step(0.0001, uBH.x)*smoothstep(0.34, 0.09, bhr)))', 'swap');
@@ -758,7 +758,7 @@ vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.
       put('display', '+ uGX.z);', '+ uGX.z + 0.9*kdry);', 'swap');                      // a dry dot turns into a letter of the bracket words, faint: when the water is gone, the meaning shows
       put('display', 'gon *= (1. - smoothstep(0., 0.3, bz))*(1. - uRound);', 'gon *= (1. - smoothstep(0., 0.3, bz))*(1. - uRound)*step(hash(gc + 2.9), gEdge);', 'swap');   // toward the edge fewer letters, never a cut one
       put('display', 'dq = mix(dq, gq, gon); }', 'dq = mix(dq, gq*(1. - 0.5*kdry), gon); }', 'swap');
-      put('display', 'uKE*(0.05 + 0.08*vnoise', 'uKE*0.4*(0.05 + 0.08*vnoise', 'swap');   // a bigger light in every copy (Kat 2026-11-21: "the light region should be bigger"): the uneven edge fade is narrower
+      put('display', 'uKE*(0.05 + 0.08*vnoise', 'uKE*0.4*(0.05 + 0.08*vnoise', 'swap');   // a bigger light in every copy: the uneven edge fade is narrower
       put('display', 'float bowl = mix(0.32,1.,smoothstep(0.,-0.07,sd))', 'float bowl = mix(0.7,1.,smoothstep(0.,-0.04,sd))', 'swap');   // the bowl's rim barely darker
       put('display', 'col *= 1.-0.75*dot(sc,sc);', 'col *= 1.-0.1*dot(sc,sc);', 'swap');   // and no screen-wide vignette: the outer copies are as bright as the middle ones, as prints are
       if (HEART_ON) {   /* the wall's body: the lighter of this copy's clip and its eight neighbours', each at its own heart's place in the loop, so the membranes of overlapping bodies weave */
@@ -1082,7 +1082,7 @@ const RA = new Float32Array(NR), RM = new Float32Array(NR), RO = new Float32Arra
 const kheartJ = (f, dub) => { f -= Math.floor(f); return Math.min(1, Math.exp(-((f/0.16)**2)) + Math.exp(-(((1 - f)/0.06)**2)) + 0.5*Math.exp(-(((f - dub)/0.08)**2))); };
 // the beat law, one for every heart (the about page keeps a copy): the gap from x, 0.9 to 1.1 of a beat, 1.5 after x < 0.05. When x tops 0.92 (one beat in 16 at r = 3.71)
 // the next beat comes early, at 0.6 of a gap, a stranger: no second sound, a weak ring. The one after waits 1.4 gaps, so the pair keeps time, and lands hard. A heart skipping:
-// almost human, not quite (Kat 2026-11-21: "uncanny heartbeat, almost human"). In the window of three at 3.83 every third beat is a stranger; in chaos, one in five or six.
+// almost human, not quite: an uncanny heartbeat. In the window of three at 3.83 every third beat is a stranger; in chaos, one in five or six.
 const kLaw = (h) => { h.post = h.ect; h.ect = h.pend; const x = h.lx; h.pend = x > 0.92 ? 1 : 0; h.dub = h.ect ? 2 : 0.13 + 0.06*x;   // dub 2: past the beat's end, no second sound
   return (0.9 + 0.2*x)*(x < 0.05 ? 1.5 : 1)*(h.ect ? 1.4 : 1)*(h.pend ? 0.6 : 1); };
 const kLawBa = (h) => h.ect ? 0.6 : h.post ? 1.3 : 1;
@@ -1139,7 +1139,7 @@ function kTick(dt, now){                              // once a frame: the clock
   kq.hist.push([simTime, kq.w]); while (kq.hist.length > 1 && kq.hist[1][0] <= simTime - lag) kq.hist.shift();
   kq.d = kq.hist[0][1]; kq.t += dt*kq.w; kq.bub += dt*kq.w;
   kq.amp = kOn('3') ? kq.e*kss(0.02, 0.3, drainAmt) : 0;   // 3: draining, the basin beats: the heart crosses 1 Hz as the hole opens and reaches 1.3 at its deepest, the low end of a 1 to 3 Hz rhythm (Vesuna 2020, doi:10.1038/s41586-020-2731-9)
-  // 3, an alien heartbeat (Kat: "edge of chaos, almost human but not quite"; then "heartbeat feels too big and fast, more like ripple in water"): lub-dub, each gap from a logistic map at r = 3.71, the dub drifting, now and then a beat early and the next late (kLaw).
+  // 3, an alien heartbeat (the edge of chaos, almost human but not quite; then smaller and slower, more like a ripple in water): lub-dub, each gap from a logistic map at r = 3.71, the dub drifting, now and then a beat early and the next late (kLaw).
   // It rests near 0.9 Hz and rises gently to 1.3 as the basin drains. Its tempo breathes over each phrase of 32 beats, quicker on the in-breath, slower on the out, as a resting heart's does.
   // A touch startles it: the next beat comes early and a few run quick, then it settles. A hand kept in the water slows it below rest, the way a body slows under water; let go, it quickens a little and settles again
   const held = hand.down ? (now - hand.t0)/1000 : 0;
@@ -1192,24 +1192,24 @@ function hBeat(h, dt, rip, x0, y0, dub){              // one heart that is not t
   h.ph = 6.28318*h.bt/h.bl; h.pulse = kheartJ(h.bt/h.bl, h.dub);
   return beat;
 }
-// ?r=grid (the piece's default, Kat 2026-11-21: "grid best, but denser, less text"; "the evolutionary warhol angle"; "insistence ... repetition until beautiful. here, uncanny is slight change in x and y"):
+// ?r=grid (the piece's default since 2026-11-21: the grid, denser, with less text; Warhol read as evolution; insistence, repetition until beautiful, the uncanny being a slight change in x and y):
 // one heart, repeated 48 times over one water and one dream, as a lineage. Along the long side each copy is a step further along r, through 1, 2, 4 and 8 beats, today's 3.71, the window of 3, into chaos;
 // along the short side each beats a hair faster than the one before (6% end to end), so past the edge a line of identical rhythms drifts out of step, as in phase music; on the steady side the <order> block pulls them into one beat. Every copy's r also wanders a hair on its own,
-// so the copies at an edge of order flicker across it. Every neighbour is almost the same, never quite. No words on the page, not even under a pointer (Kat 2026-11-21: "show dont tell. no hover to reveal paramaters"): the about page names the axes
+// so the copies at an edge of order flicker across it. Every neighbour is almost the same, never quite. No words on the page, not even under a pointer (shown, not told: no hover reveals the parameters): the about page names the axes
 const GRID_RS = [2.9, 3.2, 3.45, 3.56, 3.71, 3.83, 3.92, 4.0];
 const GRID_MARGIN = 0.3;                              // how far a copy reaches past its cell, as a share of the cell's smaller half: there its dots and its neighbour's interleave. Wider, and each copy is cropped more
 const GRID_EPS = 0.5;                                 // the most a neighbour's beat can pull a heart's next beat nearer (times f squared, f how far through its own beat it is)
 const gridR = (f) => { const x = f*(GRID_RS.length - 1), i = Math.min(GRID_RS.length - 2, Math.floor(x)); return GRID_RS[i] + (GRID_RS[i + 1] - GRID_RS[i])*(x - i); };
 const grid = RCON === 'grid' ? { melt:null,   /* the melt to the about page or back from it: { p, v, hold }, p 0 on the wall and 1 on that page's field */ hearts:[...Array(GRID_N)].map((_, i) => hNew(3.71, i*0.618, { wv:[], bt:1.1*kh(i + 0.6), lx:0.2 + 0.6*kh(i*1.31 + 0.2) })),   /* every heart starts at its own place in its beat */ z:0, zt:0, zc:0, climb:null, drag:null, sel:0, depth:0, idle:0, slow:0, fall:null, fallHold:false, climbHold:false, home:null, P:null, Z:1, hover:-1,   /* z: how far into copy sel (0 wall, 1 in), zt: where it is heading, slow: floating up; zc: the pull's stretch, eased; climb: the pull as the hand has it; drag: where it began; depth: falls through this drain; idle: seconds alone; fall: {s, v, x, y}; home: sel's own tile; P: the wall's period on screen; Z: its scale */ tiles:[], cr:0, label:null, ox:0, oy:0, vx:0, vy:0, hx:null, hy:null, gh:0,
   inT:0, hintAt:null, found:false, learned:false, arc:{ a:0, th:0, r:1, won:0 } } : null;   /* the way out, told quietly: inT, seconds settled in this copy (falls not counted); hintAt, the inT at which the hint came up (null: not yet); found: you have left a copy by your own hand; learned: a pull has got you out; arc: the pull's arc (a its light, th and r where it stands, won 0 to 1 once the pull is out) */
-// ?nav=lost (with the grid; Kat 2026-11-21, "bumpy, hard to navigate multiverse. lost"): the copies sit on a loop that wraps past every edge. The hand's motion pushes the field, friction slows it,
+// ?nav=lost (with the grid: a bumpy multiverse, hard to navigate, where one gets lost): the copies sit on a loop that wraps past every edge. The hand's motion pushes the field, friction slows it,
 // and every cell's edge is a small bump it sticks on; a stranger beat of the drain's heart kicks it a cell aside; alone, it drifts. With no words, you cannot tell which universe you are in
 const NAV = !!grid && params.get('nav') === 'lost';
-// thirst (Kat 2026-11-21, "thirsty"; "do both!"): the 48 hearts drink from one water through the day. The day starts at 06:00 in Santa Fe (America/Denver, daylight time included) for everyone, so strangers share one level.
-// Which copy goes dry first follows the lie of the land, like puddles drying after rain (Kat 2026-11-21: "I didn't mean yin yang, like literally ... flow, balance, be natural"): a smooth, folded relief over the grid,
+// thirst (2026-11-21): the 48 hearts drink from one water through the day. The day starts at 06:00 in Santa Fe (America/Denver, daylight time included) for everyone, so strangers share one level.
+// Which copy goes dry first follows the lie of the land, like puddles drying after rain (balance as flow, natural, not a literal yin and yang): a smooth, folded relief over the grid,
 // new each day, a little more thirst where the heart is chaotic, each copy leaning on its neighbours; ranked so the day drains evenly. The shallows go first and the dry spreads from their edges.
-// The dry passes over the wall like a cloud's shadow over land, and the water comes back behind it (Kat 2026-11-22: "it should always be like a majority activated, visible black hole ... you kind of
-// lose that Warhol effect when it's less than half discernible"): each copy goes dry once a day, in the land's order, then fills again; full from dawn, never more than a fifth of the wall dry at once.
+// The dry passes over the wall like a cloud's shadow over land, and the water comes back behind it (most copies stay lit at every moment, each with its black hole showing: the repetition
+// stops reading once under half the copies can be made out): each copy goes dry once a day, in the land's order, then fills again; full from dawn, never more than a fifth of the wall dry at once.
 // The model lives once, in the <thirst> block below; deploy.py puts it in the about page. Since 29 Nov 2026 the piece runs the block's drift (driftDry): a slow swell over the wall, minutes a turn, no daily clock.
 //   node src/check.mjs --thirst [address of synkhole/]
 // solves it over two hours and fails when the wet share dips under 3/4, a copy loses over half its dots, fewer than two thirds of the copies are plainly lit, or (given an address) the live page disagrees.
@@ -1220,8 +1220,8 @@ const THIRST = grid ? (params.has('thirst') ? Math.max(0, parseFloat(params.get(
 const DAWN_H = 6;                                     // the day turns at 6 am, Santa Fe time
 // dawnDay's fallback, -7 h (Mountain Standard Time), keeps an unattended installation running if Intl ever throws; it is an hour off only in daylight time
 const dawnDay = (t) => { let o = -7*36e5; try { const f = new Intl.DateTimeFormat('en-US', { timeZone:'America/Denver', hourCycle:'h23', year:'numeric', month:'numeric', day:'numeric', hour:'numeric', minute:'numeric', second:'numeric' }).formatToParts(new Date(t)), g = (k) => +f.find((x) => x.type === k).value; o = Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')) - Math.floor(t/1000)*1000; } catch (e) {} return (t + o - DAWN_H*36e5)/864e5; };   // days since 1970 counted from DAWN_H in Santa Fe, daylight time included (America/Denver): the whole part is the day, the fraction how far through it
-// the drift (Kat 2026-11-29: "i dont understand why some holes are mostly black, look like rotting away. more balanced harmonious less-dark sparse holes and more light holes. constant shifting where lighter and
-// darker holes are. always fluid, harmonious"; her pick: a drifting field, no daily clock). The piece's thirst is now a slow swell over the wall: five long waves, each a whole number of turns round the torus so the
+// the drift (2026-11-29: copies that went mostly black read as rotting away. The wall is balanced and harmonious, with fewer dark, sparse copies and more light ones, and where the lighter and
+// darker copies are keeps shifting, always fluid; chosen: a drifting field, no daily clock). The piece's thirst is now a slow swell over the wall: five long waves, each a whole number of turns round the torus so the
 // field has no seam, each crossing at its own pace (2.8 to 8.8 minutes a turn, no two in a simple ratio, so the pattern does not come round again). Where they pile up a copy thins, to DRIFT_MOST of its dots out at
 // the very most: never black. Until then the piece ran a daily clock (each copy dry once a day, nearly all its dots out); it is in git
 const DRIFT_MOST = 0.5, DRIFT_FROM = 0.52, DRIFT_FULL = 0.82;   // the most of a copy's dots the drift puts out; how high the swell must stand (0 to 1, 0.5 its middle) for a copy to begin to thin, and to thin that far
@@ -1266,16 +1266,16 @@ function gridLayout(){                                // the grid whose cells ar
   grid.tiles = at.map(([i, x, y, own]) => { const cx = px + (x - s[1])*Z, cy = py + (y - s[2])*Z, hw = g.cw*Z/2, hh = g.ch*Z/2; return { hi:i, own, cx, cy, S:g.S*Z, hw, hh, m:g.m*Z, u:x/g.cw - 0.5, v:y/g.ch - 0.5, x0:cx - hw, x1:cx + hw, y0:cy - hh, y1:cy + hh }; });   // own: a copy's own place, not one of its torus repeats
   grid.home = grid.tiles.find((t) => t.own && t.hi === grid.sel); grid.P = [w*Z, h*Z];   // P: the wall's period on the screen
 }
-// the fall (Kat 2026-11-22, on the first one: "still feeling a little bit basic and almost like you're flying. I want to feel like space is kind of folding inside out around you until you're like wrapped up
-// in the whole. Like, what would falling into a singularity look or feel like? And then, like, oh, it's surprising. You actually end up kind of back where you started"). Space bends, not the camera.
+// the fall (2026-11-22: the first one felt basic, like flying. Space folds inside out around the visitor until they are wrapped up
+// in the whole, as a fall into a singularity would, and the surprise is ending up about where one started). Space bends, not the camera.
 // Inside a copy, a tap on the drain puts a mass in it, and every copy on the wall is seen through it as through one point lens: what lies at beta is seen at theta, where beta = theta(1 - Re^2/theta^2).
 // The mass grows. The drain is drawn out into a dark ring with a pearl edge on both sides, the basin outside it bent round it, and inside it the whole wall, inside out: its far copies crowd
 // toward the middle in ever smaller rings, as a lattice does turned inside out, each pearl holding all the others (Indra's net). The ring passes the screen's edges and you are inside it.
 // The mass grows without end until every copy is less than a pixel, and there is one point. Then the mass goes through infinity and comes back negative, a white hole: the basin comes back from
 // that point, folded along a ring that closes in on the drain you fell into, and you are where you began, one more pearl ring round the drain. The way out is through, and through again:
-// (Kat, the same night: "if you fall into one hole, it then takes like the whole sink basin ... almost you have to struggle to find your way out. You could keep falling back through the hole")
+// (the same night: one hole fallen into becomes the whole basin, the way out takes some finding, and one can keep falling back through the hole)
 // to leave, pull from the drain out to the rim against its pull; let go short and you slide back in. Esc, two fingers, or half a minute alone float you back up to the wall
-const FALL = 7.8, F1 = 0.46, F2 = 0.54;               // seconds, the whole loop: a breath and a half of the clip's 5.2 s (3.6 until 2026-11-22, "a little bit too fast"; 5.2 until 2026-11-30, "more smooth, cohesive, maybe even slower"); the singularity lies between F1 and F2 of it
+const FALL = 7.8, F1 = 0.46, F2 = 0.54;               // seconds, the whole loop: a breath and a half of the clip's 5.2 s (3.6 until 2026-11-22, a little too fast; 5.2 until 2026-11-30, then smoother, more cohesive and slower); the singularity lies between F1 and F2 of it
 const SLIDE0 = 0.3, SLIDE1 = 0.6;                     // of the fall: between these its point drifts from the drain it began in to the far side's. Chosen to span the time no copy's dots can be told apart (measured on main: dark from 0.32 to 0.57), so the drift is never seen against a copy
 const FAR0 = 0.36, FAR1 = 0.64;                       // of the fall: between these the far field's mass leaves the copies' (which goes through infinity from F1 to F2) and bridges it. They must lie outside F1 and F2 and either side of 0.5, where the copies' mass is finite on both
 const FAR_FROM = 0.98*(2**FAR_K0 - 1);                // the lens's pull m where the far field's dots begin: FAR_K0 doublings is a squeeze of 2^FAR_K0 = 1 + m; a hair under, so the cut never clips a dot
@@ -1300,7 +1300,7 @@ function fallLens(F){                                 // where the fall has got 
     const [x, y] = at(p), h = drainPx(g.S*Z), far = Math.max(Math.hypot(x, y), Math.hypot(w - x, y), Math.hypot(x, H - y), Math.hypot(w - x, H - y));
     const a = Math.max(g.cw, g.ch)*Z, top = Math.log(far*Math.sqrt(a/40)/h), lo = -3;   // ln(Re/h): from a speck in the drain to where the copies left on the screen are too small to hold a dot (from there on the far field's dots are all there is to see)
     let L = top, m = Infinity;
-    if (p < F1) { const u = p/F1; L = lo + (top - lo)*kss(0, 1, u); m = (h*Math.exp(L))**2*kss(0, 0.3, u); }   // in: slow at the lip, faster, and slow again into the point. Nothing in the fall starts or stops at once (Kat 2026-11-22: "very jumpy ... I want this to be smooth, slippery"): the lens took hold in a twentieth of the way and the far copies cut in over a fifth of a second
+    if (p < F1) { const u = p/F1; L = lo + (top - lo)*kss(0, 1, u); m = (h*Math.exp(L))**2*kss(0, 0.3, u); }   // in: slow at the lip, faster, and slow again into the point. Nothing in the fall starts or stops at once (the first fall was jumpy, and it has to be smooth and slippery): the lens took hold in a twentieth of the way and the far copies cut in over a fifth of a second
     else if (p > F2) { const v = (p - F2)/(1 - F2); L = top - (top - lo)*kss(0, 1, v); m = -((h*Math.exp(L))**2)*kss(1, 0.7, v); }   // out: the same, turned round
     return { m, L, top, gone:a*far*far/Math.abs(m) < 1.5 }; };   // gone: every copy on the screen under a pixel or two
   const sizeAt = (p) => p < 0.5 ? F.za : F.zb;         // how large a copy is on the side of the fall that p lies on: the fall's own two ends, never the layout's now
@@ -1474,7 +1474,7 @@ const LATTICE_OFF_PX = 0.2371;                        // how far the lattice sit
 // and each heart pushes on it along its own rim in one slow swell about WAVE_AT after its beat, the dub a shoulder on its back (WAVE_LUB, WAVE_DUB below): the push is the heart's, everything after it is the water's.
 const wave = { a:null, b:null, w:0, h:0, D:new Float32Array(GRID_N), t:0, init:1 };
 const WAVE_C = 0.18, WAVE_DRAG = 1.5, WAVE_PUSH = 1.6;   // basin units a second (the old crests' speed); how fast a wave dies; how hard a heart pushes
-// a calmer pulse (Kat 2026-11-29: "pulses are too big in magnitude and still feel too bouncy"). The heart's push was two short shoves (0.11 s and 0.09 s wide, 0.3 s apart), so each beat sent two steep crests one
+// a calmer pulse (the pulses were too big and felt bouncy). The heart's push was two short shoves (0.11 s and 0.09 s wide, 0.3 s apart), so each beat sent two steep crests one
 // behind the other and a dot jumped twice; a dot went from 0.6 of its size to all of it. Now the push is a slow swell (WAVE_LUB wide) with the dub a shoulder on its back, so one long crest leaves per beat, lower,
 // and a dot gives a fifth of its size to it (WAVE_SWELL, set by the top of the file because the shader reads it)
 const WAVE_AT = 0.55, WAVE_LUB = 0.24, WAVE_DUB = 0.35;   // seconds from a beat to the top of its push; how long the push takes to rise (a gaussian's width); the dub's push, as a share of the lub's
@@ -1505,7 +1505,7 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
   bodyIs('deep', !!(grid.zt || grid.z > 0.02 || grid.fall || grid.melt));   // the name and the way out step back while you are inside a copy or melting away
   const d = view.dpr; gridLayout(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
   const fl = gridLens(), bent = fl, g = grid.g, Z = grid.Z, kin = kss(0.25, 0.85, grid.e)*(grid.fall && fl ? 1 - fl.round : 1);
-  /* the look changes once in a fall, at its point (2026-11-30: the fall was "switching between too many styles"): bodies on the wall's side of it, dotted water on the copy's side, every copy on the screen alike, and the one
+  /* the look changes once in a fall, at its point (2026-11-30: the fall was switching between too many styles): bodies on the wall's side of it, dotted water on the copy's side, every copy on the screen alike, and the one
      gives way to the other between FAR0 and FAR1, while no copy is large enough to tell. Before, the far side opened on one giant body, which then broke up into the water in the fall's last second. A fall through a copy's own drain is water all the way */
   const wet = fallWet();
   const probeNow = grid.probe && (grid.probe.mid ? kin > 0.2 && kin < 0.8 : kin === 0 && !fl && !grid.melt), probe = probeNow ? grid.probe : null;   // src/check.mjs asks: is every dot drawn exactly once? One frame in half grey, the copies added
@@ -1600,7 +1600,7 @@ function gridTick(dt){                                // the camera's state, onc
   if (A.won) A.won = Math.min(1, A.won + dt/0.9); arcDraw();
   bodyIs('in', inside); bodyIs('hint', grid.hintAt != null); bodyIs('door', inside && grid.inT > (grid.hintAt ?? HINT_AFTER) + DOOR_AFTER); bodyIs('found', grid.found);   // what the page's three quiet lines go by (the CSS at .say and #surface)
 }
-// the hearts feel each other (Kat 2026-11-22: "every individual hole is like a different heartbeat, and like sometimes they're in sync and sometimes it's out of tune, like Edge of Chaos"):
+// the hearts feel each other (every hole a different heartbeat, sometimes in sync and sometimes out of tune, the edge of chaos):
 // a beat pulls each of its four neighbours' next beat nearer, more the later that neighbour is in its own beat (pulse-coupled oscillators, after Peskin, Mirollo and Strogatz, as ?r=sync).
 // How strongly is a slow weather over the wall (eps): where it is high a patch of hearts falls into step, where it ebbs they slip apart, each back to its own r and pace. Never on a timer
 const NB4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -1708,7 +1708,7 @@ function step(dt){
 // Only while the water runs; never more than sixteen.
 const NB = 16, BUB = new Float32Array(NB*4), BS = new Float32Array(NB), bubs = []; let nextBub = 0, lastBub = 0;
 const vents = [0, 1, 2].map(() => ({ x:(Math.random()*2-1)*BX*0.6, y:(Math.random()*2-1)*BY*0.6, a:Math.random()*6.283 }));   // a cauldron: bubbles keep coming up where it is hottest
-const POP = 2.8;                                      // a gooey pop: two breaths to melt back (Kat 2026-11-22, on the wall: "they appear and pop ... a little bit fast and sudden ... more slow and smooth"; it was 1.6 s after 2026-11-20's "too slow and awkward")
+const POP = 2.8;                                      // a gooey pop: two breaths to melt back (on the wall the bubbles appeared and popped too fast and too suddenly, so slower and smoother; it was 1.6 s after an earlier, slower pop read as awkward)
 let bubNb = -1;                                       // ?k: the last heartbeat the bubbles answered
 const bubNow = () => K > 0 ? kq.bub : performance.now()/1000;   // ?k: the bubbles keep the water's clock, so they can run backwards
 const bubLife = (R) => 4 + 34*R + 3*Math.random();   // a small one lives 4 to 7 s, the biggest 7 to 10

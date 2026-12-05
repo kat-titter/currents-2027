@@ -75,7 +75,7 @@ if (ABOUT) {                                                        // node src/
   // no stray text on the page: words straight in <body> are a note to self that slipped out of a comment (2026-12-02: a comment closed early and the build notes printed above the title, on screen and in the PDF)
   const stray = await js(`[...document.querySelectorAll('body, main, section')].flatMap((e) => [...e.childNodes]).filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim().slice(0, 60)).join(' | ')`);
   need(!stray, `text sits loose in <body>, <main> or a <section>, outside every element (a comment closed early?): "${stray}"`);
-  // no heading runs past two lines, on a desk or a phone (Kat 2026-11-29: "headings should be 2 lines at most"). A heading: the title, a section's kick, a step's h3, a .say line.
+  // no heading runs past two lines, on a desk or a phone. A heading: the title, a section's kick, a step's h3, a .say line.
   // Lines are counted from the boxes the text is set in: a box that starts below the bottom of the line before it begins a new line (a raised note mark does not).
   const NLINES = `((e) => { const r = document.createRange(); r.selectNodeContents(e);
     const b = [...r.getClientRects()].filter((q) => q.width > 1 && q.height > 1).sort((x, y) => x.top - y.top); let n = 0, foot = -1e9;
@@ -95,7 +95,7 @@ if (ABOUT) {                                                        // node src/
       for (const [t, on, whole] of br) need(on && whole, `at ${w} px a line breaks inside a phrase: "${t}"`); }
     const kicks = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('.kick')].map((k) => [k.textContent.trim().slice(0, 24), k.querySelectorAll('.ring, .alt .one').length, [...k.querySelectorAll('.alt > span')].filter((e) => +getComputedStyle(e).opacity > 0).length]))`));
     for (const [t, extra, shown] of kicks) need(!extra && !shown, `at ${w} px the heading "${t}" shows more than its number and its word at rest`);   // six screens since 2026-12-02: the title, six kicks, the .say lines
-    // every passage easy to read (Kat 2026-12-02: "text spacing is hard to read in places"): running text 16 px or more on a leading of 1.4 or more, 38 to 78 letters a line on a desk (mono, 0.6 em a letter);
+    // every passage easy to read (the text spacing was hard to read in places): running text 16 px or more on a leading of 1.4 or more, 38 to 78 letters a line on a desk (mono, 0.6 em a letter);
     // labels, notes and table cells 12 px or more on 1.35; no negative tracking on text that runs two lines or more. Print-only figures and the shut glossary are skipped
     const read = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('main p, main li, main td, main th, main dd, main figcaption, main .note, main caption, .mk span')].filter((e) => e.checkVisibility() && !e.closest('.po, .gloss') && e.textContent.trim()).map((e) => {
       const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize), lh = cs.lineHeight === 'normal' ? 1.2 : parseFloat(cs.lineHeight)/fs, r = e.getBoundingClientRect(), ls = parseFloat(cs.letterSpacing) || 0;
@@ -185,7 +185,7 @@ try {
     const same = async (what) => { const r = await shot(); console.log('same    ', what, JSON.stringify(r));
       need(r && r.worst <= SAME_MAX && r.lit > SAME_LIT, `${what}: with the water worked out only under the dots the picture is not the same as with it everywhere (${JSON.stringify(r)}; at most ${SAME_MAX} of 255 apart, more than ${SAME_LIT} of the frame lit)`); return r; };
     await same('the wall');
-    // the fall never goes dark (Kat 2026-11-29: "should not go entirely to black"): held either side of the singularity and in it (index.html F1 0.46 to F2 0.54), where no copy is large enough to draw, the far field's dots (the uFar pass) still light the frame.
+    // the fall never goes dark, never entirely to black: held either side of the singularity and in it (index.html F1 0.46 to F2 0.54), where no copy is large enough to draw, the far field's dots (the uFar pass) still light the frame.
     // Both kinds of fall: in from the wall, whose point drifts to the far side's drain and whose layout changes at the middle (a hold past 0.5 makes that change, as the fall would), and through the drain inside a copy
     const dark = async (what) => { for (const at of FALL_HOLDS) { await js(`__basin.fallHold(${at}), 1`); await nap(200); const r = await shot(); if (at === 0.5) console.log('dark    ', what + ', at the singularity', JSON.stringify(r));
       need(r && r.fall && r.lit > FALL_LIT, `${what}, held at ${at}, is dark: ${JSON.stringify(r)} (more than ${FALL_LIT} of the frame must show something)`); } await js('__basin.fallHold(), 1'); };
@@ -209,7 +209,7 @@ try {
       await js('window.__basin.idle(30.1), 1'); await expect((f) => f.z === 0 && f.in === null && f.f === null, 16000, 'floated out, never back on the wall');
       w = await wayUntil((w) => seen(w.ask), 6000); need(seen(w.ask) && w.way && !w.way.found, `floated out (not by your own hand), the wall does not ask again (${JSON.stringify({ ask:w.ask, way:w.way })})`); }
     await tap(0.3*W, 0.3*H); await expect((f) => f.f !== null, 2000, 'a tap on the wall did not start a fall into the copy (going in must be a fall, never a zoom)');
-    // one change of look in a fall (2026-11-30: it was "switching between too many styles"): bodies up to the point, dotted water from it on, changing only while no copy can be told (index.html fallWet, FAR0 to FAR1). Held just outside that span on either side
+    // one change of look in a fall (2026-11-30: it was switching between too many styles): bodies up to the point, dotted water from it on, changing only while no copy can be told (index.html fallWet, FAR0 to FAR1). Held just outside that span on either side
     const [FAR0, FAR1] = await js('__basin.farSpan'), wetAt = async (at) => { await js(`__basin.fallHold(${at}), 1`); await nap(120); return (await F()).wet; };
     const wetNear = await wetAt(FAR0 - 0.02);
     await dark('the fall in from the wall');
@@ -235,7 +235,7 @@ try {
       await drag(cx, cy, cx, cy + 0.15*H); await P('pointerup', cx, cy + 0.15*H); w = await wayUntil((w) => !w.way || w.way.hint, 2000); console.log('way     ', 'the hint by a short pull', JSON.stringify(w.way));
       need(w.way && w.way.hint && w.way.inT < HINT_S, `a pull let go short did not bring the hint up (${JSON.stringify(w.way)})`); w = await wayUntil((w) => seen(w.hint), 4000); need(seen(w.hint), `the hint does not show after a short pull (${JSON.stringify(w.hint)})`);
       await expect((f) => f.in !== null && f.climb === 0, 5000, 'the short pull did not slide back in'); }
-    // inside a copy nothing zooms (2026-11-30: "the zoom in and out effect is not working for me"): the picture took a scale from the copy's clock (kq.lean, up to 7.5% each way when a heart skipped). Read until the clock has strayed from 1 by 0.3 and for a second more (the lean followed it within 0.25 s), 25 s at most; a clock that never strays in that time leaves this test unable to fail, and the line printed says so
+    // inside a copy nothing zooms (2026-11-30: the zoom in and out did not work): the picture took a scale from the copy's clock (kq.lean, up to 7.5% each way when a heart skipped). Read until the clock has strayed from 1 by 0.3 and for a second more (the lean followed it within 0.25 s), 25 s at most; a clock that never strays in that time leaves this test unable to fail, and the line printed says so
     { let lean = 0, lo = 9, hi = -9, left = 250; for (let i = 0; i < left; i++) { if (left === 250 && Math.max(1 - lo, hi - 1) > 0.3 && lo < 9) left = i + 10; const q = await js('({ lean:__basin.kq.lean, w:__basin.kq.w })'); lean = Math.max(lean, Math.abs(q.lean)); lo = Math.min(lo, q.w); hi = Math.max(hi, q.w); await nap(100); }
       console.log('lean    ', lean, 'clock', +lo.toFixed(2), 'to', +hi.toFixed(2), Math.max(1 - lo, hi - 1) > 0.3 ? '' : '(the clock never strayed: not tested this run)'); need(lean === 0, `inside a copy the picture leans to the hole with its clock: a scale of up to ${lean.toFixed(3)}`); }
     await drag(0.25*W, 0.3*H, 0.2*W, 0.25*H); await nap(1200); handIn(await js(STATE)); f = await F(); await P('pointerup', 0.2*W, 0.25*H);
