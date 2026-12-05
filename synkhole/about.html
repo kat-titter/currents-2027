@@ -440,6 +440,8 @@
     #alive .kick { align-self:start; margin-top:.2em; } #alive .pair { align-self:start; }   /* the figure leads on the left, so the label sits on the text's first line, not the figure's caption */   /* 9.6rem: "thirst / hirst" and its ring on one line under the word */
     .side1 { grid-column:3; align-self:end; }   /* the name and the steps beside the verse; up to 960 px they follow it in the one column */
     .thesis.scr1 { margin-top:max(var(--below-heart), calc(100vh - var(--hero-top) - 1.95*var(--title) - var(--lede-room))); padding-bottom:9vh; }   /* the first view is the title, the heart and the one sentence at its foot; the rest waits one scroll down (2026-12-02: the old min-height assumed a hero ~120 px shorter, and stray text above the title had been making up the difference) */
+    /* nothing straggles into the first view to be cut by the window's foot: the lede keeps the foot of it to itself, so the second paragraph and the sink start under the fold, level with each other. Screen only: print sets its own page */
+    @media screen { .thesis.scr1 .verse > p:first-child { min-height:var(--lede-room); } .thesis.scr1 .p1fill { margin-top:calc(var(--lede-room) + 1.3*clamp(21px, 2.5vw, 26px) + 17px); } }   /* the verse's own top margin (1.3em of its size), the lede's room, a paragraph's gap: the sink's top on the second paragraph's first line */
   }
   .edge .bif { margin-top:18px; } .edge .bif i { top:-18px; }
   .edge .bif canvas { height:clamp(150px, 27vh, 250px); }
@@ -961,11 +963,6 @@ function field(t){
     const bx = BODY.x, fx = STILL ? HEART.F0 : bodyF(), f0 = Math.floor(fx) % HEART.N; bx.globalAlpha = 1; hframe(bx, f0, 0, 0, n); bx.globalAlpha = fx - Math.floor(fx); hframe(bx, (f0 + 1) % HEART.N, 0, 0, n);
     const im = bx.getImageData(0, 0, n, n), d = im.data; for (let k = 0; k < d.length; k += 4) { const l = BODY.lut[d[k]]; d[k] = l*HEART.STEEL[0]; d[k + 1] = l*HEART.STEEL[1]; d[k + 2] = l*HEART.STEEL[2]; d[k + 3] = 255; }
     bx.putImageData(im, 0, 0); cx.globalCompositeOperation = 'lighter'; cx.drawImage(BODY.c, hx - S/2, hy - S/2, S, S); cx.globalCompositeOperation = 'source-over';
-    /* the heart the trace at the foot follows is this one: four corner ticks box it, and the box wears the trace's own label (rest, or the r a hand has tuned), so the two read as one thing */
-    { const hb2 = HEART.BODY*RH + 10, tk = 14, lb = document.getElementById('ekgl'), say = lb ? lb.textContent : 'rest'; cx.strokeStyle = 'rgba(223,229,236,.6)'; cx.lineWidth = 1; cx.beginPath();
-      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const px = Math.round(hx + sx*hb2) + 0.5, py = Math.round(hy + sy*hb2) + 0.5; cx.moveTo(px - sx*tk, py); cx.lineTo(px, py); cx.lineTo(px, py - sy*tk); }
-      cx.stroke(); cx.font = '400 12px "IBM Plex Mono", ui-monospace, Menlo, monospace'; cx.fillStyle = 'rgba(223,229,236,.75)'; cx.textAlign = 'left'; cx.textBaseline = 'top';
-      cx.fillText(say === 'rest' || say === 'live' ? 'heart  r = 3.71' : 'heart  r = ' + say, hx - hb2 + 6, hy - hb2 + 6); cx.textAlign = 'right'; cx.textBaseline = 'bottom'; cx.fillText('trace  ↓', hx + hb2 - 6, hy + hb2 - 6); }
   } else if (on) {                                                              // until the clip is in: the dark, and one thin ring of light at its edge
     cx.fillStyle = '#030304'; cx.beginPath(); cx.arc(hx, hy, RH, 0, 6.2832); cx.fill();
     const g = cx.createConicGradient ? cx.createConicGradient(t*0.04, hx, hy) : null;
