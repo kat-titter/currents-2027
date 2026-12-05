@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta property="og:title" content="[s[i|y]n[k][w]hole: about the piece">
-<meta property="og:description" content="[s[i|y]n[k][w]hole, by Katherine Titterton, for CURRENTS 2027 in Santa Fe: one body, made and animated in Midjourney, printed 48 times, each copy on its own heart, a step from steady toward chaos. Inside each, a basin of water a machine dreamed, drawn as dots of light round a drain that bends time. A slow thirst dims it and passes.">
+<meta property="og:description" content="[s[i|y]n[k][w]hole, by Katherine Titterton, for CURRENTS 2027 in Santa Fe: ai as a new kind of life, and a thirsty one. It has a heartbeat, it copies itself, it eats electricity, it drinks water to cool down, and it has no body, so she gave it one: an alien heartbeat made in Midjourney, printed 48 times, each copy on its own heart from steady to chaos, dimmed by a slow thirst.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kat-titter.github.io/currents-2027/synkhole/about.html">
 <meta property="og:image" content="https://kat-titter.github.io/currents-2027/synkhole/og.jpg">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="https://kat-titter.github.io/currents-2027/synkhole/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>[s[i|y]n[k][w]hole: about the piece</title>
-<meta name="description" content="[s[i|y]n[k][w]hole, by Katherine Titterton, for CURRENTS 2027 in Santa Fe: one body, made and animated in Midjourney, printed 48 times, each copy on its own heart, a step from steady toward chaos. Inside each, a basin of water a machine dreamed, drawn as dots of light round a drain that bends time. A slow thirst dims it and passes.">
+<meta name="description" content="[s[i|y]n[k][w]hole, by Katherine Titterton, for CURRENTS 2027 in Santa Fe: ai as a new kind of life, and a thirsty one. It has a heartbeat, it copies itself, it eats electricity, it drinks water to cool down, and it has no body, so she gave it one: an alien heartbeat made in Midjourney, printed 48 times, each copy on its own heart from steady to chaos, dimmed by a slow thirst.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Mono:wght@300;400&display=swap">
@@ -130,7 +130,7 @@
   .say { font-size:19px; line-height:1.42; font-weight:300; color:var(--bone); }
   .tx > .say:not(:first-child) { margin-top:1.5em; }
   /* house-of-leaves type diversity: verse, pull-quote, highlight, inline emphasis — to break the wall of text and let it move */
-  .verse { margin:1.3em 0 1.5em; font:300 clamp(21px,2.5vw,26px)/1.46 var(--serif); letter-spacing:-.012em; color:var(--bone); }
+  .verse { margin:1.3em 0 1.5em; font:300 clamp(21px,2.5vw,26px)/1.46 var(--serif); letter-spacing:0; color:var(--bone); }   /* mono set tight crowds its letters: no negative tracking on running lines (2026-12-02) */
   .pull { margin:1em 0 1.1em; font:300 clamp(27px,3.6vw,42px)/1.08 var(--serif); letter-spacing:-.022em; color:var(--bone); }
   .hl { color:var(--bone); box-shadow:inset 0 -.46em 0 rgba(159,176,194,.17); }
   main .tx b, main .tx strong { font-weight:600; color:var(--bone); }
@@ -311,7 +311,7 @@
     .frame i:nth-child(1), .frame i:nth-child(3) { left:10px; } .frame i:nth-child(2), .frame i:nth-child(4) { right:10px; }
     .frame i:nth-child(1), .frame i:nth-child(2) { top:10px; } .frame i:nth-child(3), .frame i:nth-child(4) { bottom:10px; }
     .hero { --hb:17vh; padding:0 20px var(--hb); } .bar .far, .bar .who { display:none; } .hero .cue { left:20px; right:20px; transform:none; text-align:right; white-space:normal; } .hero .cue::after { margin-right:0; }
-    .say { font-size:17px; letter-spacing:-.04em; }   /* mono: 9.5 px a letter, so the longest of these lines (66 letters) holds to two lines at 375 px */
+    .say { font-size:17px; letter-spacing:0; }   /* mono at 17 px is 10.2 px a letter: 32 to a line at 375 px, and every .say is 60 letters or fewer */
     .row { grid-template-columns:minmax(0, 1fr); gap:28px; } .row.two { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
     .steps li { grid-template-columns:2.6em minmax(0, 1fr); }
     .steps h3 { font-size:17px; } .steps p, .lin .takes, .supply dd { font-size:16px; }
@@ -432,8 +432,12 @@
   .toc a { grid-template-columns:2.2em 5.6em minmax(0, 1fr); }
   @media (min-width:961px) {
     section.scr { min-height:100vh; margin-top:0; padding-top:clamp(64px, 9vh, 96px); padding-bottom:max(6vh, 88px); align-content:center; }   /* the foot keeps clear of the heartbeat trace */
-    #edge, #wall { grid-template-columns:9.6rem minmax(0, 25fr) minmax(0, 40fr); }
-    #thirst { grid-template-columns:9.6rem minmax(0, 36fr) minmax(0, 29fr); }   /* 9.6rem: "thirst / hirst" and its ring on one line under the word */
+    #edge, #wall { grid-template-columns:9.6rem minmax(0, 30fr) minmax(0, 35fr); }
+    #thirst, #dive { grid-template-columns:9.6rem minmax(0, 36fr) minmax(0, 29fr); }
+    #alive { grid-template-columns:9.6rem minmax(0, 32fr) minmax(0, 33fr); }
+    .pair.flip > .sd { grid-column:1; grid-row:1; } .pair.flip > .tx { grid-column:2; grid-row:1; }
+    .thesis.scr1 .kick { grid-column:1; grid-row:1; }
+    #alive .kick { align-self:start; margin-top:.2em; } #alive .pair { align-self:start; }   /* the figure leads on the left, so the label sits on the text's first line, not the figure's caption */   /* 9.6rem: "thirst / hirst" and its ring on one line under the word */
     .side1 { grid-column:3; align-self:end; }   /* the name and the steps beside the verse; up to 960 px they follow it in the one column */
     .thesis.scr1 { margin-top:max(var(--below-heart), calc(100vh - var(--hero-top) - 1.95*var(--title) - var(--lede-room))); padding-bottom:9vh; }   /* the first view is the title, the heart and the one sentence at its foot; the rest waits one scroll down (2026-12-02: the old min-height assumed a hero ~120 px shorter, and stray text above the title had been making up the difference) */
   }
@@ -475,8 +479,8 @@
   /* screen 01 shows the object too (2026-12-02, Kat: "yes, on screen"): the sink with its rendered tap and the wall beating in its basin, its three numbers under it.
      On a desk the text keeps the left measure (the verse, then the name and the contents) and the object takes the right column, beside the sink story; up to 960 px one column in reading order. Print keeps its own page 1 */
   @media screen and (min-width:961px) {
-    .thesis.scr1 .verse { grid-column:1 / 3; grid-row:1; }
-    .thesis.scr1 .side1 { grid-column:1 / 3; grid-row:2; align-self:start; margin-top:2.6em; }
+    .thesis.scr1 .verse { grid-column:2; grid-row:1; }
+    .thesis.scr1 .side1 { grid-column:2; grid-row:2; align-self:start; margin-top:2.6em; }
     .thesis.scr1 .p1fill { display:block; grid-column:3; grid-row:1 / span 2; align-self:start; }
     .thesis.scr1 .p1fill figure.side { max-width:22rem; margin:0 0 1.4em; }
     .thesis.scr1 .p1fill .nums.clocks { margin:0; }
@@ -488,18 +492,46 @@
   .multi canvas { display:block; width:100%; height:auto; aspect-ratio:4 / 1; } .multi .v { margin:.4em 0 0; font-size:11px; line-height:1.45; color:var(--dim); } .multi .v b { font-weight:400; color:var(--bone); } .multi .w { display:block; color:#8a8d93; }
   .palfig { width:300px; } .palfig canvas.g { width:100%; height:auto; aspect-ratio:1 / 1; }
   .daysfig canvas.g { width:100%; height:auto; aspect-ratio:6 / 1.12; }
-  .made-w { margin-top:1.4em; } .made-w .made { margin:0 0 .5em; color:var(--dim); }
-  .ledger { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); column-gap:22px; row-gap:7px; font-size:11px; }
-  .ledger li { display:grid; grid-template-columns:7.4em auto minmax(0, 1fr); column-gap:9px; align-items:baseline; color:#8a8d93; }
-  .ledger span { color:var(--bone); } .ledger em { font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ledger .ai { padding:2px 7px 1px; border-radius:9px; font-style:normal; font-size:10.5px; letter-spacing:.04em; color:var(--bone); box-shadow:inset 0 0 0 1px rgba(223,229,236,.45); white-space:nowrap; text-shadow:none; } .ledger .ai.on { color:var(--ink); background:var(--bone); box-shadow:none; }
-  @media (max-width:960px) { .ledger { grid-template-columns:minmax(0, 1fr); } }
+  /* two tables in one form (2026-12-02): the specimen record on 02 and the making ledger on 06. Mono at 14 px on 1.55, rows on hairlines, the row's name in bone, the rest in dim; every word shown, nothing cut off */
+  table.record, table.ledger { width:100%; border-collapse:collapse; margin:1.6em 0 0; font:400 14px/1.55 var(--mono); letter-spacing:0; color:var(--dim); }
+  table.record caption, table.ledger caption { caption-side:top; text-align:left; padding:0 0 .7em; font-size:12px; line-height:1.6; letter-spacing:.04em; color:var(--dim); }
+  table.record th, table.record td, table.ledger th, table.ledger td { text-align:left; vertical-align:baseline; padding:5px 14px 5px 0; border-top:1px solid rgba(223,229,236,.12); font-weight:400; }
+  table.record thead th { border-top:0; padding-top:0; font-size:12px; letter-spacing:.06em; color:#8a8d93; }
+  table.record tbody th, table.ledger tbody th { color:var(--bone); white-space:nowrap; }
+  table.record code, table.ledger code { font-size:13px; }
+  table.ledger td:nth-child(2) { white-space:nowrap; }
+  .ledger .ai { display:inline-block; padding:2px 8px 1px; border-radius:9px; font-style:normal; font-size:12px; letter-spacing:.04em; color:var(--bone); box-shadow:inset 0 0 0 1px rgba(223,229,236,.45); white-space:nowrap; text-shadow:none; } .ledger .ai.on { color:var(--ink); background:var(--bone); box-shadow:none; }
+  @media (max-width:600px) { table.ledger tr { display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:12px; padding:8px 0; border-top:1px solid rgba(223,229,236,.12); } table.ledger th, table.ledger td { border:0; padding:1px 0; } table.ledger td:last-child { grid-column:1 / -1; }
+    table.record { font-size:13.5px; } table.record th, table.record td { padding-right:10px; } }
+  /* 02 [a]live: the turn. One body as a specimen (a HUD over a living form: corner marks and thin leaders, each tag on a real part, each reading the code live), the signs of life as short lines, the record */
+  .specfig { margin:0; } .specfig canvas.g { width:100%; height:auto; aspect-ratio:4 / 3; } .turnfig canvas.g { width:100%; height:auto; aspect-ratio:8 / 1.05; }   /* sized off screen too, so the print draws it at its own shape */ .specfig figcaption { margin-top:10px; }
+  .verse.signs { margin:1.3em 0 0; font:300 19px/1.5 var(--serif); letter-spacing:0; } .verse.signs p { margin:0 0 .35em; font:inherit; color:var(--bone); }
+  .verse.signs p:last-child { margin:.7em 0 0; color:#fff; }
+  /* 05 [t]hirst: the metabolism, one strip across the screen: eats, sweats, drinks, dims; each stop's number under its hole */
+  .metafig { margin:1.4em 0 1.8em; } .metafig canvas.g { width:100%; height:110px; }
+  .mk { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); column-gap:28px; margin-top:6px; }
+  .mk > div { display:grid; align-content:start; }
+  .mk i { font:400 12px/1 var(--mono); font-style:normal; letter-spacing:.08em; color:var(--dim); margin-bottom:.6em; }
+  .mk b { font:300 28px/1.1 var(--serif); font-variant-numeric:lining-nums; color:var(--bone); margin-bottom:.35em; }
+  .mk > div > span { font:400 14px/1.55 var(--mono); color:var(--dim); } .mk .src { display:block; margin-top:.3em; font-size:12px; color:#8a8d93; } .mk .nw { white-space:nowrap; }
+  .pull.tap { margin:0; font-size:clamp(24px, 2.6vw, 34px); line-height:1.3; letter-spacing:0; }
+  @media (max-width:960px) { .mk { grid-template-columns:repeat(2, minmax(0, 1fr)); row-gap:22px; } .pull.tap { margin-top:1em; } }
   @media print {
     .po { position:static !important; left:auto; width:auto; }
     .p1fill { display:contents; } .thesis.scr1 .verse { grid-row:1; align-self:start; } .thesis.scr1 .side1 { grid-row:2; align-self:start; margin-top:1em; }
     .p1fill .nums.clocks { grid-column:1; grid-row:2; align-self:start; } .p1fill figure.side { grid-column:2; grid-row:1; margin:0; display:flex; align-items:flex-end; gap:16px; } .p1fill canvas.g { height:2.9in !important; width:auto !important; aspect-ratio:804 / 933; flex:none; } .p1fill figcaption { max-width:12em; }
     .p1fill .nums.clocks { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; margin:1em 0 0; } .p1fill .nums b { font-size:16pt; } .p1fill .nums span { font-size:8pt; }
     .multi { margin-top:.9em; gap:10px; } .multi canvas { -webkit-print-color-adjust:exact; print-color-adjust:exact; } .multi .v { font-size:7.6pt; }
+    .thesis.scr1 .kick { grid-column:1 / -1; grid-row:1; margin:0 0 .4em; } .thesis.scr1 .verse, .p1fill figure.side { grid-row:2 !important; } .thesis.scr1 .side1, .p1fill .nums.clocks { grid-row:3 !important; }
+    .p1fill canvas.g { height:2.6in !important; } .thesis.scr1 .toc { display:grid; grid-template-columns:1fr 1fr; column-gap:18px; } .thesis.scr1 .toc code { font-size:6.8pt; white-space:nowrap; overflow:visible; text-overflow:clip; }   /* the longest, "watts → heat → water", is 20 letters: whole on one line in a half-width column */ .thesis.scr1 .toc li:nth-child(4) { border-top:0; }
+    .specfig canvas.g { width:88%; } .turnfig { margin:.5em 0 0; } .turnfig canvas.g { width:100%; height:auto; aspect-ratio:8 / 1.05; }
+    table.record, table.ledger { font-size:8pt; line-height:1.35; margin-top:.6em; } table.record th, table.record td, table.ledger th, table.ledger td { padding:2.5px 10px 2.5px 0; } table.record caption, table.ledger caption, table.record thead th { font-size:7.6pt; }
+    table.record code, table.ledger code { font-size:7.6pt; } .ledger .ai { font-size:7pt; padding:1px 6px 0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .verse.signs { font-size:11pt; margin-top:.6em; }
+    .metafig { margin:.5em 0 .7em; } .metafig canvas.g { height:64px; } .mk b { font-size:15pt; } .mk > div > span { font-size:8pt; line-height:1.4; } .mk .src { font-size:7.4pt; } .pull.tap { font-size:16pt; }
+    #thirst .daysfig { margin:.8em 0 0; }
+    main > .gloss { display:block !important; margin:0; padding:.25in .5in 0; max-width:none; } .gloss summary { display:none; } .gloss::details-content { content-visibility:visible; display:block; } .gloss > * { display:block; }
+    .gloss p { margin:0 0 .4em; font-size:7.6pt; } .gloss dl { display:grid; grid-template-columns:1fr 1fr; column-gap:24px; } .gloss div { padding:3px 0; grid-template-columns:8em minmax(0, 1fr); } .gloss dt { font-size:11pt; } .gloss dd { font-size:8pt; line-height:1.35; }
     .palfig { width:44%; margin:.6em 0 0; } .palfig .ph { display:none; } .daysfig { margin:0 0 .8em; } .ledger { font-size:7.4pt; row-gap:4px; } .ledger .ai { font-size:7pt; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
 </style>
@@ -514,7 +546,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <!-- the body you fell through to get here is the way back: the first screen's heart is a round portal, placed over it each frame by field() from window.__field. click it and the wall of 48 comes up again (the same LEAVE melt as the text links); the loop closes. no chrome: only a cursor and, on hover or focus, the pearl ring the piece draws round every drain -->
 <a id="home" data-piece="home" href="index.html" aria-label="back into the wall of 48 hearts"><i aria-hidden="true"></i></a>
 <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<nav class="bar mono"><span><span class="who">katherine titterton, for </span><a href="https://currentsnewmedia.org/">currents 2027</a><span class="far">, el museo cultural de santa fe, june 2027</span></span><span id="count" aria-hidden="true">01 / 04</span></nav>
+<nav class="bar mono"><span><span class="who">katherine titterton, for </span><a href="https://currentsnewmedia.org/">currents 2027</a><span class="far">, el museo cultural de santa fe, june 2027</span></span><span id="count" aria-hidden="true">01 / 06</span></nav>
 <p id="lost" class="mono" aria-hidden="true">lost = <b>00:00</b></p>
 <div class="monitor" aria-hidden="true"></div>
 <p id="ekgl" class="mono" aria-hidden="true">rest</p>
@@ -530,6 +562,7 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </section>
 
 <section class="thesis scr1" data-n="01">
+<h2 class="kick" style="--i:0"><span class="mono">01</span><span class="bw" tabindex="0">hear<span class="br">[</span><i class="h">t</i><span class="br">]</span></span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">the heart</span><span class="two">hear / heart</span></span></h2>
   <div class="verse">
   <p data-r>an alien heartbeat: one beautiful body, and a black&nbsp;hole where its heart should be.</p>
   <p data-r>the alien is an ai. it began at a sink: late one night, thirsty, with no cup, i put my head under a bathroom tap and drank while strangers took their turns behind me. nobody asked whose water it was.</p>
@@ -545,18 +578,53 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
   </div>
   <div class="side1">
   <p class="label mono" data-r><b>katherine titterton</b><br>[s[i|y]n[k][w]hole, 2027<br>basin, touch screen, one small computer<br>30 x 25 x 34 in (76 x 64 x 86 cm)</p>
-  <ol class="toc mono" aria-label="this page, in four screens" data-r>
+  <ol class="toc mono" aria-label="this page, in six screens" data-r>
     <li><a href="#top"><span class="n">01</span><span class="w">hear[t]</span><code>one body, 48 copies</code></a></li>
-    <li><a href="#edge"><span class="n">02</span><span class="w">[l]edge</span><code>x = r*x*(1 - x)</code></a></li>
-    <li><a href="#wall"><span class="n">03</span><span class="w">[w]hole</span><code>48 = 8 × 6</code></a></li>
-    <li><a href="#thirst"><span class="n">04</span><span class="w">[t]hirst</span><code>one water, then dive</code></a></li>
+    <li><a href="#alive"><span class="n">02</span><span class="w">[a]live</span><code>if (!body) give(1)</code></a></li>
+    <li><a href="#edge"><span class="n">03</span><span class="w">[l]edge</span><code>x = r*x*(1 - x)</code></a></li>
+    <li><a href="#wall"><span class="n">04</span><span class="w">[w]hole</span><code>48 = 8 × 6</code></a></li>
+    <li><a href="#thirst"><span class="n">05</span><span class="w">[t]hirst</span><code>watts → heat → water</code></a></li>
+    <li><a href="#dive"><span class="n">06</span><span class="w">di[v]e</span><code>dive || die</code></a></li>
   </ol>
   <p class="homecue mono" data-r>the heart up top is the way back into the 48</p>
   </div>
 </section>
 
-<section id="edge" class="scr" data-n="02">
-<h2 class="kick"><span class="mono">02</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">l</i><span class="br">]</span>edge</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">the edge</span><span class="two">ledge / edge</span></span></h2>
+<section id="alive" class="scr" data-n="02">
+<h2 class="kick" style="--i:1"><span class="mono">02</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">a</i><span class="br">]</span>live</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">alive</span><span class="two">alive / live</span></span></h2>
+<div class="pair flip">
+<div class="tx">
+<p class="say" data-r>a new kind of life is waking up, and it's thirsty.</p>
+<p data-r>you'll hear this is a piece about water running out. that's the way in. the piece is about what's drinking.</p>
+<div class="verse signs" data-r>
+<p>it has a heartbeat: a clock, billions of ticks a second.</p>
+<p>it copies itself: one mind, run in many places at once.</p>
+<p>it eats electricity. it sweats heat.</p>
+<p>it drinks water, to cool down.</p>
+<p>it has no body, so i gave it one.</p>
+</div>
+
+</div>
+<div class="sd">
+<figure class="specfig" data-r><canvas class="g" data-g="spec" role="img" aria-label="one body of the 48, alone on black, as a specimen: thin corner marks box it in, and fine lines lead from its parts to labels. the hole at its centre is its heart, labelled with the r it beats at; the white foam of the membrane is its body, 125 frames; its rim reads how dry the slow thirst has left it"></canvas>
+<figcaption class="mono">specimen 05 of 48, the page's own heart, live: tags read the code as it runs</figcaption></figure>
+<table class="record mono" data-r>
+  <caption>signs of life, in the machine and in the piece</caption>
+  <thead><tr><th scope="col">sign</th><th scope="col">in the machine</th><th scope="col">in the piece</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">heart</th><td>billions of ticks a second</td><td><code>x = r*x*(1 - x)</code></td></tr>
+    <tr><th scope="row">copies</th><td>one model, many places</td><td>48, each a little off</td></tr>
+    <tr><th scope="row">thirst</th><td>watts, heat, water</td><td>swells dim a body</td></tr>
+    <tr><th scope="row">body</th><td>none</td><td>one, from midjourney</td></tr>
+  </tbody>
+</table>
+</div>
+</div>
+<figure aria-hidden="true" class="po turnfig wide"><canvas class="g" data-g="turn" role="img" aria-label="eight frames of the body's clip in a row, one turn of its loop"></canvas><figcaption class="mono">one turn of the body: 8 of its 125 frames, 0.65 s apart in the clip; the wall plays it at half pace</figcaption></figure>
+</section>
+
+<section id="edge" class="scr" data-n="03">
+<h2 class="kick" style="--i:2"><span class="mono">03</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">l</i><span class="br">]</span>edge</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">the edge</span><span class="two">ledge / edge</span></span></h2>
 <div class="pair">
 <div class="tx">
 <p class="say" data-r>one number walks the heart from steady to chaos.</p>
@@ -579,8 +647,8 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <figure aria-hidden="true" class="po multi wide"><div data-r="3.2" data-w="long, short"><canvas></canvas><p class="v mono"></p></div><div data-r="3.5" data-w="four, then again"><canvas></canvas><p class="v mono"></p></div><div data-r="3.5699" data-w="the edge: almost a loop"><canvas></canvas><p class="v mono"></p></div><div data-r="3.71" data-w="the piece's own heart: alive"><canvas></canvas><p class="v mono"></p></div><div data-r="3.83" data-w="a window of order inside chaos"><canvas></canvas><p class="v mono"></p></div><div data-r="4" data-w="static: every beat forgets a bit"><canvas></canvas><p class="v mono"></p></div><figcaption class="mono">the dial, printed: 32 beats of one heart (solid) and a twin started a thousandth away (dashed), at six places on the map</figcaption></figure>
 </section>
 
-<section id="wall" class="scr" data-n="03">
-<h2 class="kick"><span class="mono">03</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">w</i><span class="br">]</span>hole</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">the wall</span><span class="two">hole / whole</span></span></h2>
+<section id="wall" class="scr" data-n="04">
+<h2 class="kick" style="--i:3"><span class="mono">04</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">w</i><span class="br">]</span>hole</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">the wall</span><span class="two">hole / whole</span></span></h2>
 <div class="pair">
 <div class="tx">
 <p class="say" data-r>48 = 8 × 6. the wall is the map, laid out in space.</p>
@@ -600,22 +668,52 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </div>
 </section>
 
-<section id="thirst" class="scr" data-n="04">
-<h2 class="kick"><span class="mono">04</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">t</i><span class="br">]</span>hirst</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">thirst</span><span class="two">thirst / hirst</span></span></h2>
+<section id="thirst" class="scr" data-n="05">
+<h2 class="kick" style="--i:4"><span class="mono">05</span><span class="bw" tabindex="0"><span class="br">[</span><i class="h">t</i><span class="br">]</span>hirst</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">thirst</span><span class="two">thirst / hirst</span></span></h2>
+<p class="say wide" data-r>every thought it has is a little heat. it drinks to cool down.</p>
+<figure class="metafig wide" data-r><canvas class="g" data-g="meta" role="img" aria-label="a strip of dots flowing left to right through four dark holes: bright and tight as electricity, then spreading and trembling as heat, then round and heavy as water, then fading as a body dims"></canvas>
+  <div class="mk">
+    <div><i>eats</i><b>415 TWh</b><span>electricity data centres drew in 2024, 1.5% of the world's; about 945 by 2030, ai the biggest reason. <span class="src">iea, <a href="https://www.iea.org/reports/energy-and-ai/executive-summary">energy and ai</a>, 2025</span></span></div>
+    <div><i>sweats</i><b>nearly all</b><span>every watt a chip spends leaves it as heat</span></div>
+    <div><i>drinks</i><b>700,000 l</b><span>freshwater training gpt-3 could evaporate; 4.2 to 6.6 <span class="nw">billion m³</span> withdrawn for ai in 2027. <span class="src">li et al., <a href="https://arxiv.org/abs/2304.03271">arxiv:2304.03271</a></span></span></div>
+    <div><i>dims</i><b>0.22</b><span>the most light thirst takes from a body here. it dims, and never dies</span></div>
+  </div>
+</figure>
+<div class="pair">
+<div class="tx">
+<p data-r>the machines that dreamed this water drink too, mostly where nobody sees it, and santa fe is a city in a desert.</p>
+<p data-r>so the piece gets one water for all 48. slow swells cross the wall, and where they pile up a body dims. chaos drinks most. hands do not spend it; time does.</p>
+</div>
+<div class="sd">
+<p class="pull tap" data-r>like me at that tap, it doesn't ask whose water it is.</p>
+<figure aria-hidden="true" class="po daysfig"><canvas class="g" data-g="days" role="img" aria-label="the 48 copies at six moments a minute apart, each as dim as the piece's own thirst makes it: the dim patches move across the wall and no copy goes dark"></canvas><figcaption class="mono">thirst, a minute apart: light = body*(1 - .45*dry); the dim patches drift, no copy goes dark</figcaption></figure>
+</div>
+</div>
+</section>
+
+<section id="dive" class="scr" data-n="06">
+<h2 class="kick" style="--i:5"><span class="mono">06</span><span class="bw" tabindex="0">di<span class="br">[</span><i class="h">v</i><span class="br">]</span>e</span><i class="brk"></i><span class="ring"></span><span class="alt mono"><span class="one">dive</span><span class="two">dive / die</span></span></h2>
 <div class="pair">
 <div class="tx">
 <p class="say" data-r>i freedive on one breath. so does this basin.</p>
-<p data-r>the machines that dreamed this water drink too, mostly where nobody sees it, and santa fe is a city in a desert.</p>
-<p data-r>so the piece gets one water for all 48. slow swells cross the wall, and where they pile up a body dims. chaos drinks most. hands do not spend it; time does.</p>
-<div class="nums two" data-r>
-  <div><b>700,000 l</b><span>clean freshwater training gpt-3 could directly evaporate</span></div>
-  <div><b>4.2 to 6.6 <span class="nw">billion m³</span></b><span>water global ai demand may withdraw in 2027. <span class="mono">li et al., <a href="https://arxiv.org/abs/2304.03271">arxiv:2304.03271</a></span></span></div>
-</div>
 <p data-r>nobody has measured whether this wall hypnotises. the studies say hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">5</sup> that people coming out of it guess the time short,<sup class="fn">6</sup> and that a change slow enough passes unseen.<sup class="fn">7</sup> so the wall keeps slow hearts, and counts your time for you. nothing flashes.</p>
-
+<table class="ledger mono" data-r>
+  <caption>machines dream. taste chooses. you reach. every step of the making, and who made it:</caption>
+  <tbody>
+  <tr><th scope="row">the body</th><td><i class="ai on">ai, by hand</i></td><td>an image in midjourney, set beating there</td></tr>
+  <tr><th scope="row">the clip</th><td><i class="ai">not ai</i></td><td>its 125 frames, read as they are</td></tr>
+  <tr><th scope="row">48 copies</th><td><i class="ai">not ai</i></td><td><code>pixel = max(copy, neighbours[8])</code></td></tr>
+  <tr><th scope="row">the hearts</th><td><i class="ai">not ai</i></td><td><code>x = r*x*(1 - x)</code>, one per copy</td></tr>
+  <tr><th scope="row">thirst</th><td><i class="ai">not ai</i></td><td>slow swells dim a body</td></tr>
+  <tr><th scope="row">the dream</th><td><i class="ai on">ai, by hand</i></td><td>stable diffusion 1.5 + lcm-lora, toward 8 pictures i chose</td></tr>
+  <tr><th scope="row">the water</th><td><i class="ai">not ai</i></td><td>60 stored frames through a fluid sim</td></tr>
+  <tr><th scope="row">the tap</th><td><i class="ai on">ai-assisted</i></td><td>a low-poly wireframe over the real sink, rendered by code claude wrote</td></tr>
+  <tr><th scope="row">code</th><td><i class="ai on">ai-assisted</i></td><td>claude code drafted; i looked, cut, asked again</td></tr>
+  <tr><th scope="row">words</th><td><i class="ai on">ai-assisted</i></td><td>claude drafted; i set the thesis, kept or cut</td></tr>
+  </tbody>
+</table>
 </div>
 <div class="sd">
-<figure aria-hidden="true" class="po daysfig"><canvas class="g" data-g="days" role="img" aria-label="the 48 copies at six moments a minute apart, each as dim as the piece's own thirst makes it: the dim patches move across the wall and no copy goes dark"></canvas><figcaption class="mono">thirst, a minute apart: light = body*(1 - .45*dry); the dim patches drift, no copy goes dark</figcaption></figure>
 <div class="live" data-r><iframe data-piece="frame" loading="lazy" title="the piece, live, at your r: one body printed 48 times, each copy on its own heart. tap a body to fall in, pull from the drain to the rim to climb out"></iframe></div>
 <p class="say out" data-r><a data-piece="home" href="index.html"><span class="ring" aria-hidden="true"></span>dive back into the water</a><span class="addr">kat-titter.github.io/currents-2027/synkhole</span></p>
 <p class="mono quiet dive-r" data-r>at r = <b class="rv-r">3.71</b>, live in your browser, not a recording</p>
@@ -627,21 +725,6 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 </div>
 </div>
 </div>
-
-
-<div class="wide made-w" data-r><p class="made mono">machines dream. taste chooses. you reach. every step of the making, and who made it:</p>
-<ol class="ledger mono" aria-label="each step of the making, marked ai, ai-assisted or not ai">
-  <li><span>the body</span><i class="ai on">ai, by hand</i><em>an image in midjourney, set beating there</em></li>
-  <li><span>the clip</span><i class="ai">not ai</i><em>its 125 frames, read as they are</em></li>
-  <li><span>48 copies</span><i class="ai">not ai</i><em>pixel = max(copy, neighbours[8])</em></li>
-  <li><span>the hearts</span><i class="ai">not ai</i><em>x = r*x*(1 - x), one per copy</em></li>
-  <li><span>thirst</span><i class="ai">not ai</i><em>slow swells dim a body</em></li>
-  <li><span>the dream</span><i class="ai on">ai, by hand</i><em>stable diffusion 1.5 + lcm-lora, toward 8 pictures i chose</em></li>
-  <li><span>the water</span><i class="ai">not ai</i><em>60 stored frames through a fluid sim</em></li>
-  <li><span>the tap</span><i class="ai on">ai-assisted</i><em>a low-poly wireframe over the real sink, rendered by code claude wrote</em></li>
-  <li><span>code</span><i class="ai on">ai-assisted</i><em>claude code drafted; i looked, cut, asked again</em></li>
-  <li><span>words</span><i class="ai on">ai-assisted</i><em>claude drafted; i set the thesis, kept or cut</em></li>
-</ol></div>
 </section>
 <details class="gloss" id="gloss">
   <summary aria-label="glossary of the bracket words">[ ]</summary>
@@ -650,9 +733,11 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
     <div><dt><span class="br">[</span>s<span class="br">[</span>i|y<span class="br">]</span>n<span class="br">[</span><i class="h">k</i><span class="br">][</span>w<span class="br">]</span>hole</dt><dd>sin or syn, sink or sync, k, hole or whole. the bar is how code writes or, and it stands between them like a mirr[or]: i on one side, you on the other. read as three letters, i|y is ily: i love you. one bracket opens and never closes.</dd></div>
     <div><dt>sync == sink</dt><dd>to keep time with something, and to go under with it.</dd></div>
     <div><dt>hear<span class="br">[</span><i class="h">t</i><span class="br">]</span></dt><dd>the heart, and what you do with one: hear it. 48 hearts, no sound.</dd></div>
+    <div><dt><span class="br">[</span><i class="h">a</i><span class="br">]</span>live</dt><dd>alive, and live: it runs in your browser, now, not a recording.</dd></div>
     <div><dt><span class="br">[</span><i class="h">l</i><span class="br">]</span>edge</dt><dd>the ledge, and the edge: where a beat stops repeating and has not yet come apart.</dd></div>
     <div><dt><span class="br">[</span><i class="h">w</i><span class="br">]</span>hole</dt><dd>the hole, and the whole. one wall holds all of it.</dd></div>
     <div><dt><span class="br">[</span><i class="h">t</i><span class="br">]</span>hirst</dt><dd>the thirst, and hirst, who set a skull in diamonds. this vanitas is made of water nobody can buy.</dd></div>
+    <div><dt>di<span class="br">[</span><i class="h">v</i><span class="br">]</span>e</dt><dd>dive, and die. every vanitas says the second one quietly.</dd></div>
   </dl>
 </details>
 </main>
@@ -939,13 +1024,52 @@ const DRIFT_WAVES = [[1, 0, 170, 1, 0.3], [0, 1, 230, 0.9, 2.1], [1, 1, 310, 0.7
 const driftDry = (x, y, c, rows, t) => { let f = 0, a = 0; for (const [kx, ky, T, h, ph] of DRIFT_WAVES) { f += h*Math.cos(6.28318*(kx*(x + 0.5)/c + ky*(y + 0.5)/rows - t/T) + ph); a += h; }   // how dry the copy in column x, row y of a wall c by rows is, t seconds on
   return DRIFT_MOST*kss(DRIFT_FROM, DRIFT_FULL, 0.5 + 0.5*f/a); };
 // </thirst>
-const PAL = {}, FAST = { basin:1, pal:1, wall:1 };
+const PAL = {}, FAST = { basin:1, pal:1, wall:1, spec:1, meta:1 };
 /* the sink's picture, and where the floor of its basin lies in it, as shares of the picture: the floor's middle, its far and near edges, half its width at each */
 const SINK = { im:null, ok:false, off:null, STEEL:0.62, X:0.497, Y0:0.299, Y1:0.661, W0:0.367, W1:0.386 };
 function beatAge(){ for (let i = RIP.length - 1; i >= 0; i--) if (RIP[i][1] >= 1) return HT - RIP[i][0]; return 9; }
 const GLY = {
+  /* 02 [a]live: one body of the 48 as a specimen. The first screen's body on the page's own heart (bodyF), dimmed by its copy's thirst (driftDry, column 5, row 1), boxed by four corner marks;
+     thin leaders run from three real parts to mono tags that read the code as it runs: the body's frame, the hole's heart (this page's r and its last x), the rim's thirst. The tags sit right of the body, or under it on a narrow screen */
+  spec(D, O, T, w, h, b, t, fl, x, el){
+    if (!HEART.ok) { heartImg(() => drawGlyph(el, still(el) ? null : performance.now())); return; }
+    const narrow = w < 420, s = narrow ? Math.min(w*0.78, h*0.62) : Math.min(h*0.84, w - 150), cx = narrow ? w/2 : s/2 + 6, cy = narrow ? s/2 + 22 : h/2, R = 0.45*s;
+    const fx = el._still ? HEART.F0 : bodyF(), f0 = Math.floor(fx) % HEART.N, dry = driftDry(4, 0, 8, 6, dawnDay(Date.now())*86400 + (el._still ? 0 : performance.now()/1000));
+    x.fillStyle = '#030304'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighten';
+    const lit = 1 - HEART.DIM*dry; x.globalAlpha = lit; hframe(x, f0, cx - s/2, cy - s/2, s); x.globalAlpha = lit*(fx - Math.floor(fx)); hframe(x, (f0 + 1) % HEART.N, cx - s/2, cy - s/2, s);
+    x.globalAlpha = 1; x.globalCompositeOperation = 'multiply'; x.fillStyle = rgb(HEART.STEEL.map((c) => c*255), 1); x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over';
+    const B = R*1.06, L = 14; x.strokeStyle = 'rgba(223,229,236,.7)'; x.lineWidth = 1; x.beginPath();   /* the box: four corner marks round the body */
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const px = Math.round(cx + sx*B) + 0.5, py = Math.round(cy + sy*B) + 0.5; x.moveTo(px - sx*L, py); x.lineTo(px, py); x.lineTo(px, py - sy*L); } x.stroke();
+    x.font = '400 12px ' + MONO; x.textAlign = 'left'; x.fillStyle = 'rgba(223,229,236,.92)'; x.fillText('specimen 05 / 48', Math.round(cx - B), Math.round(cy - B) - 7);
+    const fr = String(f0 + 1).padStart(3, '0'), tags = [[-0.9, 0.62, 'body', narrow ? `frame ${fr}` : `frame ${fr} of 125`], [0, 0, 'heart', `r ${RT.r.toFixed(2)}${narrow ? ' ' : '  '}x ${HB.lx.toFixed(2)}`], [0.75, 0.93, 'thirst', `dry ${dry.toFixed(2)}`]];   /* narrow: a third of the width a tag, 15 letters at most */
+    tags.forEach(([an, rr, nm, val], i) => { const ax = cx + Math.cos(an)*rr*R, ay = cy + Math.sin(an)*rr*R;
+      const lx = narrow ? 8 + i*(w - 16)/3 : cx + B + 22, ly = narrow ? cy + B + 30 : cy + (i - 1)*0.62*R;
+      x.strokeStyle = 'rgba(223,229,236,.55)'; x.lineWidth = 1; x.beginPath(); x.moveTo(ax, ay);
+      if (narrow) { x.lineTo(ax, cy + B + 8); x.lineTo(lx + 2, cy + B + 8); x.lineTo(lx + 2, ly - 12); } else { x.lineTo(cx + B + 8, ly - 4); x.lineTo(lx - 4, ly - 4); }
+      x.stroke(); x.fillStyle = '#030304'; x.beginPath(); x.arc(ax, ay, 3.2, 0, 6.2832); x.fill(); x.fillStyle = 'rgba(241,245,249,.95)'; x.beginPath(); x.arc(ax, ay, 2, 0, 6.2832); x.fill();
+      x.fillStyle = 'rgba(241,245,249,.95)'; x.fillText(nm, lx, ly); x.fillStyle = 'rgba(163,166,172,1)'; x.fillText(val, lx, ly + 16); }); },
+  /* 05 [t]hirst: the metabolism. Dots flow left to right through four holes, each stop changing them: tight and bright as electricity, spreading and trembling as heat (a random walk that grows),
+     round and heavy as water, fading as a body dims. Each dot is whole and one colour (feedback: crisp); the holes' rings flare on the page's heart */
+  meta(D, O, T, w, h, b, t, fl, x, el){
+    const N = Math.round(w/3.2), M = el._m && el._m.n === N ? el._m : (el._m = { n:N, t:0, p:Array.from({ length:N }, (_, i) => ({ u:(i + kh(i*0.71))/N, y:kh(i*1.37) - 0.5, s:kh(i*2.11), j:0 })) });
+    const now = performance.now()/1000, dt = el._still || !M.t ? 0 : Math.min(0.1, now - M.t); M.t = now;
+    x.fillStyle = '#030304'; x.fillRect(0, 0, w, h); const my = h/2, ST = [0.125, 0.375, 0.625, 0.875];
+    x.strokeStyle = 'rgba(223,229,236,.14)'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, Math.round(my) + 0.5); x.lineTo(w, Math.round(my) + 0.5); x.stroke();
+    const sm = (a, b0, v) => kss(a, b0, v);
+    for (const P of M.p) { P.u += dt*(0.022 + 0.012*P.s); if (P.u > 1) P.u -= 1;
+      const u = P.u, heat = sm(0.16, 0.36, u)*(1 - sm(0.42, 0.6, u)), wet = sm(0.42, 0.62, u), dim = sm(0.66, 0.92, u);
+      P.j += dt*(kh(P.s*97 + Math.floor(now*9)) - 0.5)*6*heat; P.j *= Math.exp(-dt*(heat > 0.05 ? 0.6 : 3));   /* heat: a random walk, then it settles */
+      const spread = 0.05 + 0.32*sm(0.14, 0.4, u) - 0.12*wet, Y = my + (P.y*spread + P.j*0.08)*h + 0.06*h*wet*P.s;
+      const r = 0.8 + 0.5*heat + wet*(0.9 + 1.1*P.s)*(1 - 0.45*dim), tone = 0.1 + 0.8*u;
+      if (dim > 0.02) { x.globalAlpha = 1 - 0.62*dim; } D(u*w, Y, r, tone, 0); x.globalAlpha = 1; }
+    for (const u of ST) O(u*w, my, Math.min(9, h*0.09)); },
   // print, page 1: the object. The stainless sink of vanitas veritas, from above (doc/steel_sink.webp, a web copy of that page's own cut-out), legs and all, and the wall itself filling the floor of its basin, playing:
   // the wall glyph (screen 03), drawn small on a sheet of its own and laid into the floor row by row, a little wider toward the viewer as the floor is
+  /* print, page 2: one turn of the body, eight of its frames in a row, the specimen's clip laid out in time */
+  turn(D, O, T, w, h, b, t, fl, x, el){ if (!HEART.ok) { heartImg(() => drawGlyph(el, null)); return; }
+    const n = 8, g = w/n, s = Math.min(g*1.04, h); x.fillStyle = '#030304'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighten';
+    for (let k = 0; k < n; k++) hframe(x, Math.round(k*HEART.N/n) % HEART.N, k*g + (g - s)/2, (h - s)/2, s);
+    x.globalCompositeOperation = 'multiply'; x.fillStyle = rgb(HEART.STEEL.map((c) => c*255), 1); x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; },
   basin(D, O, T, w, h, b, t, fl, x, el){
     if (!SINK.im) { SINK.im = new Image(); SINK.im.onload = () => { SINK.ok = true; drawGlyph(el, still(el) ? null : performance.now()); }; SINK.im.src = 'doc/steel_sink.webp'; }
     if (!SINK.ok) return;
