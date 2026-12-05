@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Build [s[i|y]n[k][w]hole from src/ (its source) into synkhole/ (the built pages) of this repo, served at HOME.
 # The site's root index.html only sends a visitor on to synkhole/. src/ is never published (the refill workflow leaves it out).
-# It only writes files. It never commits and never pushes: publishing is Kat's, by hand.
+# It only writes files. It never commits and never pushes: publishing is done by hand.
 #   python3 src/deploy.py                 every page
 #   python3 src/deploy.py index.html      the piece only (about.html left as it is, e.g. while the about page is being edited)
 #   python3 src/deploy.py --icon > /tmp/icon.svg && sips -s format png -z 180 180 /tmp/icon.svg --out synkhole/apple-touch-icon.png
@@ -17,7 +17,7 @@
 import json, math, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).resolve().parent                # src/: the source
-DEST = HERE.parent                                             # the repo, which is the site (Kat, 2026-11-17: "Yes, currents-2027")
+DEST = HERE.parent                                             # the repo, which is the site
 SITE = DEST / 'synkhole'                                       # the piece inside it
 HOME = 'https://kat-titter.github.io/currents-2027/synkhole/'  # the piece's public address: change it here and in the veritas forwarding pages
 
