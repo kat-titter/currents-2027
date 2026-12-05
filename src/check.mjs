@@ -84,7 +84,15 @@ if (ABOUT) {                                                        // node src/
   const SIZES = [[1280, 800], [1920, 1080], [375, 812]];   // the --about widths, named once: the loop and the PASS line both read them
   for (const [w, h] of SIZES) { await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:1, mobile:w < 600 }); await nap(1200);
     const all = JSON.parse(await js(LINES)); long[w] = all.filter((x) => x[0] > 2); if (process.env.HEADINGS) console.log(w, JSON.stringify(all));
-    need(all.length >= 6, `only ${all.length} headings found at ${w} px: the heading check is reading the wrong page`);   // four screens since 2026-12-01: the title, four kicks, the .say lines
+    need(all.length >= 8, `only ${all.length} headings found at ${w} px: the heading check is reading the wrong page`);   // six screens since 2026-12-02: the title, six kicks, the .say lines
+    // every passage easy to read (Kat 2026-12-02: "text spacing is hard to read in places"): running text 16 px or more on a leading of 1.4 or more, 38 to 78 letters a line on a desk (mono, 0.6 em a letter);
+    // labels, notes and table cells 12 px or more on 1.35; no negative tracking on text that runs two lines or more. Print-only figures and the shut glossary are skipped
+    const read = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('main p, main li, main td, main th, main dd, main figcaption, main .note, main caption, .mk span')].filter((e) => e.checkVisibility() && !e.closest('.po, .gloss') && e.textContent.trim()).map((e) => {
+      const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize), lh = cs.lineHeight === 'normal' ? 1.2 : parseFloat(cs.lineHeight)/fs, r = e.getBoundingClientRect(), ls = parseFloat(cs.letterSpacing) || 0;
+      return { t:e.textContent.trim().slice(0, 40), fs, lh, ch:r.width/(0.6*fs + ls), lines:Math.round(r.height/(lh*fs)), ls, run:e.tagName === 'P' && !/\\b(say|mono|pull|label|homecue|dive-r|quiet)\\b/.test(e.className) && !e.closest('.verse, .colo, .mk, .note') }; }))`));
+    for (const q of read) { if (q.fs < 12 || (q.lh < 1.35 && q.fs < 24)) need(false, `at ${w} px "${q.t}" is set ${q.fs.toFixed(1)} px on ${q.lh.toFixed(2)}`);
+      if (q.ls < -0.2 && q.lines >= 2) need(false, `at ${w} px "${q.t}" runs ${q.lines} lines with negative tracking (${q.ls} px)`);
+      if (q.run && (q.fs < 16 || q.lh < 1.4 || (w > 960 && q.lines >= 2 && (q.ch < 38 || q.ch > 78)))) need(false, `at ${w} px the passage "${q.t}" is ${q.fs.toFixed(1)} px on ${q.lh.toFixed(2)}, ${Math.round(q.ch)} letters a line`); }
     for (const [n, tag, text] of long[w]) need(false, `at ${w} px a heading runs to ${n} lines: ${tag} "${text}"`);
     // no paragraph squeezed into a sliver: one of 8 words or more set on as many lines as 6 in 10 of its words reads one word a line (2026-12-02: the phone's verse sat in a 0 px grid column, 15 words on 15 lines; the print-only figures (.po, parked off screen) are skipped)
     const thin = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('p, li, .verse span')].filter((e) => e.checkVisibility() && !e.closest('.po')).map((e) => [e.textContent.trim().split(/\\s+/).length, ${NLINES}(e),
@@ -93,11 +101,18 @@ if (ABOUT) {                                                        // node src/
     // on a desk the first view is the title, the heart and the lede at its foot: the lede ends between 0.8 and 0.95 of the window (2026-12-02: a margin summed from the hero's sizes put it there, and a min-height summed the same way had drifted)
     if (w > 960) { const foot = await js(`scrollTo(0, 0), (document.querySelector('.thesis p').getBoundingClientRect().bottom + scrollY)/innerHeight`); need(foot > 0.8 && foot < 0.95, `at ${w} px the lede ends at ${foot.toFixed(2)} of the first view, not between 0.8 and 0.95`); } }
   await send('Emulation.clearDeviceMetricsOverride');
+  // the counting starts at 1 wherever the reader sees it (2026-12-02: screen 01 had no number, so the first a reader met was 02): each screen's label carries its own number, 01, 02, ... in order; the contents list the same screens; the bar's count ends on their total
+  const num = JSON.parse(await js(`JSON.stringify({ secs:[...document.querySelectorAll('section[data-n]')].map((s) => [s.dataset.n, (s.querySelector('.kick > .mono') || {}).textContent || null]),
+    toc:[...document.querySelectorAll('.toc .n')].map((e) => e.textContent), count:document.getElementById('count').textContent })`));
+  const want = num.secs.map((_, i) => String(i + 1).padStart(2, '0'));
+  need(num.secs.every(([n, k], i) => n === want[i] && k === want[i]), `the screens' numbers do not run 01, 02, ... with a label on each: ${JSON.stringify(num.secs)}`);
+  need(JSON.stringify(num.toc) === JSON.stringify(want), `the contents number ${JSON.stringify(num.toc)}, the screens ${JSON.stringify(want)}`);
+  need(num.count.endsWith('/ ' + want[want.length - 1]), `the bar counts "${num.count}" for ${want.length} screens`);
   // one r for the page: the dial at 3.2 reaches the dive link, the dive label and the wall's columns
   const dial = JSON.parse(await js(`(() => { const i = document.querySelector('figure.edge .drag'); i.value = 3.2; i.dispatchEvent(new Event('input', { bubbles:true })); const a = document.querySelector('a[data-piece="home"]');
     return JSON.stringify({ href:a && a.getAttribute('href'), rv:(document.querySelector('.rv-r') || {}).textContent, cols:(document.querySelector('.wallmap .cols') || {}).textContent }); })()`));
   need(dial.href && dial.href.endsWith('?rm=3.20') && dial.rv === '3.20' && /3\.20/.test(dial.cols || ''), `the dial at 3.2 did not reach the dive link, its label and the wall's columns: ${JSON.stringify(dial)}`);
-  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the dial reaches the dive link and the wall; the about page opens bare and furnishes itself on scroll; no heading runs past two lines and no paragraph is set one word a line at ' + SIZES.map(([w]) => w).join(', ') + ' px; the lede ends at the foot of the first view on a desk; no text sits loose outside an element'); ws.close(); process.exit(fails.length ? 1 : 0);
+  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the dial reaches the dive link and the wall; the about page opens bare and furnishes itself on scroll; no heading runs past two lines and no paragraph is set one word a line at ' + SIZES.map(([w]) => w).join(', ') + ' px; the lede ends at the foot of the first view on a desk; no text sits loose outside an element; the screens count from 01 with a label on each; every passage reads at its size, leading and measure'); ws.close(); process.exit(fails.length ? 1 : 0);
 }
 const STATE = `(() => { const b = window.__basin, q = b.kq, code = document.getElementById('code'), rim = document.querySelector('svg text'), about = document.getElementById('about');
   return { water:+b.water.toFixed(3), k:b.k, grip:+b.grip.toFixed(3), soft:+q.soft.toFixed(2), clear:+q.clear.toFixed(2), lost:q.lost, clock:+q.w.toFixed(2), seq:b.seq, prompt:b.prompt.slice(0, 40),
