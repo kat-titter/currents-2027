@@ -5,7 +5,7 @@ Build the versions of [syn[k]]hole beside the piece: synkhole/v1.html, v2.html, 
 one move of its own and its own defaults. index.html is read, never written. Each move is a flag in its page's LOOK, so <flag>=off on a
 version's address gives back the starter exactly (the stepped-clock proof compares them).
     python3 src/archive/versions.py         writes all three; stops with nothing written if an anchor is missing
-Overnight work for Kat, 2026-11-17 (the versions session)."""
+Made overnight, 2026-11-17 (the versions session)."""
 import pathlib, sys
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = (HERE.parent / 'index.html').read_text()   # the piece, src/index.html
