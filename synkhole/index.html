@@ -22,7 +22,7 @@
   * { box-sizing:border-box; }
   html, body { height:100%; }
   body { margin:0; overflow:hidden; background:var(--ink); color:var(--dim); font:12.5px/1.75 var(--mono); }
-  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; outline:none; }
   h1 { position:fixed; left:28px; top:22px; margin:0; font:400 20px/1.1 var(--mono); letter-spacing:.42em; text-transform:uppercase;
     color:var(--bone); pointer-events:none; }
   #code { position:fixed; left:28px; bottom:22px; margin:0; font:inherit; color:var(--dim); pointer-events:none; text-align:left;
@@ -70,7 +70,7 @@
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="A basin seen from above. Water runs from the tap to the drain, carrying a dream. Press to reach in; the space bar is the plug."></canvas>
+<canvas id="c" tabindex="-1" aria-label="A basin seen from above. Water runs from the tap to the drain, carrying a dream. Press to reach in; the space bar is the plug."></canvas>
 <h1 id="title">[s[i|y]n[k][w]hole</h1>
 <div id="dry"></div>
 <pre id="code" class="dry"><span id="water">water = None</span><span id="grip"></span></pre>
@@ -1446,7 +1446,7 @@ if (grid) {                                           // on the wall a tap goes 
     if (d && performance.now() - d.t < 300 && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 10) gridTap(ev.clientX, ev.clientY); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', (ev) => { downs.delete(ev.pointerId); dn = null; grid.drag = null; grid.climb = null; });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { grid.idle = 0; gridOut(); } });
-  document.getElementById('surface').addEventListener('click', () => { grid.idle = 0; gridOut(); });   // the surface button: out in one press, as Escape
+  document.getElementById('surface').addEventListener('click', () => { grid.idle = 0; gridOut(); canvas.focus({ preventScroll:true }); });   // the surface button: out in one press, as Escape. The focus goes back to the water (the canvas takes it by script only), so the button, hidden again, does not keep it, and a key's next Tab starts from the top: the about link on the wall, this button inside
   document.body.classList.add('wall');                // the about link: unseen, for a key or a screen reader; on the wall Enter melts to the about page as a tap in the corner does
   document.getElementById('about').addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; if (meltGo() || (grid.melt && !grid.melt.gone)) e.preventDefault(); });
   const meltBack = () => { if (!WAY_OUT) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { grid.melt = null; gridCursor(); return; }   /* less motion asked for: the wall as it is at rest */ grid.melt = { p:1, v:-1, hold:0.5 }; if (grid.hearts) for (const h of grid.hearts) h.out = 1;   /* every body is out from the start, as the field at p = 1 says: until the first frame set it, a body's light read as full (src/check.mjs caught that reading 3 runs in 7) */ heart.quick = true; gridCursor(); };   /* no keep: on the way back the field is the about page's own, with its body where that page has it */   /* back from the about page: its field, the last thing that page showed, and the wall's bodies come up out of it */
