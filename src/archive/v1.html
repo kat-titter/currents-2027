@@ -51,7 +51,7 @@ const canvas = document.getElementById('c'), title = document.getElementById('ti
 const waterEl = document.getElementById('water'), gripEl = document.getElementById('grip'), codeEl = document.getElementById('code'), dry = document.getElementById('dry');
 // The look is the page: every setting in LOOK holds with a bare address. The same name in the address overrides it (?k=0: plain water; ?k=1: all the way in),
 // and <name>=off takes a default away (?kc=off: the line under the basin; ?kn=off, ?kf=off: time and the face follow k; ?km=off: no memory; ?kv=1: the fold; ?kw=off: the dream's own warm tones; ?reservoir=off; ?solo=off: the shared relays).
-const LOOK = { k:'0.25', kn:'0.5', kf:'0.5', kb:'1', kc:'rim', km:'1', kw:'1', reservoir:'', solo:'', tw:'1' };   // v1: tw, the twin   // km memory: on since Kat's "turn on fold and memory, drop the rest"; the fold off again since "the fold feels a bit basic, weird, ugly" (2026-11-17)
+const LOOK = { k:'0.25', kn:'0.5', kf:'0.5', kb:'1', kc:'rim', km:'1', kw:'1', reservoir:'', solo:'', tw:'1' };   // v1: tw, the twin   // km memory: on, kept when the other moves were dropped; the fold is off again, since it read as basic and ugly (2026-11-17)
 const params = new URLSearchParams(LOOK);
 for (const [name, value] of new URLSearchParams(location.search)) { if (value === 'off') params.delete(name); else params.set(name, value); }
 if (window.top !== window.self) document.body.classList.add('framed');

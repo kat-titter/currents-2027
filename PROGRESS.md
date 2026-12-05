@@ -2,10 +2,10 @@
 
 ## 2026-12-02 late night: the about page as six screens, the specimen (branch `about-specimen`)
 
-Kat's notes: numbering started at 2; benchmark length; the theme is AI as a new, thirsty form of life (water scarcity is only the hook); more creative formats; text spacing measured. She picked structure A (six screens) and theme T2 + T1's last line.
+The brief: counting starts at 01 (it started at 2); length set against a benchmark; the theme is AI as a new, thirsty form of life (water scarcity is only the hook); more creative formats; text spacing measured. Decided: structure A (six screens), and theme T2 + T1's last line.
 - Benchmark (read this session): CURRENTS 2025 work pages 45-160 words (mean ~120), one block, third person; Vanitas Web doc ~1,600 words; black paper ~4,060. About page before 1,058 words (1,225 with glossary), after 1,339 (1,537).
 - 01 hear[t] now has its label, so counting starts at 01 (screen, contents, bar `NN / 06`, PDF page 1). Sink story kept word for word.
-- 02 [a]live (new): one body as a specimen, HUD corner marks and three live tags (body frame, heart r and x, thirst dry); the signs of life in her voice ("it has no body, so i gave it one"); a four-row record table (sign / in the machine / in the piece). Print: plus one turn of the body, 8 of 125 frames.
+- 02 [a]live (new): one body as a specimen, HUD corner marks and three live tags (body frame, heart r and x, thirst dry); the signs of life in the artist's first person ("it has no body, so i gave it one"); a four-row record table (sign / in the machine / in the piece). Print: plus one turn of the body, 8 of 125 frames.
 - 03 [l]edge and 04 [w]hole kept; their text column widened (25fr to 30fr) so lines run 42 letters, not 35.
 - 05 [t]hirst: a metabolism strip of dots (eats, sweats, drinks, dims) with its numbers: IEA Energy and AI 2025 (415 TWh in 2024, 1.5%; ~945 by 2030), heat, Li et al. (700,000 l; 4.2-6.6 billion m3), the piece's 0.22; closes on "like me at that tap, it doesn't ask whose water it is."
 - 06 di[v]e (dive / die): "i freedive on one breath. so does this basin.", the hypnosis studies, the making ledger as a 14 px table (was 11 px with words cut by ellipsis), the live piece, colophon. Print: the glossary prints on this page.
@@ -15,40 +15,40 @@ Kat's notes: numbering started at 2; benchmark length; the theme is AI as a new,
 
 ## 2026-12-02 night: the tap (branch `sink-tap`, stacked on `juror-pass`)
 
-Kat: the sink "definitely does need a faucet", then: make it read as rendered, "the computer world to the real world, the interface"; picked B, the low-poly wireframe ("a little bit sharper, easier to see"), maybe C (glass ghost) once seen live.
+The sink needs a tap, and the tap has to read as rendered: the computer world meeting the real one, the interface. Decided: B, the low-poly wireframe (the sharper one, easier to see); C (glass ghost) stays open until B is seen live.
 - doc/steel_sink.webp: the photo with a camera-matched wireframe tap (wall plate over both backsplash holes, gooseneck, no handles, dry) and a thin HUD box `tap // rendered`. Camera: least squares on 14 points, 0.41 px mean error. The sink figure is print-only (PDF page 1).
 - Making ledger: "the tap, ai-assisted: a low-poly wireframe over the real sink, rendered by code claude wrote".
 - To swap in C: the renders and scene live in the session scratchpad faucet/ (steel_sink_faucet_C_hud.png); save it as synkhole/doc/steel_sink.webp (WEBP q88) and rebuild. The scene (faucet.html, fit_camera.py, camera.json) redraws any look.
 
 ## 2026-12-02 later: juror pass (branch `juror-pass`, stacked on `about-breaks`)
 
-Kat: "make bigger edits and revisions according to the findings the juror would notice".
+Scope: bigger edits and revisions, taken from the findings a juror would notice.
 - Wall (index.html): ordered hearts fall into step with their neighbours (Kuramoto, `hOrd`, `HEART_SYNC` 2.4), pace spread 15% on the ordered side. Unison by column at r 3.71 (mean pairwise correlation of motion, stepped clock 15 fps): before 0.02 everywhere; after 0.95 0.97 0.88 | edge 0.00 | chaos 0.03.
 - Wall: a tap brightens the chosen body (+25% at 0.18 s); the spring poll backs off to every 2 minutes and never gives up, and a pointer that names a new spring resets it at once.
-- About: screen 01 opens on the sink in Kat's words; 04 no longer repeats it; 03 says what the wall does; "hole" no longer alone on a line (`.verse p span` inline on screen); the water number wraps before "billion"; ticks fold to "‹ 1–4"; bracket letters breathe to .38.
+- About: screen 01 opens on the sink in the artist's own words; 04 no longer repeats it; 03 says what the wall does; "hole" no longer alone on a line (`.verse p span` inline on screen); the water number wraps before "billion"; ticks fold to "‹ 1–4"; bracket letters breathe to .38.
 - Checks: --about PASS, --thirst PASS, legibility 1280/400 pearl letters only. Grid: drift 0.1221 and three probe FAILs, identical on live 6cee308 in the same long-running Chrome (control), so not from this branch; hearts in step 0.98 / out 0.13.
-- Still open: screens 03/04 at 1280x800 are 884/906 px (were 969/991); thirst on the wall still not readable as water without the about page (a visual change for Kat's eye). Title: two lines everywhere (T2, Kat's pick), print title 30pt so the PDF stays 4 pages. The steady-side rule lives once, in index.html's // <order> block, which deploy.py copies into the about page.
+- Still open: screens 03/04 at 1280x800 are 884/906 px (were 969/991); thirst on the wall still not readable as water without the about page (a visual change, so the artist's call). Title: two lines everywhere (T2, the option picked), print title 30pt so the PDF stays 4 pages. The steady-side rule lives once, in index.html's // <order> block, which deploy.py copies into the about page.
 
 ## 2026-12-02: playtest + reviews, then the two about-page breaks (branch `about-breaks`)
 
-Playtest, design and art review of live 6cee308 (findings, proofs and the measured wall clip: side-session notes `playtest-review-2026-12-02.md`). Kat: "Yes, fix the breaks".
+Playtest, design and art review of live 6cee308 (findings, proofs and the measured wall clip: side-session notes `playtest-review-2026-12-02.md`). Decided: fix the breaks.
 - Private build notes printed above the title (desk, phone, PDF p1): the head comment closed early, and the 12-01 note was written after its `-->`. The `-->` now ends the note.
 - Phone and tablet (up to 960 px): the verse ran one word a line (0 px wide at 390, 54 px at 768). `.side1 { grid-column:3 }` (one class) outranks the one-column rule's `section > *` in any order (specificity, not source order; review-3 caught the first wording) and made two implicit tracks; under 961 px it is now column 1.
 - With the stray text gone, screen 01 rose 113 to 226 px and the fold cut the verse. `.thesis.scr1` (961 px and up) now takes a margin that puts the lede at the foot of the first view (86 to 90% of its height at 1024 to 1920; live was 87 to 93%), the rest one scroll down. The old min-height assumed a hero ~120 px shorter.
 - `check.mjs --about` now fails on text loose in `<body>` and on a paragraph of 8+ words set on 6 lines in 10 or more (print-only `.po` skipped). Live fails on both; the branch passes. `--thirst` PASS; legibility 1280/400: only the known pearl letters.
 - check.mjs needs a page tab in its Chrome (`curl -X PUT 127.0.0.1:9396/json/new?about:blank`); without one it crashes reading `webSocketDebuggerUrl` (the "undici" crash noted 12-01).
 
-Open from the review, waiting on Kat: edge of chaos felt on the wall (A1 unison on the steady side / A2 light on skips / A3 leave), where the water story sits (B1 open on the sink / B2 one line on 01 / B3 leave), and the small frictions (fall answers at 0.8 s, ticks pile up at low r, screens 03/04 taller than 800 px, bracket letters fade, widows, tunnel errors).
+Open from the review, waiting on the artist's decision: edge of chaos felt on the wall (A1 unison on the steady side / A2 light on skips / A3 leave), where the water story sits (B1 open on the sink / B2 one line on 01 / B3 leave), and the small frictions (fall answers at 0.8 s, ticks pile up at low r, screens 03/04 taller than 800 px, bracket letters fade, widows, tunnel errors).
 
 ## 2026-12-01 evening: about page as four screens, branch `about-edge` (worktree .claude/worktrees/edge)
 
-Kat (Opus 4.8 sessions today regressed): "too hard to get to the about page", "jumpy", about page = show where the edge of chaos is, let the viewer play with where they are on it, dive back into the 48; "3 to 4 horizontal pages"; chose "4 screens, keep hypnotic" and "labels now, rename later".
+The day's Opus 4.8 sessions had regressed the piece: the about page was too hard to reach and the heart clip was jumpy. The about page has to show where the edge of chaos is, let the viewer play with where they are on it, and dive back into the 48, in 3 to 4 horizontal pages. Decided: 4 screens that stay hypnotic; labels now, renaming later.
 Built on PR #43 (seamless 8x6, home portal, now-dot) with main (#44/#45) merged in.
 
 Done (commits 41dfa57, 09c106e):
-- GitHub descriptions: currents-2027 = the new piece; vanitas-veritas = the earlier piece's source; veritas = its live pages. No renames (the Pages address is in the application). Rename to `synkhole` + redirect stub only after she submits.
-- Wall (src/index.html): no title (Kat: not needed); a quiet beating `about` bottom right at half light on a small soft pool, hidden inside a copy or melt (body.deep). rm range now 3 to 4.
-- Heart clip: atlas rebuilt from all 125 frames of ~/Claude/Projects/tiat_slop_2026/currents_2027/k_sheets/ref_heartbeat_624.mp4 (12x12 of 416 px, q72 WebP, 1.97 MB). Old atlas = every other frame (corr 0.999), played 6 fps at half pace = "jumpy" dissolve. Both pages' N/AN/F0 updated (F0 1.66 -> 3.24). GPU < 4992 px gets a scaled copy.
+- GitHub descriptions: currents-2027 = the new piece; vanitas-veritas = the earlier piece's source; veritas = its live pages. No renames (the Pages address is in the application). Rename to `synkhole` + redirect stub only after the application is submitted.
+- Wall (src/index.html): no title (not needed); a quiet beating `about` bottom right at half light on a small soft pool, hidden inside a copy or melt (body.deep). rm range now 3 to 4.
+- Heart clip: atlas rebuilt from all 125 frames of ~/Claude/Projects/tiat_slop_2026/currents_2027/k_sheets/ref_heartbeat_624.mp4 (12x12 of 416 px, q72 WebP, 1.97 MB). Old atlas = every other frame (corr 0.999), played 6 fps at half pace = the jumpy dissolve. Both pages' N/AN/F0 updated (F0 1.66 -> 3.24). GPU < 4992 px gets a scaled copy.
 - About (src/about.html): 3,972 -> ~850 words, 17,816 -> ~3,900 px at 1440x900. 01 hear[t] (thesis, wall label, toc); 02 [l]edge (map + lambda strip + twin-heart strip + 8 column ticks, readout); 03 [w]hole (wall glyph with columns shifted by your r, cols strip, dashed edge line); 04 [t]hirst (story, water numbers, hypnosis kept visible, making, live piece, colophon). One r (RT.r) drives all; dive carries ?rm. Wall glyph at 30 fps (FAST.wall).
 - Print: black paper to the edge, 11 x 8.5 in, exactly 4 pages (headless Chrome + PDFKit count). Cover image og.jpg on page 1.
 
@@ -58,18 +58,18 @@ Checks: grid check field matches at 320x480, 960x800, 961x800; drift FAIL 0.110 
 
 Done after that (99be4c4, draft PR #46): every printed page used to its foot (sink + three clocks; six small multiples of the dial; the palpitation; thirst a minute apart; the making ledger, on screen too). Still 4 pages.
 
-Was next (Kat 2026-12-01): "learn from the peptides book example: minimize the big blank (black) space at the bottom of each page. if you use the page, use the page; fill it with valuable, interesting content that supports the piece". Pages 1-4 each leave the bottom third or more empty. Then: before/after motion clips (wall way-out, clip 6 -> 12 fps, about dial), fix the two crashed checks, draft PR, stop for Kat's word. At 1280x800 screen 3 runs ~150 px over a window.
+Was next (2026-12-01): every printed page used to its foot: no big blank (black) space at the bottom, and what fills it is content that supports the piece. Pages 1-4 each leave the bottom third or more empty. Then: before/after motion clips (wall way-out, clip 6 -> 12 fps, about dial), fix the two crashed checks, draft PR, stop before the merge. At 1280x800 screen 3 runs ~150 px over a window.
 
 
 ## 2026-11-21: about page truth pass for the grid (branch `about-truth`)
 
-Kat: "the about page seems like it's out of date ... honest, accurate, transparent with the methods. Show don't tell ... true with capital T's."
+The about page had fallen out of date. The bar for this pass: honest, accurate and transparent about the methods; shown, not told; every claim true.
 Every claim on `src/about.html` checked against `src/index.html` at main `e522104` (line numbers below are that file's; main `20a01d4` since removed the hover label and the soft glow, rows 6 and 36) and the spring's
 `code/sink.py` (outside this repo). T = true, S = stale (true of the single basin or of an older plan, not of the grid), F = false now.
 
 ### What a visitor gets: stored water, not a live stream
 
-The published piece pours **stored dreams only**. The spring (`code/sink.py`, Stable Diffusion 1.5 + LCM-LoRA on Kat's laptop) is not running,
+The published piece pours **stored dreams only**. The spring (`code/sink.py`, Stable Diffusion 1.5 + LCM-LoRA on the artist's laptop) is not running,
 and the address its pointer names (`vanitas-veritas/verse/spring.json`, a trycloudflare tunnel) does not answer. The refill workflow is off
 (`REFILL_EVERY=off`; scheduled runs skip). So the page pours `synkhole/reservoir/`: 60 frames, 6 passages of 10, one in every 2 frames of
 one walk (frames 37368 to 37487), made 2026-11-17, 5 s apart, passages in a fresh order each visit (`index.html:689-712`, `reservoir/index.json`).
@@ -114,7 +114,7 @@ The live site serves the same `index.json`. The code would still let a woken spr
 | 33 | 06: crests at 1.5× ring speed; phrase of 32, every fourth quiet | T | ripples `:543-545` (0.195 vs 0.13); `h.ba` `:937` | kept |
 | 34 | 06: Warhol 50 Marilyns, 1962 | T | Tate record (linked) | kept |
 | 35 | 06: "across, r climbs ...; down, the pace quickens 6%" | S | r runs along the longer side, pace the shorter (`gridAssign` `:976-981`); on a phone that is down | "along the long side ... along the short side"; added r's wander ±0.006 (`:1066`) |
-| 36 | 06: "today's heart down the middle" | S | grid runs r 2.9 to 4.0; shared numbers hz 0.9, ripple 0.13, touch 0.2, hole 0.046 hold for all | "down the middle, the numbers the piece runs, with r at 3.71"; the hover label is gone from the piece (main `20a01d4`, Kat: "no hover to reveal paramaters. desribe the axis in the about page"), so a new axes figure names both axes: r 2.9 to 4.0 along the long side with each copy's loop (1, 2, 4, 8, never, 3, never), pace 0.97 to 1.03 along the short (`gridAssign`) |
+| 36 | 06: "today's heart down the middle" | S | grid runs r 2.9 to 4.0; shared numbers hz 0.9, ripple 0.13, touch 0.2, hole 0.046 hold for all | "down the middle, the numbers the piece runs, with r at 3.71"; the hover label is gone from the piece (main `20a01d4`: no hover reveals the parameters; the about page describes the axes), so a new axes figure names both axes: r 2.9 to 4.0 along the long side with each copy's loop (1, 2, 4, 8, never, 3, never), pace 0.97 to 1.03 along the short (`gridAssign`) |
 | 37 | 06 prints, touch: "letting go lifts it 10%" | F | `kq.touch=0.7` on release, `tq` peaks ≈ 0.51, ×(1 + 0.3 tq) ≈ +15% (`:815, 908, 931`) | 15% |
 | 38 | 06: "below 3.57 ... a loop two, four, eight beats long" | T~ | logistic map; below r = 3 one steady gap | "below r = 3 one steady gap; past it two, four, eight" |
 | 39 | 06: "a hair apart ... within about 12 beats" at 3.71 | T if a hair = 0.001 | simulated: median 12 beats for 0.001, 18 for 0.0001 | "a thousandth apart" |
