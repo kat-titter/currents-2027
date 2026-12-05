@@ -73,7 +73,7 @@ if (ABOUT) {                                                        // node src/
   // no stray text on the page: words straight in <body> are a note to self that slipped out of a comment (2026-12-02: a comment closed early and the build notes printed above the title, on screen and in the PDF)
   const stray = await js(`[...document.querySelectorAll('body, main, section')].flatMap((e) => [...e.childNodes]).filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim().slice(0, 60)).join(' | ')`);
   need(!stray, `text sits loose in <body>, <main> or a <section>, outside every element (a comment closed early?): "${stray}"`);
-  // no heading runs past two lines, on a desk or a phone (Kat 2026-11-29: "headings should be 2 lines at most"). A heading: the title, a section's kick, a step's h3, a .say line.
+  // no heading runs past two lines, on a desk or a phone. A heading: the title, a section's kick, a step's h3, a .say line.
   // Lines are counted from the boxes the text is set in: a box that starts below the bottom of the line before it begins a new line (a raised note mark does not).
   const NLINES = `((e) => { const r = document.createRange(); r.selectNodeContents(e);
     const b = [...r.getClientRects()].filter((q) => q.width > 1 && q.height > 1).sort((x, y) => x.top - y.top); let n = 0, foot = -1e9;
@@ -93,7 +93,7 @@ if (ABOUT) {                                                        // node src/
       for (const [t, on, whole] of br) need(on && whole, `at ${w} px a line breaks inside a phrase: "${t}"`); }
     const kicks = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('.kick')].map((k) => [k.textContent.trim().slice(0, 24), k.querySelectorAll('.ring, .alt .one').length, [...k.querySelectorAll('.alt > span')].filter((e) => +getComputedStyle(e).opacity > 0).length]))`));
     for (const [t, extra, shown] of kicks) need(!extra && !shown, `at ${w} px the heading "${t}" shows more than its number and its word at rest`);   // six screens since 2026-12-02: the title, six kicks, the .say lines
-    // every passage easy to read (Kat 2026-12-02: "text spacing is hard to read in places"): running text 16 px or more on a leading of 1.4 or more, 38 to 78 letters a line on a desk (mono, 0.6 em a letter);
+    // every passage easy to read (the text spacing was hard to read in places): running text 16 px or more on a leading of 1.4 or more, 38 to 78 letters a line on a desk (mono, 0.6 em a letter);
     // labels, notes and table cells 12 px or more on 1.35; no negative tracking on text that runs two lines or more. Print-only figures and the shut glossary are skipped
     const read = JSON.parse(await js(`JSON.stringify([...document.querySelectorAll('main p, main li, main td, main th, main dd, main figcaption, main .note, main caption, .mk span')].filter((e) => e.checkVisibility() && !e.closest('.po, .gloss') && e.textContent.trim()).map((e) => {
       const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize), lh = cs.lineHeight === 'normal' ? 1.2 : parseFloat(cs.lineHeight)/fs, r = e.getBoundingClientRect(), ls = parseFloat(cs.letterSpacing) || 0;
@@ -183,7 +183,7 @@ try {
     const same = async (what) => { const r = await shot(); console.log('same    ', what, JSON.stringify(r));
       need(r && r.worst <= SAME_MAX && r.lit > SAME_LIT, `${what}: with the water worked out only under the dots the picture is not the same as with it everywhere (${JSON.stringify(r)}; at most ${SAME_MAX} of 255 apart, more than ${SAME_LIT} of the frame lit)`); return r; };
     await same('the wall');
-    // the fall never goes dark (Kat 2026-11-29: "should not go entirely to black"): held either side of the singularity and in it (index.html F1 0.46 to F2 0.54), where no copy is large enough to draw, the far field's dots (the uFar pass) still light the frame.
+    // the fall never goes dark, never entirely to black: held either side of the singularity and in it (index.html F1 0.46 to F2 0.54), where no copy is large enough to draw, the far field's dots (the uFar pass) still light the frame.
     // Both kinds of fall: in from the wall, whose point drifts to the far side's drain and whose layout changes at the middle (a hold past 0.5 makes that change, as the fall would), and through the drain inside a copy
     const dark = async (what) => { for (const at of FALL_HOLDS) { await js(`__basin.fallHold(${at}), 1`); await nap(200); const r = await shot(); if (at === 0.5) console.log('dark    ', what + ', at the singularity', JSON.stringify(r));
       need(r && r.fall && r.lit > FALL_LIT, `${what}, held at ${at}, is dark: ${JSON.stringify(r)} (more than ${FALL_LIT} of the frame must show something)`); } await js('__basin.fallHold(), 1'); };
