@@ -1396,18 +1396,19 @@ const HINT_AFTER = 6, DOOR_AFTER = 6;                 // seconds inside a copy b
 const gridDrain = (x, y) => grid.zt && grid.z > 0.99 && !grid.fall && grid.zc < 0.02 && Math.hypot(x - grid.home.cx, y - grid.home.cy)/grid.home.S < 0.16;   // inside a copy: is this on its drain?
 const pullZone = (x, y) => grid.zt && grid.z > 0.99 && !grid.fall && Math.hypot(x - grid.home.cx, y - grid.home.cy)/grid.home.S < PULL_REACH;   // inside a copy: may a pull begin here?
 const bodyHas = {}, bodyIs = (name, on) => { if (bodyHas[name] !== on) { bodyHas[name] = on; document.body.classList.toggle(name, on); } };   // a class on the body, written only when it changes
-const ARC_SPAN = 0.45, ARC_LINE = 1.5, ARC_LIGHT = 0.85;   // the arc: radians either side of the pull, its line's width in page pixels, and its light at the let-go line
+const ARC_SPAN = 0.45, ARC_LINE = 2, ARC_SHADE = 6, ARC_LIGHT = 0.9;   // the arc: radians either side of the pull; its line's width and the width of the dark laid under it, in page pixels (on bright water a thin pale line alone is lost); its light at the let-go line
 let arcEl = null;
 function arcDraw(){                                   // once a frame: the arc ahead of a pull, a piece of the circle the hand must reach, one thin line like the ring round the drain, its ends fading out; it fades with the slide back, and opens as you rise
   const A = grid.arc; if (A.a < 0.004) { if (arcEl && arcEl.on) { arcEl.svg.style.opacity = '0'; arcEl.on = false; } return; }
-  if (!arcEl) { const mk = (n) => document.createElementNS('http://www.w3.org/2000/svg', n), svg = mk('svg'), grad = mk('linearGradient'), path = mk('path'); svg.setAttribute('aria-hidden', 'true'); svg.id = 'arc';
+  if (!arcEl) { const mk = (n) => document.createElementNS('http://www.w3.org/2000/svg', n), svg = mk('svg'); svg.setAttribute('aria-hidden', 'true'); svg.id = 'arc';
     Object.assign(svg.style, { position:'fixed', inset:'0', width:'100%', height:'100%', pointerEvents:'none', opacity:'0' });
-    grad.id = 'arcfade'; grad.setAttribute('gradientUnits', 'userSpaceOnUse'); for (const [at, op] of [[0, 0], [0.22, 0.6], [0.5, 1], [0.78, 0.6], [1, 0]]) { const st = mk('stop'); st.setAttribute('offset', at); st.setAttribute('stop-color', '#dfe5ec'); st.setAttribute('stop-opacity', op); grad.append(st); }
-    path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'url(#arcfade)'); path.setAttribute('stroke-width', ARC_LINE); path.setAttribute('stroke-linecap', 'round'); svg.append(grad, path); document.body.append(svg); arcEl = { svg, grad, path, on:false }; }
+    const parts = [['arcshade', '#030304', ARC_SHADE, 0.6], ['arcfade', '#dfe5ec', ARC_LINE, 1]].map(([id, colour, width, most]) => { const grad = mk('linearGradient'), path = mk('path');   // the dark under it, then the line: each fades along the chord, end to end
+      grad.id = id; grad.setAttribute('gradientUnits', 'userSpaceOnUse'); for (const [at, op] of [[0, 0], [0.22, 0.6], [0.5, 1], [0.78, 0.6], [1, 0]]) { const st = mk('stop'); st.setAttribute('offset', at); st.setAttribute('stop-color', colour); st.setAttribute('stop-opacity', op*most); grad.append(st); }
+      path.setAttribute('fill', 'none'); path.setAttribute('stroke', `url(#${id})`); path.setAttribute('stroke-width', width); path.setAttribute('stroke-linecap', 'round'); svg.append(grad, path); return { grad, path }; });
+    document.body.append(svg); arcEl = { svg, parts, on:false }; }
   const won = ease5(A.won), r = A.r*(1 + 0.05*won), half = ARC_SPAN*(1 + 0.7*won), cx = view.w/2, cy = view.h/2;   // out: the arc opens and drifts on outward as it fades
-  const x0 = cx + r*Math.cos(A.th - half), y0 = cy + r*Math.sin(A.th - half), x1 = cx + r*Math.cos(A.th + half), y1 = cy + r*Math.sin(A.th + half);
-  arcEl.path.setAttribute('d', `M${x0.toFixed(1)},${y0.toFixed(1)}A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}`); arcEl.path.setAttribute('opacity', (ARC_LIGHT*A.a).toFixed(3));
-  for (const [k, v] of [['x1', x0], ['y1', y0], ['x2', x1], ['y2', y1]]) arcEl.grad.setAttribute(k, v.toFixed(1));   // the fade runs along the chord, end to end
+  const x0 = cx + r*Math.cos(A.th - half), y0 = cy + r*Math.sin(A.th - half), x1 = cx + r*Math.cos(A.th + half), y1 = cy + r*Math.sin(A.th + half), d = `M${x0.toFixed(1)},${y0.toFixed(1)}A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;
+  for (const { grad, path } of arcEl.parts) { path.setAttribute('d', d); path.setAttribute('opacity', (ARC_LIGHT*A.a).toFixed(3)); for (const [k, v] of [['x1', x0], ['y1', y0], ['x2', x1], ['y2', y1]]) grad.setAttribute(k, v.toFixed(1)); }
   if (!arcEl.on) { arcEl.svg.style.opacity = '1'; arcEl.on = true; }
 }
 function gridTap(x, y){                               // on the wall a tap goes into that copy (in the bottom right corner, to the about page); inside, a tap on the drain falls through it, and back into this basin
