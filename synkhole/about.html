@@ -440,7 +440,7 @@
     #alive .kick { align-self:start; margin-top:.2em; } #alive .pair { align-self:start; }   /* the figure leads on the left, so the label sits on the text's first line, not the figure's caption */   /* 9.6rem: "thirst / hirst" and its ring on one line under the word */
     .side1 { grid-column:3; align-self:end; }   /* the name and the steps beside the verse; up to 960 px they follow it in the one column */
     .thesis.scr1 { margin-top:max(var(--below-heart), calc(100vh - var(--hero-top) - 1.95*var(--title) - var(--lede-room))); padding-bottom:9vh; }   /* the first view is the title, the heart and the one sentence at its foot; the rest waits one scroll down (2026-12-02: the old min-height assumed a hero ~120 px shorter, and stray text above the title had been making up the difference) */
-    /* nothing straggles into the first view (Kat 2026-12-05: "not loving straggling text chopped off"): the lede keeps the foot of it to itself, so the second paragraph and the sink start under the fold, level with each other. Screen only: print sets its own page */
+    /* nothing straggles into the first view to be cut by the window's foot: the lede keeps the foot of it to itself, so the second paragraph and the sink start under the fold, level with each other. Screen only: print sets its own page */
     @media screen { .thesis.scr1 .verse > p:first-child { min-height:var(--lede-room); } .thesis.scr1 .p1fill { margin-top:calc(var(--lede-room) + 1.3*clamp(21px, 2.5vw, 26px) + 17px); } }   /* the verse's own top margin (1.3em of its size), the lede's room, a paragraph's gap: the sink's top on the second paragraph's first line */
   }
   .edge .bif { margin-top:18px; } .edge .bif i { top:-18px; }
