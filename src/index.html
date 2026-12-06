@@ -131,6 +131,13 @@ const HEART_ON = (new URLSearchParams(location.search).get('r') || 'grid') === '
    the palpitation, one body at a time: SLIP, HURRY: how far under and over its own pace that body runs, each for PAL_S seconds, eased over SLIP_S seconds; GLOW: how much lighter it is meanwhile, SHADE: how much of their light the eight bodies round it give up, so it stands in a pool of shade and is found at a glance;
    REST: seconds the wall keeps before another body may take one; F0: the frame the about page's first body stands on as it opens (the melt to that page draws it there too) */
 const HEART_DIA = 1.38, HEART_FILL = 0.9, HEART_NF = 125, HEART_AN = 12, HEART_PX = 416, HEART_LOOP = 5.2, HEART_BL = 1.07, HEART_DIM = 0.45, HEART_PACE = 0.5, HEART_SLIP = 1.6, HEART_HURRY = 0.8, HEART_SLIP_S = 1.2, HEART_PAL_S = 3, HEART_GLOW = 0.5, HEART_SHADE = 0.25, HEART_REST = 4, HEART_F0 = 3.24, HEART_BODY = 4.2;
+/* the body in soft light (2026-12-05), the wall's look by default; ?look=clip draws the clip as it was before. Each body is the clip's lace cut to its cores over a faint film of itself out of focus, and gives up some of its light by its own edge,
+   so black stands between bodies. Its hole is a speaker: on every second swell of the clip a ripple leaves the hole's edge, bends the lace it crosses and gathers a little light on its crest; the ring of beads on the edge lights on each swell.
+   THIN: how much of a strand's soft flank is cut (the lace's low threshold goes from 0.05 to 0.05 + 0.37 THIN); ROOM0, ROOM1: the share of its light a body gives up by its own edge, dealt per body between the two, so the wall's edges are not all one brightness;
+   FILM: the out-of-focus copy under the lace; SOFT: how far toward the water's own light; EDGE: the hole's edge, in drain radii (HOLE), so the hole drawn is the drain a tap falls into, at 1.53 times its radius: 0.21 ball radii, the picked look's hole, and never inside the clip's own dark core (0.19 ball radii, 1.4 drain radii, measured);
+   CAP: the hole's edge in ball radii where a body is drawn alone, as the about page draws its one (a string, for the shaders); RIP: ripples a swell; BEND: how far a ripple moves the lace, in ball radii; GAIN: how much light a crest gathers; KR: rings to a ball radius, times 2 pi; VOICE: a ripple's soft corners, GRAIN: how close its rings sit, both dealt per body */
+const SOFT_ON = HEART_ON && new URLSearchParams(location.search).get('look') !== 'clip';
+const SOFT_THIN = 0.7, SOFT_ROOM0 = 0.62, SOFT_ROOM1 = 0.82, SOFT_FILM = 0.12, SOFT_SOFT = 0.6, SOFT_EDGE = 1.53, SOFT_RIP = 0.5, SOFT_BEND = 0.014, SOFT_GAIN = 0.4, SOFT_KR = 46, SOFT_CAP = '0.21', SOFT_VOICE = [3, 3, 4, 5, 6, 7], SOFT_GRAIN = [0.82, 1, 1, 1.22];
 /* three of the tuned numbers a visitor may move, from the about page's own sliders and in the link that page writes back here:
    ?wide=<0.86 to 1.9> a body's width in copies; ?dim=<0 to 0.9> the share of its light a wholly dry body loses; ?rm=<3 to 4> where the wall's middle heart sits on the map (2026-12-01: from 3, so a visitor can tune the whole wall into order and see the screensaver) (every heart moves with it, none below 2.5 or past 4).
    __basin.tune({ wide, dim, rm }) sets them on a running wall, eased over half a second so nothing jumps; with none given the wall is as built */
@@ -766,15 +773,48 @@ vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.
         put('display', 'void main(){', `const vec3 HSTEEL = vec3(0.84, 0.885, 0.93);   /* the body's light: the cool white of the stainless sink, its steel's own tint (0.10, 0.105, 0.11) made bright */
 float hframe(vec2 uv, float f){ return textureLod(uHA, (vec2(mod(f, ${HEART_AN}.), floor(f/${HEART_AN}.)) + clamp(uv, 0.004, 0.996))/${HEART_AN}., uHB.w).r; }
 float hbody(vec2 uv, float ph){ float x = ph*${HEART_NF}., f0 = floor(x), f1 = mod(f0 + 1., ${HEART_NF}.); return mix(hframe(uv, f0), hframe(uv, f1), x - f0); }
-`, 'before');
+${SOFT_ON ? `uniform vec4 uHR[9], uHE[9], uHK;   /* in soft light, per body: its ripple clock, the ripple's height, its soft corners, its seed; the edge's glow, how close its rings sit, its room; and for all: the hole's edge and a pixel, in ball radii, a ball's radius in basin units */
+float hfilm(vec2 uv, float ph){ float f = floor(ph*${HEART_NF}.); return textureLod(uHA, (vec2(mod(f, ${HEART_AN}.), floor(f/${HEART_AN}.)) + clamp(uv, 0.03, 0.97))/${HEART_AN}., uHB.w + 2.5).r; }   /* the same frame out of focus: a film of light under the lace */
+float sh1(float n){ return fract(sin(n*12.9898)*43758.5453); }
+void sripple(int j, vec2 q, inout vec2 g, inout float c, inout vec4 near, inout vec2 nl){   /* the water over body j at q (ball radii from its hole): g, its slope, which way the lace under it moves; c, its crests, where light gathers */
+  vec4 R = uHR[j], E = uHE[j]; float rho = length(q), CAP = uHK.x;
+  if (rho < near.x) { near = vec4(rho, E.x, atan(q.y, q.x) + 6.28*sh1(R.w*.9), R.z*(4. + floor(3.*sh1(R.w*7.)))); nl = vec2(uHL[j], E.z); }   /* the nearest hole: how far, its glow, the beads on its edge; its light and its room */
+  float env = smoothstep(CAP, CAP + .10, rho)*(1. - smoothstep(.55, 1.02, rho)); if (env <= 0.) return;   /* strongest at the hole's edge, spent by the ball's */
+  float M = R.z, ang = atan(q.y, q.x), ph = ${SOFT_KR}.*E.y*(rho - CAP) - 6.2832*R.x + .45*sin(M*ang + R.w), ring = floor(ph/6.2832 + .5);   /* a ring with soft corners, never a circle */
+  float beads = M*(2. + floor(4.*sh1(ring*1.31 + R.w))), a = R.y*env*(1. + .6*cos(beads*ang + 6.28*sh1(ring + R.w*2.)))*mix(1., .4, smoothstep(CAP, .95, rho));   /* each ring keeps its own count of beads as it travels */
+  g += a*sin(ph)*q/max(rho, 1e-3); c += a*cos(ph); }
+` : ''}`, 'before');
         put('display', 'vec2 fc = gl_FragCoord.xy; float lpx = 1.', 'vec3 hcol = vec3(0.); float hmix = 0.; ', 'before');
         /* the about page's field as the melt draws it: that page opens on one body of the clip where its hole was (about.html field()), ${HEART_BODY} dark radii wide each way, on frame ${HEART_F0}; the dots give way to it */
         put('display', 'float r = P*(0.085 + 0.19*v)*mag*0.85;', `float r = P*(0.085 + 0.19*v)*mag*0.85*smoothstep(0.85, 1.05, at/(${HEART_BODY}*RH));`, 'swap');
         put('display', 'c += kiri(pa/6.28318 + 1.)*0.8*smoothstep(1.0, 0.0, d1)', `{ vec2 buv = p/(2.*${HEART_BODY}*RH/${HEART_FILL}) + 0.5; if (buv.x > 0. && buv.y > 0. && buv.x < 1. && buv.y < 1.) { float f0 = floor(${HEART_F0}), f1 = f0 + 1.;
       vec2 a0 = (vec2(mod(f0, ${HEART_AN}.), floor(f0/${HEART_AN}.)) + clamp(buv, 0.004, 0.996))/${HEART_AN}., a1 = (vec2(mod(f1, ${HEART_AN}.), floor(f1/${HEART_AN}.)) + clamp(buv, 0.004, 0.996))/${HEART_AN}.;
-      c = max(c, HSTEEL*smoothstep(0.05, 0.92, mix(textureLod(uHA, a0, 0.).r, textureLod(uHA, a1, 0.).r, ${HEART_F0} - f0))*uBk2.w); } }
+      ${SOFT_ON ? `{ float hv = mix(textureLod(uHA, a0, 0.).r, textureLod(uHA, a1, 0.).r, ${HEART_F0} - f0), hf = textureLod(uHA, (vec2(mod(f0, ${HEART_AN}.), floor(f0/${HEART_AN}.)) + clamp(buv, 0.03, 0.97))/${HEART_AN}., 2.5).r, rb = length(p)/(${HEART_BODY}*RH);   /* in soft light, as the about page draws it: the lace cut to its cores over its film, its room given up by its edge, the hole black inside its edge */
+        float sv = (smoothstep(${(0.05 + 0.37*SOFT_THIN).toFixed(3)}, 0.95, hv)*${(1 - 0.3*SOFT_SOFT).toFixed(3)} + ${SOFT_FILM.toFixed(3)}*smoothstep(0.03, 0.55, hf))*(1. - ${((SOFT_ROOM0 + SOFT_ROOM1)/2).toFixed(2)}*smoothstep(.34, 1., rb))*smoothstep(${SOFT_CAP} - .035, ${SOFT_CAP} + .015, rb) + ${(0.16*SOFT_SOFT).toFixed(3)}*exp(-pow((rb - ${SOFT_CAP})/.02, 2.));
+        c = max(c, HSTEEL*sv*uBk2.w); }` : `c = max(c, HSTEEL*smoothstep(0.05, 0.92, mix(textureLod(uHA, a0, 0.).r, textureLod(uHA, a1, 0.).r, ${HEART_F0} - f0))*uBk2.w);`} } }
     if (uBk2.w == 0.) `, 'before');   /* the old ring of light only until the clip is in (under 0: no body and no ring, the wall's own body stands there) */
-        put('display', 'float rc = max(min(uCW.x, uCW.y) - uCW.z, 0.11);', `if (uHB.x > 0.) { vec2 hq = q; float hb = 0., hsz = uHB.y*2.*uCW.y;
+        if (SOFT_ON) put('display', 'float rc = max(min(uCW.x, uCW.y) - uCW.z, 0.11);', `if (uHB.x > 0.) { vec2 hq = q; float hsz = uHB.y*2.*uCW.y, Rb = uHK.w, CAP = uHK.x;
+      if (uHG.z > 0.) { vec2 hd = hq - uHG.xy; hq -= hd*2.5*uHG.z*uHG.z/(dot(hd, hd) + uHG.w*uHG.w); }
+      vec2 g = vec2(0.), nl = vec2(1., ${((SOFT_ROOM0 + SOFT_ROOM1)/2).toFixed(2)}); vec4 near = vec4(9., 0., 0., 12.); float c = 0.; ivec2 sd = ivec2(hq.x > 0. ? 1 : -1, hq.y > 0. ? -1 : 1);
+      for (int k = 0; k < 4; k++) { ivec2 o = ivec2(k & 1, k >> 1)*sd; sripple((o.y + 1)*3 + o.x + 1, (hq - vec2(float(o.x)*2.*uCW.x, -float(o.y)*2.*uCW.y))/Rb, g, c, near, nl); }   /* the four holes nearest this point: its own copy's and three neighbours' */
+      hq -= ${SOFT_BEND.toFixed(3)}*Rb*g;   /* the lace is seen through the water: where the water slopes, it moves */
+      float lace = 0., hs = 0.;
+      for (int j = 0; j < 9; j++) { vec2 huv = (hq - vec2(float(j % 3 - 1)*2.*uCW.x, -float(j/3 - 1)*2.*uCW.y))/hsz; huv.y = -huv.y; huv += 0.5;
+        if (huv.x <= 0. || huv.y <= 0. || huv.x >= 1. || huv.y >= 1.) continue;
+        lace = max(lace, smoothstep(${(0.05 + 0.37*SOFT_THIN).toFixed(3)}, 0.95, hbody(huv, uHP[j]))*uHL[j]); hs = max(hs, smoothstep(0.03, 0.55, hfilm(huv, uHP[j]))*uHL[j]); }   /* the lighter of a body and its neighbours, so their lace weaves; uHL: each body's light, its thirst taken off (heartUp), as a share of its light */
+      float v = (lace*${(1 - 0.3*SOFT_SOFT).toFixed(3)} + ${SOFT_FILM.toFixed(3)}*hs)*(1. - nl.y*smoothstep(.34, 1., near.x));   /* the lace, a little lower, over its own film; toward its edge a body gives up its room of light, so black stands between bodies */
+      v *= 1. + ${SOFT_GAIN.toFixed(2)}*c;   /* a crest gathers the light under it, a trough spreads it */
+      float det = abs(1. - 1.15*c), wl = pow(.05/(det + .05), 1.5) + clamp(1./(det + .12) - 1.05, 0., 4.)*.15;   /* the water's own light: bright where a crest folds it, a film beside */
+      v += nl.x*mix(.07*smoothstep(.45, 1.1, c), .55*(1. - exp(-2.4*wl)), ${SOFT_SOFT.toFixed(2)});   /* so a crest shows faintly on bare black, and the ring reads between the strands */
+      v *= 1. + .8*near.y*exp(-pow((near.x - CAP - .07)/.07, 2.));   /* the clip's own collar of dots round the edge, lit on the swell */
+      v *= smoothstep(CAP - .035, CAP + .015, near.x);   /* the hole: black */
+      float edge = exp(-pow((near.x - CAP)/(.012 + uHK.z), 2.)), bead = smoothstep(.15, .85, .5 + .5*cos(near.w*near.z));
+      v += nl.x*${SOFT_SOFT.toFixed(2)}*edge*(.16 + bead*(.22 + .55*near.y));   /* the hole's edge: a ring of beads that light on each swell */
+      hcol = HSTEEL*clamp(v, 0., 1.)*uHB.z*cdim; hmix = uHB.x;
+      if (cm > 0.) hcol += HSTEEL*(0.25 + lace)*0.14*uCLit*smoothstep(0.05, 0.9, cm)*inversesqrt((1. - cm*cm)*(1. - cm*cm) + 0.02)*(1. - smoothstep(0.96, 1.12, cm));
+      if (hmix >= 1.) { o = vec4(hcol, 1.); return; } }
+    `, 'before');
+        else put('display', 'float rc = max(min(uCW.x, uCW.y) - uCW.z, 0.11);', `if (uHB.x > 0.) { vec2 hq = q; float hb = 0., hsz = uHB.y*2.*uCW.y;
       if (uHG.z > 0.) { vec2 hd = hq - uHG.xy; hq -= hd*2.5*uHG.z*uHG.z/(dot(hd, hd) + uHG.w*uHG.w); }
       for (int j = 0; j < 9; j++) { vec2 huv = (hq - vec2(float(j % 3 - 1)*2.*uCW.x, -float(j/3 - 1)*2.*uCW.y))/hsz; huv.y = -huv.y; huv += 0.5;
         if (huv.x <= 0. || huv.y <= 0. || huv.x >= 1. || huv.y >= 1.) continue;
@@ -1451,12 +1491,18 @@ function inkUp(u, t){                                 // a copy's cell and how d
   gl.uniform1fv(u['uInkN[0]'], INKN); gl.uniform1f(u.uInkSeed, INK_SEED); gl.uniform4f(u.uCellE, t.hw/t.S, t.hh/t.S, x, y);
 }
 const NORIP = [];
-const HEARTP = new Float32Array(9), HEARTL = new Float32Array(9);   /* each one's place in the loop, and its light (the palpitating body's is a little more) */
+const HEARTP = new Float32Array(9), HEARTL = new Float32Array(9);
+const HEARTR = new Float32Array(36), HEARTE = new Float32Array(36);   /* in soft light: each one's ripple clock, ripple height, soft corners, seed; its edge's glow, how close its rings sit, its room */   /* each one's place in the loop, and its light (the palpitating body's is a little more) */
 function heartUp(u, t, kin){                          /* the clip for one copy: where in the loop it and its eight neighbours are (row by row down the screen, as inkUp); the copy you are going into gives way to its water */
   if (!u['uHP[0]']) return;
   const c = grid.cr, rows = GRID_N/c, x = t.hi % c, y = Math.floor(t.hi/c), w = (v, n) => ((v % n) + n) % n;
-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const n = grid.hearts[w(y + dy, rows)*c + w(x + dx, c)], p = n.hb || 0, k = (dy + 1)*3 + dx + 1; HEARTP[k] = p - Math.floor(p); HEARTL[k] = (n.lt ?? 1)*(1 - TUNE.dim*(n.ink || 0)); }
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const n = grid.hearts[w(y + dy, rows)*c + w(x + dx, c)], p = n.hb || 0, k = (dy + 1)*3 + dx + 1; HEARTP[k] = p - Math.floor(p); HEARTL[k] = (n.lt ?? 1)*(1 - TUNE.dim*(n.ink || 0));
+    if (SOFT_ON) { const i = n.vi ?? (n.vi = grid.hearts.indexOf(n)), sw = 5*p, x = n.lxs ?? 0.5;   /* the clip swells five times a turn: the swell is the beat a body shows, and a ripple leaves on every second one */
+      HEARTR.set([(sw % 1024)*SOFT_RIP, 0.55 + 1.1*x, SOFT_VOICE[Math.floor(kh(i*3.1 + 0.7)*SOFT_VOICE.length)], 100*kh(i*5.3 + 0.2)], 4*k);   /* a ring as high as its heart's value on the map, eased: a steady heart sends one height, chaos no two alike */
+      HEARTE.set([Math.exp(-3.2*(sw - Math.floor(sw)))*(0.4 + 0.6*x), SOFT_GRAIN[Math.floor(kh(i*2.3 + 0.1)*SOFT_GRAIN.length)], SOFT_ROOM0 + (SOFT_ROOM1 - SOFT_ROOM0)*kh(i*7.7 + 0.9), 0], 4*k); } }
   gl.uniform1fv(u['uHP[0]'], HEARTP); if (u['uHL[0]']) gl.uniform1fv(u['uHL[0]'], HEARTL);
+  if (SOFT_ON && u['uHR[0]']) { const Rb = TUNE.wide*t.hh/t.S;   /* a ball's radius in basin units; the hole's edge sits at EDGE drain radii, never inside the clip's own black core */
+    gl.uniform4fv(u['uHR[0]'], HEARTR); gl.uniform4fv(u['uHE[0]'], HEARTE); gl.uniform4f(u.uHK, Math.max(0.11, SOFT_EDGE*HOLE*(BH || 1)/Rb), 0, 1.5/(TUNE.wide*t.hh*view.dpr), Rb); }
   /* how much of the body shows: none until the clip is in (the wall keeps its water, and keeps it if the clip never comes), then it fades in */
   gl.uniform4f(u.uHB, (1 - kss(0, 1, kin))*heart.a, TUNE.wide/HEART_FILL, 1, Math.max(0, Math.min(3, Math.log2(HEART_PX/(TUNE.wide/HEART_FILL*2*t.hh*view.dpr)))));
 }
@@ -1622,6 +1668,7 @@ function gridHearts(dt){
     if (h.ect && !h.was && grid.pal == null && grid.palT > HEART_REST) { grid.pal = i; h.pal = 0; } h.was = h.ect;
     if (h.pal >= 0) { h.pal += dt; if (h.pal > 2*HEART_PAL_S) { h.pal = -1; grid.pal = null; grid.palT = 0; } }
     const pace = h.pal < 0 ? 1 : h.pal < HEART_PAL_S ? 1 - HEART_SLIP : 1 + HEART_HURRY;   /* in step with its heart, slipping back, or hurrying */
+    h.lxs = (h.lxs ?? h.lx ?? 0.5) + ((h.lx ?? 0.5) - (h.lxs ?? h.lx ?? 0.5))*(1 - Math.exp(-dt/0.8));   /* its heart's value on the map, eased over a beat: in soft light a ripple's height */
     h.hs += (pace - h.hs)*(1 - Math.exp(-dt/HEART_SLIP_S)); h.hl += ((h.pal >= 0 ? 1 : 0) - h.hl)*(1 - Math.exp(-dt/1.5)); h.hb += h.hr*h.hs*dt; });
   /* ordered bodies fall into step with their neighbours (coupled phase oscillators, after Kuramoto): each loop is pulled toward the four round it, as strongly as both are ordered. Steady columns melt into one beat,
      the edge loosens them into clusters that form and break, and past it each keeps its own (2026-12-02: before this the wall's motion measured the same at r 3.0 and 3.71) */

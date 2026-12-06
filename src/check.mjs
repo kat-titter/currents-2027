@@ -49,6 +49,10 @@ if (THIRST) {                                                       // the drift
   const hrt = (abt.match(/^const HEART = \{.*$/m) || [''])[0], pick = (src, re) => { const m = src.match(re); return m ? m[1].replace(/\s/g, '') : null; };
   for (const [k, name] of [['N', 'NF'], ['AN', 'AN'], ['PX', 'PX'], ['LOOP', 'LOOP'], ['BL', 'BL'], ['DIA', 'DIA'], ['FILL', 'FILL'], ['DIM', 'DIM'], ['PACE', 'PACE'], ['SLIP', 'SLIP'], ['HURRY', 'HURRY'], ['SLIP_S', 'SLIP_S'], ['PAL_S', 'PAL_S'], ['GLOW', 'GLOW'], ['SHADE', 'SHADE'], ['REST', 'REST'], ['F0', 'F0'], ['BODY', 'BODY']]) {
     const a = pick(hrt, new RegExp(`\\b${k}:([\\d.]+)`)), b = pick(idx, new RegExp(`\\bHEART_${name} = ([\\d.]+)`)); need(a !== null && a === b, `the clip's ${name}: about.html HEART.${k} is ${a}, index.html HEART_${name} is ${b}`); }
+  // the soft light's numbers too (index.html SOFT_*, about.html SOFT): the about page's figures draw each body in the wall's light from its copy
+  const sft = (abt.match(/^const SOFT = \{.*$/m) || [''])[0];
+  for (const k of ['THIN', 'ROOM0', 'ROOM1', 'FILM', 'SOFT', 'CAP', 'RIP', 'KR', 'VOICE', 'GRAIN']) {
+    const a = pick(sft, new RegExp(`\\b${k}:(\\[[^\\]]*\\]|[\\d.]+)`)), b = pick(idx, new RegExp(`\\bSOFT_${k} = '?(\\[[^\\]]*\\]|[\\d.]+)'?`)); need(a !== null && a === b, `the soft light's ${k}: about.html SOFT.${k} is ${a}, index.html SOFT_${k} is ${b}`); }
   { const a = pick(hrt, /STEEL:\[([^\]]+)\]/), b = pick(idx, /HSTEEL = vec3\(([^)]+)\)/); need(a !== null && a === b, `the body's steel: about.html has ${a}, index.html ${b}`); }
   need(!OLD.length, `about.html still tells the daily thirst in ${OLD.length} places the drift has made untrue: ${OLD.map((w) => `"${w}"`).join(', ')}`);
   if (!url) { console.log(fails.length ? 'FAIL: ' + fails.join('; ') : 'PASS: the drift keeps 3/4 of the wall wet, two thirds of the copies plainly lit, no copy over half dry, and every copy takes its turn'); process.exit(fails.length ? 1 : 0); }
