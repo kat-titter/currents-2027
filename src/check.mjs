@@ -6,7 +6,9 @@
 //   spring answers, the drag grips, the hand's time is told on the way out, and the page logged no error.
 //   On the grid (?r=grid, the bare address) it checks the fall instead: a tap goes in, a drain tap falls through to depth 1, a short pull
 //   slides back, a pull to the rim climbs out, a hold grips and the rim tells its time, past 30 s alone (set by __basin.idle(s)) it floats up, two fingers go out;
-//   a fall held at the singularity and either side of it is never dark (over 0.05 of the frame lit); the look changes once in a fall, at its point (bodies before, dotted water after, a fall through a drain water all the way); inside a copy the picture never leans (no scale on a stumbling clock);
+//   the way out is told quietly (2026-12-05): the wall asks its question and stops asking as you enter a copy; inside, the hint comes up after six seconds or after a first pull let go short; floated out, the question is back,
+//   and once you have got out by your own hand it stays away; a pull to 0.60 of the way to the rim slides back and one to 0.70 gets out; the surface button is hidden on the wall, takes a key's focus inside, and a click, Enter or Space on it goes out;
+//   a fall held at the singularity and either side of it is never dark (over 0.05 of the frame lit); the look is one all the way in (the body in soft light before the point, after it, inside, and through a drain); inside a copy the picture never leans (no scale on a stumbling clock);
 //   the water is worked out only where a dot shows it, and the picture is the same as with it worked out everywhere (one wall frame and one frame held part of the way down a fall, each drawn both ways: within 1 grey level of 255);
 //   then the hearts, run 30 minutes ahead: all 48 still beating, neighbours both in step (over 0.55 of pairs) and out of it (under 0.3) at some time;
 //   then the way to the about page, the last heart: at rest and under a hand nothing on the wall bends or dims and no melt is under way; Enter on the unseen about link puts the bodies out one by one as a field of dots comes up (no lens; the count of lit bodies only falls, to 1; the one that stays keeps all its light) and reaches about.html, which opens on that body where it stood (within a pixel, at its size) and then grows it to the page's own size and place; so does a tap in the bottom right corner. In the stone (?sink) there is no way out: a tap there leaves the page where it is. Escape part of the way turns the melt round and stays on the page; asked for less motion, Enter goes straight there; the about page's own link home brings the wall's bodies up together out of its field.
@@ -191,24 +193,53 @@ try {
     // Both kinds of fall: in from the wall, whose point drifts to the far side's drain and whose layout changes at the middle (a hold past 0.5 makes that change, as the fall would), and through the drain inside a copy
     const dark = async (what) => { for (const at of FALL_HOLDS) { await js(`__basin.fallHold(${at}), 1`); await nap(200); const r = await shot(); if (at === 0.5) console.log('dark    ', what + ', at the singularity', JSON.stringify(r));
       need(r && r.fall && r.lit > FALL_LIT, `${what}, held at ${at}, is dark: ${JSON.stringify(r)} (more than ${FALL_LIT} of the frame must show something)`); } await js('__basin.fallHold(), 1'); };
-    await expect((f) => f.z === 0 && f.in === null && f.f === null, 14000, 'never back on the wall'); await tap(0.3*W, 0.3*H); await expect((f) => f.f !== null, 2000, 'a tap on the wall did not start a fall into the copy (going in must be a fall, never a zoom)');
-    // one change of look in a fall (2026-11-30: it was "switching between too many styles"): bodies up to the point, dotted water from it on, changing only while no copy can be told (index.html fallWet, FAR0 to FAR1). Held just outside that span on either side
-    const [FAR0, FAR1] = await js('__basin.farSpan'), wetAt = async (at) => { await js(`__basin.fallHold(${at}), 1`); await nap(120); return (await F()).wet; };
-    const wetNear = await wetAt(FAR0 - 0.02);
+    // the way out, told quietly (index.html PULL_OUT, HINT_AFTER, .say and #surface; 2026-12-05: it was too hard to find). What the visitor sees is read from the page's own styles, what the piece holds from __basin.way
+    const WAY = () => js(`(() => { const look = (id) => { const e = document.getElementById(id); if (!e) return null; const c = getComputedStyle(e); return { op:+(+c.opacity).toFixed(2), vis:c.visibility, disp:c.display, text:e.textContent.trim() }; };
+      return JSON.stringify({ way:window.__basin.way || null, ask:look('ask'), hint:look('hint'), surface:look('surface'), about:look('about') }); })()`).then(JSON.parse);
+    const wayUntil = async (test, ms) => { const end = Date.now() + ms; let w = await WAY(); while (!test(w) && Date.now() < end) { await nap(120); w = await WAY(); } return w; };
+    const seen = (e) => !!e && e.op > 0.9 && e.vis === 'visible' && e.disp !== 'none', gone = (e) => !!e && (e.op < 0.05 || e.vis === 'hidden');
+    const HINT_S = 6;                                               // index.html HINT_AFTER: seconds inside before the hint comes up by itself
+    await expect((f) => f.z === 0 && f.in === null && f.f === null, 14000, 'never back on the wall');
+    { let w = await wayUntil((w) => seen(w.ask), 8000); console.log('way     ', 'on the wall', JSON.stringify(w));
+      need(seen(w.ask) && w.ask.text === 'Can you find your way out of the Synkhole?', `the wall does not ask its question (${JSON.stringify(w.ask)})`);
+      need(w.surface && w.surface.vis === 'hidden', `the surface button is not hidden on the wall (${JSON.stringify(w.surface)})`);
+      await tap(0.3*W, 0.3*H); w = await wayUntil((w) => gone(w.ask), 3000); need(gone(w.ask), `the wall's question did not fade on entering a copy (${JSON.stringify(w.ask)})`);
+      await expect((f) => f.in !== null && f.z === 1 && f.f === null, 14000, 'a tap on the wall did not fall into the copy and arrive');
+      w = await wayUntil((w) => !w.way || w.way.hint || w.way.inT > HINT_S - 2, 8000); need(w.way && !w.way.hint && gone(w.hint), `the hint is up ${w.way && w.way.inT} s after arriving, with no pull made (${JSON.stringify(w.hint)})`);
+      w = await wayUntil((w) => !w.way || w.way.hint, 6000); console.log('way     ', 'the hint by itself', JSON.stringify(w.way));
+      need(w.way && w.way.hint && w.way.inT >= HINT_S && w.way.inT < HINT_S + 1.5, `left alone inside, the hint did not come up at about ${HINT_S} s (${JSON.stringify(w.way)})`);
+      w = await wayUntil((w) => seen(w.hint), 4000); need(seen(w.hint) && w.hint.text === 'Pull from the drain toward the rim.', `the hint does not show (${JSON.stringify(w.hint)})`);
+      need(w.about && w.about.vis === 'hidden', `inside a copy the unseen about link is still a key's next stop (${JSON.stringify(w.about)})`);
+      await js('window.__basin.idle(30.1), 1'); await expect((f) => f.z === 0 && f.in === null && f.f === null, 16000, 'floated out, never back on the wall');
+      w = await wayUntil((w) => seen(w.ask), 6000); need(seen(w.ask) && w.way && !w.way.found, `floated out (not by your own hand), the wall does not ask again (${JSON.stringify({ ask:w.ask, way:w.way })})`); }
+    await tap(0.3*W, 0.3*H); await expect((f) => f.f !== null, 2000, 'a tap on the wall did not start a fall into the copy (going in must be a fall, never a zoom)');
+    // one look all the way in (2026-12-05: inside a copy was a second style, the dotted water): the body in soft light before the point, after it and inside, never giving way to the dotted water. Held just outside the fall's middle on either side
+    const [FAR0, FAR1] = await js('__basin.farSpan'), bodyAt = async (at) => { await js(`__basin.fallHold(${at}), 1`); await nap(120); return (await F()).body; };
+    const bodyNear = await bodyAt(FAR0 - 0.02);
     await dark('the fall in from the wall');
-    { const wetFar = await wetAt(FAR1 + 0.02); await js('__basin.fallHold(), 1'); console.log('look    ', 'in from the wall: water showing before the point, after it', wetNear, wetFar);
-      need(wetNear === 0 && wetFar === 1, `falling in from the wall, the look is not bodies before the point and dotted water after it: ${wetNear} of the water shows at ${FAR0 - 0.02}, ${wetFar} at ${FAR1 + 0.02}`); }
+    { const bodyFar = await bodyAt(FAR1 + 0.02); await js('__basin.fallHold(), 1'); console.log('look    ', 'in from the wall: the body showing before the point, after it', bodyNear, bodyFar);
+      need(bodyNear === 1 && bodyFar === 1, `falling in from the wall, the body does not show all the way: ${bodyNear} of it at ${FAR0 - 0.02}, ${bodyFar} at ${FAR1 + 0.02}`); }
     let f = await expect((f) => f.in !== null && f.z === 1 && f.f === null, 14000, 'a tap on the wall did not fall into the copy and arrive');
     await tap(cx, cy); await expect((f) => f.f !== null, 2000, 'a tap on the drain did not start a fall');
     await js(`__basin.fallHold(${FALL_AT}), 1`); await nap(300); need((await same('a fall, held')).fall, 'the held frame was not drawn in a fall');
-    { const w = (await F()).wet; need(w === 1, `a fall through a copy's own drain shows the bodies again (${w} of the water)`); }   // inside, the look stays the dotted water all the way through
+    { const b = (await F()).body; need(b === 1, `a fall through a copy's own drain does not keep the body (${b} of it shows)`); }   // inside, the look stays the body all the way through
     await dark('a fall through the drain');
     await expect((f) => f.f === null && f.depth === 1 && f.in !== null, 20000, 'the fall did not come back to the same basin, one ring deeper');
     await drag(cx, cy, cx, cy + 0.2*H); await expect((f) => f.climb > 0.1, 3000, 'a pull from the drain did not grip');
     await P('pointerup', cx, cy + 0.2*H); await expect((f) => f.in !== null && f.climb === 0, 5000, 'a short pull did not slide back in');
-    await drag(cx, cy, cx, H - 2); await expect((f) => f.in === null, 6000, 'a pull to the rim did not climb out'); await P('pointerup', cx, H - 2);
+    // the pull lets go two thirds of the way to the rim (index.html PULL_OUT; the rim is 0.92 of the way to the screen's edge): from the drain, 0.60 of the way and let go slides back in; 0.70 gets out
+    { const RIM = 0.92*H/2; await drag(cx, cy, cx, cy + 0.60*RIM); const held = await expect((f) => f.climb > 0.5, 3000, 'a pull to 0.60 of the way to the rim did not stretch the basin'); const arc = (await WAY()).way;
+      need(held.in !== null, `a pull to 0.60 of the way to the rim got out (${JSON.stringify(held)})`); need(arc && arc.arc.a > 0.5 && Math.abs(arc.arc.r - RIM*2/3) <= 2, `the pull's arc is not lit on the let-go line, ${Math.round(RIM*2/3)} px out (${JSON.stringify(arc && arc.arc)})`);
+      await P('pointerup', cx, cy + 0.60*RIM); await expect((f) => f.in !== null && f.climb === 0, 5000, 'a pull to 0.60 of the way to the rim, let go, did not slide back in');
+      await drag(cx, cy, cx, cy + 0.70*RIM); await expect((f) => f.in === null, 6000, 'a pull to 0.70 of the way to the rim did not get out'); await P('pointerup', cx, cy + 0.70*RIM);
+      await expect((f) => f.z === 0 && f.in === null && f.f === null, 14000, 'never back on the wall'); await nap(2500); const w = await WAY(); console.log('way     ', 'out by a pull', JSON.stringify(w.way));
+      need(w.way && w.way.found && w.way.learned && gone(w.ask), `out by your own hand, the wall still asks (${JSON.stringify({ ask:w.ask, way:w.way })})`); }
     await goIn();
-    // inside a copy nothing zooms (2026-11-30: "the zoom in and out effect is not working for me"): the picture took a scale from the copy's clock (kq.lean, up to 7.5% each way when a heart skipped). Read until the clock has strayed from 1 by 0.3 and for a second more (the lean followed it within 0.25 s), 25 s at most; a clock that never strays in that time leaves this test unable to fail, and the line printed says so
+    { let w = await WAY(); need(w.way && !w.way.hint, `back in a copy the hint is up before any pull (${JSON.stringify(w.way)})`);   // the hint's other way up: a first pull let go short, well inside the six seconds
+      await drag(cx, cy, cx, cy + 0.15*H); await P('pointerup', cx, cy + 0.15*H); w = await wayUntil((w) => !w.way || w.way.hint, 2000); console.log('way     ', 'the hint by a short pull', JSON.stringify(w.way));
+      need(w.way && w.way.hint && w.way.inT < HINT_S, `a pull let go short did not bring the hint up (${JSON.stringify(w.way)})`); w = await wayUntil((w) => seen(w.hint), 4000); need(seen(w.hint), `the hint does not show after a short pull (${JSON.stringify(w.hint)})`);
+      await expect((f) => f.in !== null && f.climb === 0, 5000, 'the short pull did not slide back in'); }
+    // inside a copy nothing zooms (2026-11-30: the zoom in and out did not work): the picture took a scale from the copy's clock (kq.lean, up to 7.5% each way when a heart skipped). Read until the clock has strayed from 1 by 0.3 and for a second more (the lean followed it within 0.25 s), 25 s at most; a clock that never strays in that time leaves this test unable to fail, and the line printed says so
     { let lean = 0, lo = 9, hi = -9, left = 250; for (let i = 0; i < left; i++) { if (left === 250 && Math.max(1 - lo, hi - 1) > 0.3 && lo < 9) left = i + 10; const q = await js('({ lean:__basin.kq.lean, w:__basin.kq.w })'); lean = Math.max(lean, Math.abs(q.lean)); lo = Math.min(lo, q.w); hi = Math.max(hi, q.w); await nap(100); }
       console.log('lean    ', lean, 'clock', +lo.toFixed(2), 'to', +hi.toFixed(2), Math.max(1 - lo, hi - 1) > 0.3 ? '' : '(the clock never strayed: not tested this run)'); need(lean === 0, `inside a copy the picture leans to the hole with its clock: a scale of up to ${lean.toFixed(3)}`); }
     await drag(0.25*W, 0.3*H, 0.2*W, 0.25*H); await nap(1200); handIn(await js(STATE)); f = await F(); await P('pointerup', 0.2*W, 0.25*H);
@@ -216,6 +247,19 @@ try {
     await js('window.__basin.idle(30.1), 1'); await expect((f) => f.f !== null, 2000, 'past 30 s alone, no fall out began'); await expect((f) => f.in === null, 12000, 'past 30 s alone, the fall did not come out on the wall');
     await goIn(); await P('pointerdown', 0.2*W, 0.2*H, 1); await P('pointerdown', 0.8*W, 0.8*H, 2); await P('pointerup', 0.2*W, 0.2*H, 1); await P('pointerup', 0.8*W, 0.8*H, 2);
     await expect((f) => f.f !== null, 2000, 'two fingers did not start a fall out'); await expect((f) => f.in === null, 12000, 'two fingers did not go out');
+    // the surface button: a real button in the about link's corner. Up for the eye a while after arriving, a click on it goes out; a key finds it from the start (Tab), shows it, and Enter or Space goes out
+    { const KEY = async (key, code, vk, text) => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode:vk, nativeVirtualKeyCode:vk, ...(type === 'keyDown' && text ? { text } : {}) }); };
+      const esc = () => js(`dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true })), 1`);   // where the button is not there to press, out by Escape, so what follows starts from the wall
+      const out = async (what) => { await expect((f) => f.f !== null || f.in === null, 2500, `${what} did not start a fall out`); await expect((f) => f.in === null, 12000, `${what} did not go out`); };
+      await goIn(); let w = await wayUntil((w) => !w.way || (w.way.door && seen(w.surface)), 16000); console.log('way     ', 'the surface button', JSON.stringify({ way:w.way, surface:w.surface }));
+      need(w.way && w.way.door && seen(w.surface), `inside a copy the surface button never came up (${JSON.stringify({ way:w.way, surface:w.surface })})`);
+      const b = await js(`(() => { const e = document.getElementById('surface'); if (!e) return null; const r = e.getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2, w:r.width, h:r.height, tag:e.tagName, name:e.getAttribute('aria-label') || e.textContent }; })()`);
+      need(b && b.tag === 'BUTTON' && /surface/i.test(b.name) && b.h >= 44 && b.w >= 44, `the surface control is not a named button 44 px or more each way (${JSON.stringify(b)})`);
+      if (b) { for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x:b.x, y:b.y, button:'left', clickCount:1 }); await out('a click on the surface button'); } else await esc();
+      for (const [key, code, vk, text] of b ? [['Enter', 'Enter', 13, '\r'], [' ', 'Space', 32, ' ']] : []) { await goIn(); await KEY('Tab', 'Tab', 9);   /* no button, no keys to press: its absence has failed above already, and each key would cost a visit into a copy and out again */
+        const f = await js(`(() => { const e = document.activeElement, c = getComputedStyle(e); return { id:e.id, ring:e.matches(':focus-visible') && c.outlineStyle !== 'none', op:+c.opacity > 0 || c.transitionDuration !== '0s' }; })()`);
+        need(f.id === 'surface' && f.ring, `inside a copy Tab does not land on the surface button with a ring round it (${JSON.stringify(f)})`); if (f.id !== 'surface') { await js('document.activeElement.blur(), 1'); await esc(); continue; }   // a key pressed on whatever else has the focus would act on that (the about link: away from the page)
+        await KEY(key, code, vk, text); await out(`${code} on the surface button`); } }
     // the hearts: 30 minutes run ahead (__basin.beats). Neighbours must fall into step and slip out of it, and every heart must keep beating at about its own pace
     // no borders: every dot of the wall's lattice drawn by exactly one copy. One probe frame, each kept dot half grey and the copies added: 128 everywhere, never 0 (a gap) or 255 (drawn twice)
     const own = await js('__basin.own()');
@@ -333,6 +377,6 @@ try {
   if (png) { const { data } = await send('Page.captureScreenshot', { format:'png' }); fs.writeFileSync(png, Buffer.from(data, 'base64')); console.log('wrote', png); }
   const bad = errors.filter((e, i) => !/\/nofeed\//.test(e) && !(i >= feedFrom && /\/feed\/now\.json/.test(e)));   // and once the about page is scrolled its live frame asks the real spring, which may be down: not this build's error, and excused only from then on          // ?spring=nofeed/ is a spring that is not there on purpose: its 404 is the test, not an error
   need(bad.length === 0, `${bad.length} errors logged: ${bad.slice(0, 3).join(' | ')}`);
-  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : isGrid ? 'PASS: water, the grid: in, through, back, a hold, out, alone, two fingers; every dot drawn once; hearts in and out of step; one change of look in a fall and no lean inside; nothing bent at rest; the corner and the about link both leave the wall one body at a time for the about page, which opens on the one that stayed and grows it; Escape turns that round, less motion goes straight there, and the way back comes up out of its field; no errors' : 'PASS: water, the default look, the hand, the rim, the about link by a key, no errors');
+  console.log(fails.length ? 'FAIL: ' + fails.join('; ') : isGrid ? 'PASS: water, the grid: in, through, back, a hold, out, alone, two fingers; the way out told quietly (the question, the hint both ways, the pull at two thirds, the surface button by a click and by a key); every dot drawn once; hearts in and out of step; one change of look in a fall and no lean inside; nothing bent at rest; the corner and the about link both leave the wall one body at a time for the about page, which opens on the one that stayed and grows it; Escape turns that round, less motion goes straight there, and the way back comes up out of its field; no errors' : 'PASS: water, the default look, the hand, the rim, the about link by a key, no errors');
 } finally { ws.close(); }
 process.exit(fails.length ? 1 : 0);
