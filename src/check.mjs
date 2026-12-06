@@ -8,7 +8,7 @@
 //   slides back, a pull to the rim climbs out, a hold grips and the rim tells its time, past 30 s alone (set by __basin.idle(s)) it floats up, two fingers go out;
 //   the way out is told quietly (2026-12-05): the wall asks its question and stops asking as you enter a copy; inside, the hint comes up after six seconds or after a first pull let go short; floated out, the question is back,
 //   and once you have got out by your own hand it stays away; a pull to 0.60 of the way to the rim slides back and one to 0.70 gets out; the surface button is hidden on the wall, takes a key's focus inside, and a click, Enter or Space on it goes out;
-//   a fall held at the singularity and either side of it is never dark (over 0.05 of the frame lit); the look is one all the way in (the body in soft light before the point, after it, inside, and through a drain); inside a copy the picture never leans (no scale on a stumbling clock);
+//   a fall is drawn in one pass that matches the copies drawn one by one (under 0.01% of pixels apart, held at four points of a drain fall); a fall held at the singularity and either side of it is never dark (over 0.05 of the frame lit); the look is one all the way in (the body in soft light before the point, after it, inside, and through a drain); inside a copy the picture never leans (no scale on a stumbling clock);
 //   the water is worked out only where a dot shows it, and the picture is the same as with it worked out everywhere (one wall frame and one frame held part of the way down a fall, each drawn both ways: within 1 grey level of 255);
 //   then the hearts, run 30 minutes ahead: all 48 still beating, neighbours both in step (over 0.55 of pairs) and out of it (under 0.3) at some time;
 //   then the way to the about page, the last heart: at rest and under a hand nothing on the wall bends or dims and no melt is under way; Enter on the unseen about link puts the bodies out one by one as a field of dots comes up (no lens; the count of lit bodies only falls, to 1; the one that stays keeps all its light) and reaches about.html, which opens on that body where it stood (within a pixel, at its size) and then grows it to the page's own size and place; so does a tap in the bottom right corner. In the stone (?sink) there is no way out: a tap there leaves the page where it is. Escape part of the way turns the melt round and stays on the page; asked for less motion, Enter goes straight there; the about page's own link home brings the wall's bodies up together out of its field.
@@ -222,6 +222,11 @@ try {
     let f = await expect((f) => f.in !== null && f.z === 1 && f.f === null, 14000, 'a tap on the wall did not fall into the copy and arrive');
     await tap(cx, cy); await expect((f) => f.f !== null, 2000, 'a tap on the drain did not start a fall');
     await js(`__basin.fallHold(${FALL_AT}), 1`); await nap(300); need((await same('a fall, held')).fall, 'the held frame was not drawn in a fall');
+    for (const at of [0.1, 0.4, 0.6, 0.9]) {   // a fall is drawn in one pass (index.html oneDraw, displayOne): the same picture as every copy drawn by itself, but for a few pixels in millions that rounding gives another copy at a dot's edge
+      await js(`__basin.fallHold(${at}), 1`); await nap(150); const r = await js('Promise.race([__basin.oneSame(), new Promise((r) => setTimeout(() => r(null), 8000))])');
+      if (at === 0.4) console.log('one     ', 'a fall in one pass against the copies one by one, held at 0.4:', JSON.stringify(r));
+      need(r && r.off < 1e-4, `held at ${at} of a fall through the drain, the one pass and the copies drawn one by one part on more than 0.01% of the pixels: ${JSON.stringify(r)}`); }
+    await js(`__basin.fallHold(${FALL_AT}), 1`); await nap(150);
     { const b = (await F()).body; need(b === 1, `a fall through a copy's own drain does not keep the body (${b} of it shows)`); }   // inside, the look stays the body all the way through
     await dark('a fall through the drain');
     await expect((f) => f.f === null && f.depth === 1 && f.in !== null, 20000, 'the fall did not come back to the same basin, one ring deeper');

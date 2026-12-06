@@ -414,8 +414,9 @@ void main(){
   float kfade = 1.;                      // how much of a copy deep in a lens still shows: it thins out as it shrinks, so the wall melts into the fall's film round the point; cut at a size it left a hard-edged dark disc (2026-12-05)
   if (uLens.w + uLens2.w > 0.) {
     kfade = ${SOFT_ON ? 'smoothstep(2.5*lpx, 10.*lpx, uWrap.z*uS)' : '1.'}; if (uWrap.z*uS < 2.5*lpx) discard;              // a copy here would be a few pixels across, its dots and ring all under a pixel: nothing, never a smear
-    vec2 w = fc - uCenter; fc = uCenter + w - uWrap.xy*floor(w/uWrap.xy + 0.5); }   // the wall is a torus: wherever the lens reaches, it finds this copy again, one period on
-  vec2 q = (fc-uCenter)/uS, q0 = q;     // basin units, origin at the drain; q0 kept unbent, for where a dot sits in its cell
+  }
+  vec2 w = fc - uCenter; if (uLens.w + uLens2.w > 0.) w -= uWrap.xy*floor(w/uWrap.xy + 0.5);   // the wall is a torus: wherever the lens reaches, it finds this copy again, one period on (counted from the copy's centre: added back and taken off again, a far period lost the low bits, and the one pass and the copies kept different pixels)
+  vec2 q = w/uS, q0 = q;                // basin units, origin at the drain; q0 kept unbent, for where a dot sits in its cell
   if (uWrap.z > 0. && (abs(q.x) > uWrap.z || abs(q.y) > uWrap.w)) discard;   // each copy cut at its own cell's edge, wherever the lens has bent it
   float r = length(q), aa = 1.5/uS;
   aa *= lpx;
@@ -720,11 +721,14 @@ vec3 kwave(vec2 p){ float kr = 0., ks = 0., Rs = ${WAVE_RIM.toFixed(2)}*min(uCW.
   return vec3(w, kr, ks); }   // x: the water's height here, above rest; y: the rim's light; z: the rim's shape, which never changes: sizes read the shape, brightness reads the light
 `, 'before');
       put('display', 'void main(){', 'float ign(vec2 c){ return fract(52.9829189*fract(dot(c, vec2(0.06711056, 0.00583715)))); }   // an even scatter of thresholds over the lattice, the same for every copy\n', 'before');
+      put('display', 'void main(){', `bool dotOwn(vec2 q0, vec2 fcw, out float take){   // whose dot is this? Each dot of the wall's lattice belongs to one copy: wholly its own cell's near the middle, and toward the edge more and more often its neighbour's. take: the dot's draw against the share the copy you enter has taken
+  vec2 gU = uLat.x > 0. ? floor(fcw*uLat.xy + uLat.zw) + uLatN : floor((q0 + B)/(2.*B)*uGS.xy + uGS.zw), qc = (gU + 0.5 - uGS.zw)/uGS.xy*2.*B - B, e = smoothstep(0., 1., (uCW.xy + uCW.z - abs(qc))/(2.*uCW.z)), gH = mod(gU, uGW), hh = vec2(ign(gH), ign(gH.yx + 37.));   // gH: the dot's place counted round the wall, which is a torus: through the lens a copy is seen a whole wall away, and must still ask the same question of the same dot
+  bool ownX = qc.x >= 0. ? hh.x < e.x : 1. - hh.x <= e.x, ownY = qc.y >= 0. ? hh.y < e.y : 1. - hh.y <= e.y;   // the copy across an edge asks the same question the other way round, so exactly one of them answers yes
+  take = ign(gH + 71.); return ownX && ownY; }
+`, 'before');
       put('display', 'float r = length(q), aa = 1.5/uS;', `float coreF = 1.;
-  if (uCW.z > 0.) {                                   // whose dot is this? Each dot of the wall's lattice belongs to one copy: wholly its own cell's near the middle, and toward the edge more and more often its neighbour's
-    vec2 gU = uLat.x > 0. ? floor(fcw*uLat.xy + uLat.zw) + uLatN : floor((q0 + B)/(2.*B)*uGS.xy + uGS.zw), qc = (gU + 0.5 - uGS.zw)/uGS.xy*2.*B - B, e = smoothstep(0., 1., (uCW.xy + uCW.z - abs(qc))/(2.*uCW.z)), gH = mod(gU, uGW), hh = vec2(ign(gH), ign(gH.yx + 37.));   // gH: the dot's place counted round the wall, which is a torus: through the lens a copy is seen a whole wall away, and must still ask the same question of the same dot
-    bool ownX = qc.x >= 0. ? hh.x < e.x : 1. - hh.x <= e.x, ownY = qc.y >= 0. ? hh.y < e.y : 1. - hh.y <= e.y, own = ownX && ownY;   // the copy across an edge asks the same question the other way round, so exactly one of them answers yes
-    bool isSel = uCW.w >= 0., taken = ign(gH + 71.) < abs(uCW.w), keep = isSel ? own || taken : own && !taken;   // going in, the copy you enter takes the others' dots, one by one
+  if (uCW.z > 0.) { float take; bool own = dotOwn(q0, fcw, take);
+    bool isSel = uCW.w >= 0., taken = take < abs(uCW.w), keep = isSel ? own || taken : own && !taken;   // going in, the copy you enter takes the others' dots, one by one
     if (!keep) { o = vec4(0.); discard; return; }
     if (uOwn > 0.) { o = vec4(0.5, 0.5, 0.5, 1.); return; }   // the check's probe: every kept dot half grey, the copies added, so a dot drawn twice is white and one never drawn is black
     float rc = max(min(uCW.x, uCW.y) - uCW.z, 0.11); coreF = mix(1. - smoothstep(0.6*rc, rc, length(q0)), 1., max(uCW.w, 0.)); }   // coreF: on the wall the hole bends the dots only near itself, so the lattice lies true where copies meet
@@ -887,10 +891,51 @@ function program(name){
   for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name; u[nm] = gl.getUniformLocation(p, nm); }
   return { p, u };
 }
+// one pass (2026-12-06): in a fall or a pull every copy is seen through the lens all over the screen, and the wall was drawn copy by copy: 49 passes over the whole screen a frame, 15 to 27 ms on an
+// Apple M5 at 2880 x 1800 (each copy throws away the pixels that are not its own, but a pass still costs about 0.4 ms), so the fall ran at 40 to 60 frames a second where the wall runs at 150.
+// displayOne is the display shader read once per pixel instead: the pixel finds the copy whose dot it is, by the rule every copy asks for itself (dotOwn, oneTry), and is shaded once with that copy's
+// numbers, read from a small texture (oneDraw). The wall at rest, with nothing bent, still draws copy by copy. The names below are the display shader's numbers that differ from copy to copy.
+const ONE_EACH = ['uCenter', 'uGS', 'uKB', 'uKP', 'uCellE', 'uHK', 'uCW', 'uQD', 'uKStep', 'uDepth', 'uBH', 'uGX', 'uWrap'], ONE_NB = ['uInkN', 'uHP', 'uHL', 'uHR', 'uHE'];   // ONE_NB: arrays over a copy and its eight neighbours
+function oneVariant(src){                             // the display shader, once per pixel: per-copy uniforms become globals that oneSet fills for the copy found at this pixel
+  const cut = (s, at, to) => { if (!s.includes(at)) throw new Error(`one pass: display has no "${at}"`); return s.replace(at, to); };
+  src = cut(src, 'if (uWrap.z*uS < 2.5*lpx) discard;', '');                               // the three tests that dropped another copy's pixels: oneTry has asked them already, for the copy it found
+  src = cut(src, 'if (uWrap.z > 0. && (abs(q.x) > uWrap.z || abs(q.y) > uWrap.w)) discard;', '');
+  src = cut(src, 'if (!keep) { o = vec4(0.); discard; return; }', '');
+  src = src.split('\n').map((l) => /^\s*uniform\b/.test(l) ? l : l.replace(new RegExp(`\\b(${ONE_NB.join('|')})\\[([^\\[\\]]+)\\]`, 'g'), (m, n, k) => `g${n.slice(1)}(${k})`)
+    .replace(new RegExp(`\\b(${ONE_EACH.join('|')})\\b`, 'g'), (m, n) => 'g' + n.slice(1))).join('\n');
+  src = `uniform highp sampler2D uOne; uniform vec4 uOne0, uOne1, uOne2;   // each copy's numbers, a texel a copy, a row each (oneDraw); copy 0's centre and the cells' pitch, in device pixels; columns, rows, the copy you are in, 1 while it takes the others' dots; how many times you have fallen through its drain
+vec2 gCenter; vec4 gGS, gKB, gCellE, gHK, gCW, gQD, gBH, gGX, gWrap; vec3 gKP; float gKStep, gDepth; ivec2 gCell;
+vec4 oneAt(int i, int row){ return texelFetch(uOne, ivec2(i, row), 0); }
+int oneIdx(vec2 c){ vec2 k = mod(c, uOne1.xy) + 0.5; return int(k.y)*int(uOne1.x) + int(k.x); }   // the copy in cell c, counted round the torus
+int oneNb(int k){ return oneIdx(vec2(gCell) + vec2(k % 3 - 1, k/3 - 1)); }                        // its neighbour k, row by row down the screen, as inkUp and heartUp lay them out
+float gInkN(int k){ return oneAt(oneNb(k), 2).z; } float gHP(int k){ return oneAt(oneNb(k), 2).w; } float gHL(int k){ return oneAt(oneNb(k), 3).x; } vec4 gHR(int k){ return oneAt(oneNb(k), 4); } vec4 gHE(int k){ return oneAt(oneNb(k), 5); }
+` + src;                                               // put first in the display's own source (COMMON comes before it), so every function below can read the globals
+  src = cut(src, 'void main(){', `bool oneTry(int i, vec2 fcw, float lpx){   // would copy i, drawn by itself, keep this pixel? Its centre, its lattice, whether it is the copy you are in, then the three tests a copy asks: big enough to see, inside its cell and margin, its own dot
+  vec4 a = oneAt(i, 0); bool sel = i == int(uOne1.z); gCenter = a.xy; gGS = vec4(uGS.xy, a.zw); gCW = vec4(uCW.xyz, sel ? uCW.w : -uCW.w); gWrap = sel && uOne1.w > 0. ? vec4(uWrap.xy, 1e3, 1e3) : uWrap;
+  if (gWrap.z*uS < 2.5*lpx) return false;
+  vec2 w = fcw - gCenter; w -= gWrap.xy*floor(w/gWrap.xy + 0.5); vec2 q0 = w/uS; if (abs(q0.x) > gWrap.z || abs(q0.y) > gWrap.w) return false;   // as main counts it
+  float take; bool own = dotOwn(q0, fcw, take), taken = take < abs(gCW.w); return gCW.w >= 0. ? own || taken : own && !taken; }
+void oneSet(int i){   // the rest of copy i's numbers, once its pixel is found
+  vec4 b = oneAt(i, 1), c = oneAt(i, 2), d = oneAt(i, 3); bool sel = i == int(uOne1.z); gCell = ivec2(d.yz + 0.5);
+  gKB = vec4(b.x, uKB.yzw); gKP = vec3(b.y, uKP.yz); gQD = vec4(uQD.xy, b.z, uQD.w); gKStep = b.w; gBH = vec4(uBH.xy, c.x, uBH.w); gGX = vec4(uGX.xyz, c.y);
+  gCellE = vec4(uCellE.xy, d.yz); gHK = vec4(uHK.x, sel ? uHK.y : 0., uHK.zw); gDepth = sel ? uOne2.x : 0.; }
+void main(){`);
+  return cut(src, 'vec2 fcw = fc;', `vec2 fcw = fc;
+  { vec2 cf = (fcw - uOne0.xy)/uOne0.zw*vec2(1., -1.), n = floor(cf + 0.5), s = vec2(cf.x < n.x ? -1. : 1., cf.y < n.y ? -1. : 1.); int got = -1;   // the copy under this pixel, or a neighbour across the edge it leans to, whichever keeps its dot here; else the copy you are in, while it takes the others'
+    if (uWrap.z*uS >= 2.5*lpx) {                       // every copy but a taking one is this size: too small to see here, and only that one can keep the pixel
+      for (int k = 0; k < 4; k++) { int i = oneIdx(n + vec2(k & 1, k >> 1)*s); if (oneTry(i, fcw, lpx)) { got = i; break; } }
+      for (int k = 0; k < 9 && got < 0; k++) { vec2 e = vec2(k % 3 - 1, k/3 - 1); if (e.x == -s.x || e.y == -s.y) { int i = oneIdx(n + e); if (oneTry(i, fcw, lpx)) got = i; } } }   // far out in the lens the wall's coordinates are so large that which way a pixel leans is lost: the cells on the other side too
+    if (got < 0 && uOne1.w > 0. && oneTry(int(uOne1.z), fcw, lpx)) got = int(uOne1.z);
+    if (got < 0) discard; oneSet(got); }
+ `);
+}
+if (RCON === 'grid' && FS.display.includes('dotOwn')) FS.displayOne = oneVariant(FS.display);
 const P = Object.fromEntries(Object.keys(FS).map((k) => [k, program(k)]));
 gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
 gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+if (P.displayOne) { gl.useProgram(P.displayOne.p); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, 1, 1); gl.blendFunc(gl.ONE, gl.ONE);   // one pixel through displayOne at load, plain and added: the GPU builds its pipelines now, not on the first frame of the first fall
+  for (const add of [false, true]) { add ? gl.enable(gl.BLEND) : gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); }
 
 function texture(filter){
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -1501,18 +1546,21 @@ function inkUp(u, t){                                 // a copy's cell and how d
 const NORIP = [];
 const HEARTP = new Float32Array(9), HEARTL = new Float32Array(9);
 const HEARTR = new Float32Array(36), HEARTE = new Float32Array(36);   /* in soft light: each one's ripple clock, ripple height, soft corners, seed; its edge's glow, how close its rings sit, its room */   /* each one's place in the loop, and its light (the palpitating body's is a little more) */
+function bodyVals(n, k, P, L, R, E){                  /* one body's numbers for the clip, written at slot k: where in the loop it is, its light, and in soft light its ripple and its edge (heartUp, oneDraw) */
+  const p = n.hb || 0; P[k] = p - Math.floor(p); L[k] = (n.lt ?? 1)*(1 - TUNE.dim*(n.ink || 0));
+  if (SOFT_ON) { const i = n.vi ?? (n.vi = grid.hearts.indexOf(n)), sw = 5*p, x = n.lxs ?? 0.5;   /* the clip swells five times a turn: the swell is the beat a body shows, and a ripple leaves on every second one */
+    R.set([(sw % 1024)*SOFT_RIP, 0.55 + 1.1*x, SOFT_VOICE[Math.floor(kh(i*3.1 + 0.7)*SOFT_VOICE.length)], 100*kh(i*5.3 + 0.2)], 4*k);   /* a ring as high as its heart's value on the map, eased: a steady heart sends one height, chaos no two alike */
+    E.set([Math.exp(-3.2*(sw - Math.floor(sw)))*(0.4 + 0.6*x), SOFT_GRAIN[Math.floor(kh(i*2.3 + 0.1)*SOFT_GRAIN.length)], SOFT_ROOM0 + (SOFT_ROOM1 - SOFT_ROOM0)*kh(i*7.7 + 0.9), 0], 4*k); }
+}
+const heartShow = (t) => [heart.a, TUNE.wide/HEART_FILL, 1, Math.max(0, Math.min(3, Math.log2(HEART_PX/(TUNE.wide/HEART_FILL*2*t.hh*view.dpr))))];   /* uHB: how much of the body shows (none until the clip is in, then it fades in), its square in cell heights, its light, the clip's mip level */
+const heartEdge = (t) => { const Rb = TUNE.wide*t.hh/t.S; return [Math.max(0.11, SOFT_EDGE*HOLE*(BH || 1)/Rb), 1.5/(TUNE.wide*t.hh*view.dpr), Rb]; };   /* uHK's x, z, w: the hole's edge (at EDGE drain radii, never inside the clip's own black core) and a pixel, in ball radii, and a ball's radius in basin units */
 function heartUp(u, t, sel){                          /* the clip for one copy: where in the loop it and its eight neighbours are (row by row down the screen, as inkUp); sel: the copy you are in or going into */
   if (!u['uHP[0]']) return;
   const c = grid.cr, rows = GRID_N/c, x = t.hi % c, y = Math.floor(t.hi/c), w = (v, n) => ((v % n) + n) % n;
-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const n = grid.hearts[w(y + dy, rows)*c + w(x + dx, c)], p = n.hb || 0, k = (dy + 1)*3 + dx + 1; HEARTP[k] = p - Math.floor(p); HEARTL[k] = (n.lt ?? 1)*(1 - TUNE.dim*(n.ink || 0));
-    if (SOFT_ON) { const i = n.vi ?? (n.vi = grid.hearts.indexOf(n)), sw = 5*p, x = n.lxs ?? 0.5;   /* the clip swells five times a turn: the swell is the beat a body shows, and a ripple leaves on every second one */
-      HEARTR.set([(sw % 1024)*SOFT_RIP, 0.55 + 1.1*x, SOFT_VOICE[Math.floor(kh(i*3.1 + 0.7)*SOFT_VOICE.length)], 100*kh(i*5.3 + 0.2)], 4*k);   /* a ring as high as its heart's value on the map, eased: a steady heart sends one height, chaos no two alike */
-      HEARTE.set([Math.exp(-3.2*(sw - Math.floor(sw)))*(0.4 + 0.6*x), SOFT_GRAIN[Math.floor(kh(i*2.3 + 0.1)*SOFT_GRAIN.length)], SOFT_ROOM0 + (SOFT_ROOM1 - SOFT_ROOM0)*kh(i*7.7 + 0.9), 0], 4*k); } }
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) bodyVals(grid.hearts[w(y + dy, rows)*c + w(x + dx, c)], (dy + 1)*3 + dx + 1, HEARTP, HEARTL, HEARTR, HEARTE);
   gl.uniform1fv(u['uHP[0]'], HEARTP); if (u['uHL[0]']) gl.uniform1fv(u['uHL[0]'], HEARTL);
-  if (SOFT_ON && u['uHR[0]']) { const Rb = TUNE.wide*t.hh/t.S;   /* a ball's radius in basin units; the hole's edge sits at EDGE drain radii, never inside the clip's own black core */
-    gl.uniform4fv(u['uHR[0]'], HEARTR); gl.uniform4fv(u['uHE[0]'], HEARTE); gl.uniform4f(u.uHK, Math.max(0.11, SOFT_EDGE*HOLE*(BH || 1)/Rb), sel ? grid.deep : 0, 1.5/(TUNE.wide*t.hh*view.dpr), Rb); }   /* y: how deep you are in this body (gridTick), 0 on the wall, 1 inside, more for each fall through its drain */
-  /* how much of the body shows: none until the clip is in (the wall keeps its water, and keeps it if the clip never comes), then it fades in */
-  if (sel) grid.body = heart.a; gl.uniform4f(u.uHB, heart.a, TUNE.wide/HEART_FILL, 1, Math.max(0, Math.min(3, Math.log2(HEART_PX/(TUNE.wide/HEART_FILL*2*t.hh*view.dpr)))));
+  if (SOFT_ON && u['uHR[0]']) { const [x, z, w] = heartEdge(t); gl.uniform4fv(u['uHR[0]'], HEARTR); gl.uniform4fv(u['uHE[0]'], HEARTE); gl.uniform4f(u.uHK, x, sel ? grid.deep : 0, z, w); }   /* y: how deep you are in this body (gridTick), 0 on the wall, 1 inside, more for each fall through its drain */
+  if (sel) grid.body = heart.a; gl.uniform4f(u.uHB, ...heartShow(t));   /* the wall keeps its water until the clip is in, and keeps it if the clip never comes */
 }
 function heartLoad(){                                 /* the atlas: all 125 frames of the 24 fps clip, 12 by 12, one grey channel (2026-12-01: was 64, every other frame, which at half pace played 6 frames a second and read as a pulsing dissolve) */
   const t = heart.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([0]));
@@ -1555,7 +1603,36 @@ function sameWater(u, wall){                          // for the checks (__basin
   for (let i = 0; i < a.length; i += 4) { worst = Math.max(worst, Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (b[i] + b[i + 1] + b[i + 2] > 24) lit++; }
   const done = grid.same.done; grid.same = null; done({ worst, lit:+(4*lit/a.length).toFixed(3), fall:!!grid.fall });   // worst: the largest difference in any channel, in grey levels of 255; lit: the share of the frame that shows something
 }
-function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once per copy, each over its cell and a margin beyond it, with its own heart; in the margin a copy keeps only the dots that are its own, on one lattice of dots about 5.5 screen pixels apart
+function copyLattice(t, d){                           // a copy's lattice of dots: a whole number to its cell each way, so it runs on unbroken from copy to copy; and where it starts, a quarter pixel off the cells' edges
+  const pit = Math.max(5.5, 2*BX*t.S*d/QN), Nx = Math.max(2, Math.round(2*t.hw*d/pit)), Ny = Math.max(2, Math.round(2*t.hh*d/pit)), gsx = Nx*BX*t.S/t.hw, gsy = Ny*BY*t.S/t.hh;
+  return { Nx, Ny, gsx, gsy, offX:Nx*(t.u + 0.5) - gsx/2 + LATTICE_OFF_PX*Nx/(2*t.hw*d), offY:Ny*(0.5 - t.v) - gsy/2 + LATTICE_OFF_PX*Ny/(2*t.hh*d) };
+}
+const copyTwist = (h) => BH*(0.9 + (0.15 + 0.3*kh(Math.floor(h.nb/32) + 0.5))*Math.sin(6.28318*((h.nb % 32) + h.bt/h.bl)/32));   // uBH.z: the hole's twist, breathing once a phrase on this copy's own heart
+const copyRows = (h) => Math.floor(h.nb/32) % 991;   // uGX.w: on the wall the rows of letters re-read once a phrase: every second beat was a jump
+const ONE_ROWS = 6, ONEP = new Float32Array(GRID_N), ONEL = new Float32Array(GRID_N), ONER = new Float32Array(4*GRID_N), ONEE = new Float32Array(4*GRID_N), ONED = new Float32Array(4*ONE_ROWS*GRID_N);
+let oneTex = null;
+function oneDraw(u, kin, mips, kh0, kh1, kh3){         // a fall or a pull in one pass (displayOne): each copy's numbers into a texture, a texel a copy and a row each; what every copy shares as uniforms; one draw over the screen
+  const d = view.dpr, g = grid.g, c = grid.cr, own = grid.tiles.filter((t) => t.own), t0 = own.find((t) => t.hi === 0), L = copyLattice(t0, d), M = t0.m;
+  const row = (r, i, v) => ONED.set(v, 4*(r*GRID_N + i));
+  for (const t of own) { const i = t.hi, h = grid.hearts[i], Li = copyLattice(t, d); bodyVals(h, i, ONEP, ONEL, ONER, ONEE);
+    row(0, i, [t.cx*d, (view.h - t.cy)*d, Li.offX, Li.offY]); row(1, i, [h.ph, h.dub, h.steps, simTime - h.stepAt]); row(2, i, [copyTwist(h), copyRows(h), h.ink || 0, ONEP[i]]);
+    row(3, i, [ONEL[i], i % c, Math.floor(i/c), 0]); row(4, i, ONER.subarray(4*i, 4*i + 4)); row(5, i, ONEE.subarray(4*i, 4*i + 4)); }
+  gl.activeTexture(gl.TEXTURE0 + unit);               // made on the unit bind is about to use, so no other texture's binding is taken
+  if (!oneTex) { oneTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, oneTex);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, GRID_N, ONE_ROWS, 0, gl.RGBA, gl.FLOAT, null); }
+  bind(u.uOne, oneTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, GRID_N, ONE_ROWS, gl.RGBA, gl.FLOAT, ONED);
+  gl.uniform4f(u.uOne0, t0.cx*d, (view.h - t0.cy)*d, 2*t0.hw*d, 2*t0.hh*d); gl.uniform4f(u.uOne1, c, GRID_N/c, grid.sel, kin > 0 ? 1 : 0); gl.uniform4f(u.uOne2, grid.zt ? grid.depth : 0, 0, 0, 0);
+  gl.uniform1f(u.uS, t0.S*d); gl.uniform4f(u.uCW, t0.hw/t0.S, t0.hh/t0.S, M/t0.S, kin); gl.uniform2f(u.uGW, L.Nx*g.c, L.Ny*g.r); gl.uniform4f(u.uGS, L.gsx, L.gsy, 0, 0);
+  gl.uniform4f(u.uWrap, view.w*grid.Z*d, view.h*grid.Z*d, (t0.hw + M)/t0.S, (t0.hh + M)/t0.S); gl.uniform4f(u.uLat, 0, 0, 0, 0);
+  gl.uniform4f(u.uKH, kh0, kh1, mips ? Math.log2(dye.read.w/(t0.S*d)) : -99, kh3); gl.uniform4f(u.uKB, 0, kq.amp, simTime, K*kq.clear); gl.uniform3f(u.uKP, 0, 0, 0); ripUp(u, NORIP);
+  gl.uniform1f(u.uInkSeed, INK_SEED); gl.uniform4f(u.uCellE, t0.hw/t0.S, t0.hh/t0.S, 0, 0);
+  if (u.uHB) { grid.body = heart.a; gl.uniform4f(u.uHB, ...heartShow(t0)); if (SOFT_ON && u.uHK) { const [x, z, w] = heartEdge(t0); gl.uniform4f(u.uHK, x, grid.deep, z, w); } }
+  if (QD > 0 || BH > 0) { gl.uniform4f(u.uQD, L.gsx, Math.max(0, Math.log2(dye.read.w*2*BX/L.gsx)), 0, QD); gl.uniform4f(u.uBH, HOLE*BH*(1 - plugAmt), 0.082*BH*(1 - plugAmt), 0, 0.11*QD);
+    if (QD > 0) gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/L.gsx*t0.S*d))), 0.9*drainAmt, 0); }
+  gl.scissor(0, 0, canvas.width, canvas.height); draw(null);
+}
+function gridDraw(u, mips, kh0, kh1, kh3, one){       // one: a fall or a pull, in one pass (oneDraw, with displayOne bound by render). Else the display drawn once per copy, each over its cell and a margin beyond it, with its own heart; in the margin a copy keeps only the dots that are its own, on one lattice of dots about 5.5 screen pixels apart
   bodyIs('deep', !!(grid.zt || grid.z > 0.02 || grid.fall || grid.melt));   // the name and the way out step back while you are inside a copy or melting away
   const d = view.dpr; gridLayout(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
   const fl = gridLens(), bent = fl, g = grid.g, Z = grid.Z, kin = kss(0.25, 0.85, grid.e)*(grid.fall && fl ? 1 - fl.round : 1);
@@ -1565,12 +1642,14 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
   if (probe) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); } gl.uniform1f(u.uOwn, probe ? 1 : 0);   // kin: how far in you are: 1, the copy you are in is the whole screen; a fall bends the others back into view
   if (fl) { gl.uniform4f(u.uLens, fl.x*d, (view.h - fl.y)*d, fl.m*d*d, 1); gl.uniform1f(u.uRound, fl.round); }
   let lat = null; const wrapIt = fl, tiles = wrapIt ? grid.tiles.filter((t) => t.own) : grid.tiles;   // a fall's lens finds a copy's torus repeats itself (uWrap)
-  if ((!fl || (Number.isFinite(fl.m) && !fl.gone)) && !(grid.melt && !grid.melt.keep && grid.melt.p >= 1)) for (const t of tiles) {   /* melted all the way: only the field (and, back from the about page before the clip is in, never the wall's old water) */   // at the singularity, no copy at all
+  const copies = (!fl || (Number.isFinite(fl.m) && !fl.gone)) && !(grid.melt && !grid.melt.keep && grid.melt.p >= 1);
+  if (copies && one) oneDraw(u, kin, mips, kh0, kh1, kh3);
+  else if (copies) for (const t of tiles) {   /* melted all the way: only the field (and, back from the about page before the clip is in, never the wall's old water) */   // at the singularity, no copy at all
     const sel = t.own && t.hi === grid.sel, whole = sel && kin > 0, M = t.m;
     if (!sel && kin >= 1) continue;
     if (!bent && !whole && (t.x1 + M < 0 || t.x0 - M > view.w || t.y1 + M < 0 || t.y0 - M > view.h)) continue;
     const takes = bent && sel && kin > 0, box = !bent ? null : takes ? [0, 0, view.w, view.h] : lensBox(fl, t); if (bent && !box) continue;   /* takes: at the end of a fall the copy you land in takes the others' dots one by one, and must be drawn wherever they were: past its own cell, over the whole screen. Cut at its cell, each dot it took went dark, a black strip that grew at the screen's edge and was gone in one frame when the fall ended */
-    const h = grid.hearts[t.hi], pit = Math.max(5.5, 2*BX*t.S*d/QN), Nx = Math.max(2, Math.round(2*t.hw*d/pit)), Ny = Math.max(2, Math.round(2*t.hh*d/pit)), gsx = Nx*BX*t.S/t.hw, gsy = Ny*BY*t.S/t.hh;   // a whole number of dots to a cell, each way: the lattice runs on unbroken from copy to copy
+    const h = grid.hearts[t.hi], { Nx, Ny, gsx, gsy, offX, offY } = copyLattice(t, d);
     const cut = (box) => { const x0 = Math.max(0, Math.floor(box[0]*d)), y0 = Math.max(0, Math.floor((view.h - box[3])*d)); gl.scissor(x0, y0, Math.min(canvas.width, Math.ceil(box[2]*d)) - x0, Math.min(canvas.height, Math.ceil((view.h - box[1])*d)) - y0); };
     if (bent) { cut(box); gl.uniform4f(u.uWrap, wrapIt ? view.w*Z*d : 1e9, wrapIt ? view.h*Z*d : 1e9, takes ? 1e3 : (t.hw + M)/t.S, takes ? 1e3 : (t.hh + M)/t.S); }
     else if (whole) gl.scissor(0, 0, canvas.width, canvas.height);
@@ -1578,7 +1657,7 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
       const sw = Math.min(canvas.width, Math.ceil((t.x1 + M)*d)) - x0, sh = Math.min(canvas.height, Math.ceil((view.h - t.y0 + M)*d)) - y0; if (sw <= 0 || sh <= 0) continue;   // a copy with no pixels on screen
       gl.scissor(x0, y0, sw, sh); }
     gl.uniform2f(u.uCenter, t.cx*d, (view.h - t.cy)*d); gl.uniform1f(u.uS, t.S*d);
-    gl.uniform4f(u.uCW, t.hw/t.S, t.hh/t.S, M/t.S, sel ? kin : -kin); gl.uniform2f(u.uGW, Nx*g.c, Ny*g.r); const offX = Nx*(t.u + 0.5) - gsx/2 + LATTICE_OFF_PX*Nx/(2*t.hw*d), offY = Ny*(0.5 - t.v) - gsy/2 + LATTICE_OFF_PX*Ny/(2*t.hh*d); gl.uniform4f(u.uGS, gsx, gsy, offX, offY);   // the lattice sits a quarter pixel off the cells' edges: an edge that falls on a row of pixel centres (a screen an odd number of pixels high) left that row to rounding, some of its pixels drawn by two copies and some by none
+    gl.uniform4f(u.uCW, t.hw/t.S, t.hh/t.S, M/t.S, sel ? kin : -kin); gl.uniform2f(u.uGW, Nx*g.c, Ny*g.r); gl.uniform4f(u.uGS, gsx, gsy, offX, offY);   // the lattice sits a quarter pixel off the cells' edges: an edge that falls on a row of pixel centres (a screen an odd number of pixels high) left that row to rounding, some of its pixels drawn by two copies and some by none
     if (wrapIt) gl.uniform4f(u.uLat, 0, 0, 0, 0);   // which dot of the lattice a pixel lies in is asked once for the whole wall (uLat, from the first copy drawn) and each copy only counts on from there in whole dots (uLatN):
     else { const ax = gsx/(2*BX*t.S*d), ay = gsy/(2*BY*t.S*d), bx = (BX - t.cx/t.S)/(2*BX)*gsx + offX, by = (BY - (view.h - t.cy)/t.S)/(2*BY)*gsy + offY;
       if (!lat) lat = [ax, ay, bx, by];              // each copy working it out from its own centre could round a pixel on a dot's edge two ways, and a pixel was then drawn by two copies
@@ -1587,8 +1666,8 @@ function gridDraw(u, mips, kh0, kh1, kh3){            // the display drawn once 
     gl.uniform4f(u.uKB, h.ph, kq.amp, simTime, K*kq.clear); gl.uniform3f(u.uKP, h.dub, 0, 0); ripUp(u, NORIP); inkUp(u, t);   // the wall's beats are kwave's crests: the one basin's ripple rings are not drawn here
     heartUp(u, t, sel);
     if (QD > 0 || BH > 0) { gl.uniform4f(u.uQD, gsx, Math.max(0, Math.log2(dye.read.w*2*BX/gsx)), h.steps, QD); gl.uniform1f(u.uKStep, simTime - h.stepAt); gl.uniform1f(u.uDepth, grid.zt && t.hi === grid.sel ? grid.depth : 0);
-      gl.uniform4f(u.uBH, HOLE*BH*(1 - plugAmt), 0.082*BH*(1 - plugAmt), BH*(0.9 + (0.15 + 0.3*kh(Math.floor(h.nb/32) + 0.5))*Math.sin(6.28318*((h.nb % 32) + h.bt/h.bl)/32)), 0.11*QD);
-      if (QD > 0) gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/gsx*t.S*d))), 0.9*drainAmt, Math.floor(h.nb/32) % 991); }   // on the wall the rows of letters re-read once a phrase: every second beat was a jump
+      gl.uniform4f(u.uBH, HOLE*BH*(1 - plugAmt), 0.082*BH*(1 - plugAmt), copyTwist(h), 0.11*QD);
+      if (QD > 0) gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/gsx*t.S*d))), 0.9*drainAmt, copyRows(h)); }
     draw(null); }
   if (grid.melt && !probe) { const k = grid.melt.keep, o = k ? keepHole(k) : aboutHole(view.w, view.h), a = ease5(grid.melt.p);   // the field of dots, flat, once over the whole wall, coming up as the bodies go (added to them): round the body that stays (which is the wall's own: uBk2.w under 0, the field draws none), or, on the way back, the about page's own field with its body. uLens2 with a mass past everything: the shader's field pass draws all of it, unturned
     if (a > 0.003) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.scissor(0, 0, canvas.width, canvas.height); gl.uniform4f(u.uLens2, 0, 0, 1e12, 1); gl.uniform1f(u.uTw, 0); gl.uniform4f(u.uBk, a, o.P*d, d, o.E*d); gl.uniform4f(u.uBk2, o.x*d, o.y*d, o.r*d, k ? -1 : HEART_ON ? heart.a : 0); draw(null); gl.uniform4f(u.uBk, 0, 0, 0, 0); gl.uniform4f(u.uLens2, 0, 0, 0, 0); gl.disable(gl.BLEND); } }
@@ -1815,36 +1894,44 @@ function render(){
   if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
   if (grid && !(SOFT_ON && grid.fall)) waveStep();     // ?r=grid: the wall's sheet of water steps first; in soft light no fall draws it (the body stays, never the dotted water it showed in), so a fall skips it and the sheet begins again, still, as the fall ends
   if (lat) latStep();                                  // ?r=field: the lattice steps first, then the water is drawn over it
-  blow(); const d = view.dpr, u = use(P.display); bind(u.uDye, dye.read.tex); gl.uniform4fv(u['uBub[0]'], BUB); gl.uniform1fv(u['uBs[0]'], BS);
-  gl.uniform2f(u.uCenter, view.cx*d, (view.h-view.cy)*d); gl.uniform2f(u.uRes, pw, ph); gl.uniform1f(u.uS, view.S*d);
-  gl.uniform2f(u.uCursor, hand.x*d, (view.h-hand.y)*d); gl.uniform1f(u.uCursorOn, hand.on ? 1 : 0);
-  gl.uniform2f(u.uTapQ, TAP[0]-0.5, TAP[1]-0.5); gl.uniform1f(u.uTime, K > 0 ? kq.t : simTime);
-  gl.uniform1f(u.uGlass, GLASS); gl.uniform1f(u.uHold, holdAmt); gl.uniform1f(u.uGrip, grip); gl.uniform1f(u.uWater, water); gl.uniform1f(u.uPlug, plugAmt); gl.uniform1f(u.uDrip, drip);
-  gl.uniform4fv(u['uRQ[0]'], RQ); gl.uniform1f(u.uRN, rn);
+  const one = !!(P.displayOne && grid && !NAV && (gridLayout(), gridLens()));   // a fall or a pull: every copy in one pass (oneDraw)
+  blow(); const d = view.dpr;
   const mips = kOn('2') || kOn('4') || kOn('8');                   // ?k: the hole's far copies and the soft water are read from smaller copies of the picture
-  if (mips) { gl.generateMipmap(gl.TEXTURE_2D); gl.bindSampler(0, kMip); }
-  if (K > 0) { gl.uniform4f(u.uKH, kOn('2') ? (0.03 + 0.11*kq.e)*(1 - plugAmt) : 0, kq.e*(0.55 + 0.25*Math.sin(simTime*0.11)), mips ? Math.log2(dye.read.w/(view.S*d)) : -99, 2.2*kq.e*kq.soft);
-    gl.uniform4f(u.uKB, kq.ph, kq.amp, simTime, K*kq.clear); gl.uniform3f(u.uKP, kq.dub, 0, 0);
-    if (RCON) { ripUp(u, kq.rip); orbUp(u, kq.orb); if (sync) syncUp(u); } else {   // ?r=<concept>: the ripples packed; the beats' values; the hearts
-    for (let i = 0; i < NR; i++) { const e = kq.rip[i]; RA[i] = e ? simTime - e[0] : -1; RM[i] = e ? e[1] : 0; RO[2*i] = e ? e[2] : 0; RO[2*i + 1] = e ? e[3] : 0; }
-    gl.uniform1fv(u['uRA[0]'], RA); gl.uniform1fv(u['uRM[0]'], RM); gl.uniform2fv(u['uRO[0]'], RO); }
-    gl.uniform1f(u.uRP, kq.rp); gl.uniform1f(u.uKI, kOn('7') ? kq.e : 0);
-    // 8: the second face surfaces when it will, for a few seconds or longer, never on a timer
-    gl.uniform1f(u.uKF, kOn('8') ? KF*(1 - kq.clear)*kss(0.45, 0.95, kNoise(simTime/9 + 3.1)) : 0); gl.uniform1f(u.uKFm, KFACE ? 1 : 0); if (KV > 0) gl.uniform2f(u.uKVf, kq.fold, KV*kq.dr); if (KW > 0) gl.uniform1f(u.uKW, KW); gl.uniform1f(u.uKT, kq.lean); gl.uniform1f(u.uKE, KE);
-    if (QD > 0 || BH > 0) { gl.uniform4f(u.uQD, QN, Math.max(0, Math.log2(dye.read.w*2*BX/QN)), kq.steps, QD);   // the dots step on the heart: lub and dub
-      gl.uniform4f(u.uBH, HOLE*BH*(1 - plugAmt), 0.082*BH*(1 - plugAmt), BH*(0.9 + (0.15 + 0.3*kh(Math.floor(kq.nb/32) + 0.5))*Math.sin(6.28318*((kq.nb % 32) + kq.bt/kq.bl)/32)), 0.11*QD);   // the twist breathes once a phrase, deeper in some than others
-      gl.uniform1f(u.uKStep, simTime - kq.stepAt);
-      const nowH = performance.now(), dtH = Math.min(0.1, (nowH - (hg.t || nowH))/1000); hg.t = nowH;   // the hand's pull eases in and out: a little while it hovers, more while it is in the water
-      hg.a += ((hand.on ? 0.35 + 0.65*holdAmt : 0) - hg.a)*(1 - Math.exp(-dtH/0.3));
-      gl.uniform4f(u.uHG, hand.u - 0.5, hand.v - 0.5, 0.030*BH*hg.a, 0.022);
-      if (HEART_ON && u.uHA) { if (!heart.tex) heartLoad(); heart.a = heart.at ? (heart.quick ? 1 : kss(0, 1, (performance.now() - heart.at)/2500)) : 0;   /* quick: back from the about page (meltBack) the clip is there at once, not faded in over 2.5 s: that page's body was whole a frame ago, and here it dipped and came back */ bind(u.uHA, heart.tex); }
-      if (QD > 0) { if (!gx.tex) gx.tex = gxAtlas(); gxLine(); bind(u.uGA, gx.tex); gl.uniform4fv(u['uGC[0]'], gx.codes);   // the glyphs: the atlas read at the size of one cell on screen; the rows re-rolled every other beat, on the heart
-        gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/QN*view.S*view.dpr))), 0.9*drainAmt, Math.floor(kq.nb/2) % 991); } } }   // 8: up for a few seconds in every 22
-  if (lat) bind(u.uL, lat.read.tex);
-  if (grid && wave.a) { bind(u.uWf, wave.a.tex); gl.uniform2f(u.uWN, wave.w, wave.h); gl.uniform2f(u.uWC, grid.g.c, grid.g.r); }
-  const wall = () => gridDraw(u, mips, kOn('2') ? (0.03 + 0.11*kq.e)*(1 - plugAmt) : 0, kq.e*(0.55 + 0.25*Math.sin(simTime*0.11)), 2.2*kq.e*kq.soft);
-  if (grid) wall(); else draw(null);                 // ?r=grid: once per copy
-  if (grid && grid.same && !grid.probe) sameWater(u, wall);
+  const setup = (prog) => { const u = use(prog);      // the display's uniforms for this frame, on the program drawing it (and again on the other, for the check that compares them: __basin.oneSame)
+    bind(u.uDye, dye.read.tex); gl.uniform4fv(u['uBub[0]'], BUB); gl.uniform1fv(u['uBs[0]'], BS);
+    gl.uniform2f(u.uCenter, view.cx*d, (view.h-view.cy)*d); gl.uniform2f(u.uRes, pw, ph); gl.uniform1f(u.uS, view.S*d);
+    gl.uniform2f(u.uCursor, hand.x*d, (view.h-hand.y)*d); gl.uniform1f(u.uCursorOn, hand.on ? 1 : 0);
+    gl.uniform2f(u.uTapQ, TAP[0]-0.5, TAP[1]-0.5); gl.uniform1f(u.uTime, K > 0 ? kq.t : simTime);
+    gl.uniform1f(u.uGlass, GLASS); gl.uniform1f(u.uHold, holdAmt); gl.uniform1f(u.uGrip, grip); gl.uniform1f(u.uWater, water); gl.uniform1f(u.uPlug, plugAmt); gl.uniform1f(u.uDrip, drip);
+    gl.uniform4fv(u['uRQ[0]'], RQ); gl.uniform1f(u.uRN, rn);
+    if (mips) { gl.generateMipmap(gl.TEXTURE_2D); gl.bindSampler(0, kMip); }
+    if (K > 0) { gl.uniform4f(u.uKH, kOn('2') ? (0.03 + 0.11*kq.e)*(1 - plugAmt) : 0, kq.e*(0.55 + 0.25*Math.sin(simTime*0.11)), mips ? Math.log2(dye.read.w/(view.S*d)) : -99, 2.2*kq.e*kq.soft);
+      gl.uniform4f(u.uKB, kq.ph, kq.amp, simTime, K*kq.clear); gl.uniform3f(u.uKP, kq.dub, 0, 0);
+      if (RCON) { ripUp(u, kq.rip); orbUp(u, kq.orb); if (sync) syncUp(u); } else {   // ?r=<concept>: the ripples packed; the beats' values; the hearts
+      for (let i = 0; i < NR; i++) { const e = kq.rip[i]; RA[i] = e ? simTime - e[0] : -1; RM[i] = e ? e[1] : 0; RO[2*i] = e ? e[2] : 0; RO[2*i + 1] = e ? e[3] : 0; }
+      gl.uniform1fv(u['uRA[0]'], RA); gl.uniform1fv(u['uRM[0]'], RM); gl.uniform2fv(u['uRO[0]'], RO); }
+      gl.uniform1f(u.uRP, kq.rp); gl.uniform1f(u.uKI, kOn('7') ? kq.e : 0);
+      // 8: the second face surfaces when it will, for a few seconds or longer, never on a timer
+      gl.uniform1f(u.uKF, kOn('8') ? KF*(1 - kq.clear)*kss(0.45, 0.95, kNoise(simTime/9 + 3.1)) : 0); gl.uniform1f(u.uKFm, KFACE ? 1 : 0); if (KV > 0) gl.uniform2f(u.uKVf, kq.fold, KV*kq.dr); if (KW > 0) gl.uniform1f(u.uKW, KW); gl.uniform1f(u.uKT, kq.lean); gl.uniform1f(u.uKE, KE);
+      if (QD > 0 || BH > 0) { gl.uniform4f(u.uQD, QN, Math.max(0, Math.log2(dye.read.w*2*BX/QN)), kq.steps, QD);   // the dots step on the heart: lub and dub
+        gl.uniform4f(u.uBH, HOLE*BH*(1 - plugAmt), 0.082*BH*(1 - plugAmt), BH*(0.9 + (0.15 + 0.3*kh(Math.floor(kq.nb/32) + 0.5))*Math.sin(6.28318*((kq.nb % 32) + kq.bt/kq.bl)/32)), 0.11*QD);   // the twist breathes once a phrase, deeper in some than others
+        gl.uniform1f(u.uKStep, simTime - kq.stepAt);
+        const nowH = performance.now(), dtH = Math.min(0.1, (nowH - (hg.t || nowH))/1000); hg.t = nowH;   // the hand's pull eases in and out: a little while it hovers, more while it is in the water
+        hg.a += ((hand.on ? 0.35 + 0.65*holdAmt : 0) - hg.a)*(1 - Math.exp(-dtH/0.3));
+        gl.uniform4f(u.uHG, hand.u - 0.5, hand.v - 0.5, 0.030*BH*hg.a, 0.022);
+        if (HEART_ON && u.uHA) { if (!heart.tex) heartLoad(); heart.a = heart.at ? (heart.quick ? 1 : kss(0, 1, (performance.now() - heart.at)/2500)) : 0;   /* quick: back from the about page (meltBack) the clip is there at once, not faded in over 2.5 s: that page's body was whole a frame ago, and here it dipped and came back */ bind(u.uHA, heart.tex); }
+        if (QD > 0) { if (!gx.tex) gx.tex = gxAtlas(); gxLine(); bind(u.uGA, gx.tex); gl.uniform4fv(u['uGC[0]'], gx.codes);   // the glyphs: the atlas read at the size of one cell on screen; the rows re-rolled every other beat, on the heart
+          gl.uniform4f(u.uGX, gx.n, Math.max(0, Math.log2(48/(2*BX/QN*view.S*view.dpr))), 0.9*drainAmt, Math.floor(kq.nb/2) % 991); } } }   // 8: up for a few seconds in every 22
+    if (lat) bind(u.uL, lat.read.tex);
+    if (grid && wave.a) { bind(u.uWf, wave.a.tex); gl.uniform2f(u.uWN, wave.w, wave.h); gl.uniform2f(u.uWC, grid.g.c, grid.g.r); }
+    return u; };
+  const u = setup(one ? P.displayOne : P.display);
+  const wall = (u, one) => gridDraw(u, mips, kOn('2') ? (0.03 + 0.11*kq.e)*(1 - plugAmt) : 0, kq.e*(0.55 + 0.25*Math.sin(simTime*0.11)), 2.2*kq.e*kq.soft, one);
+  if (grid) wall(u, one); else draw(null);           // ?r=grid: once per copy, or in a fall in one pass
+  if (grid && grid.same && !grid.probe) sameWater(u, () => wall(u, one));
+  if (grid && grid.oneSame && !grid.probe) { const shot = () => { const px = new Uint8Array(4*canvas.width*canvas.height); gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };   // for the checks: this frame in one pass, then copy by copy, and how far the two pictures part
+    if (one) { const A = shot(); wall(setup(P.display), false); const B = shot(); let worst = 0, off = 0; for (let i = 0; i < A.length; i += 4) { const e = Math.max(Math.abs(A[i] - B[i]), Math.abs(A[i + 1] - B[i + 1]), Math.abs(A[i + 2] - B[i + 2])); if (e > worst) worst = e; if (e > 2) off++; }
+      const done = grid.oneSame; grid.oneSame = null; done({ worst, off:4*off/A.length, f:grid.fall ? +(grid.fall.s/grid.fall.T).toFixed(3) : null }); } }   // worst: the largest difference in any channel, in grey levels of 255; off: the share of pixels more than 2 levels apart (far out in a fall a few dozen in millions part by rounding at a dot's edge)
   if (mips) gl.bindSampler(0, null);
 }
 
@@ -1888,6 +1975,7 @@ if (grid) Object.defineProperties(window.__basin, { tap:{ value:(x, y) => gridTa
  melt:{ get: () => { const f = grid.melt, a = f ? ease5(f.p) : 0, k = f && f.keep, out = grid.hearts.map((h) => h.out ?? 0); return { p:f ? +f.p.toFixed(3) : null, v:f ? f.v : 0, bodies:+(1 - out.reduce((x, y) => x + y, 0)/out.length).toFixed(3), lit:out.filter((o) => o < 0.5).length, field:+a.toFixed(3), bent:!!gridLens(), keep:k ? { i:k.hi, lit:+(1 - out[k.hi]).toFixed(3), ...keepHole(k) } : null, hole:WAY_OUT ? aboutHole(view.w, view.h) : null }; } },   // for the checks: the melt to the about page (p: 0 the wall, 1 the field; null, none), the bodies' mean light and how many are over half lit, how much of the field shows, whether any lens bends the wall, the body that stays (which, its light, and its hole as the field holds it), and the about page's own hole as the piece draws it on the way back
   sync:{ get: () => gridSync() }, own:{ value:(mid) => new Promise((done) => { grid.probe = { mid:!!mid, done }; }) },   // own, for the checks: the darkest and brightest pixel of one probe frame (128 and 128 when every dot is drawn once); mid: on the way into a copy
   same:{ value:() => new Promise((done) => { grid.same = { done }; }) },   // for the checks: is the water left out only where no dot shows it? (sameWater)
+  oneSame:{ value:() => new Promise((done) => { grid.oneSame = done; }) },   // for the checks: is the one pass the same picture as the copies drawn one by one? (resolves on the next frame drawn in one pass)
   beats:{ value:(secs, dt = 1/60) => { const out = []; for (let s = 0, k = 0; s < secs; s += dt, k++) { simTime += dt; gridHearts(dt); if (k % 30 === 0) out.push(+gridSync().toFixed(2)); } return out; } },   // for the checks: the hearts alone, run ahead; how in step they were, twice a second. It moves the page's clock on with them, so a check calls it last
 
   way:{ get: () => ({ in:!!bodyHas.in, hint:!!(bodyHas.in && bodyHas.hint), door:!!bodyHas.door, found:grid.found, learned:grid.learned, inT:+grid.inT.toFixed(2), out:PULL_OUT, reach:PULL_REACH, arc:{ a:+grid.arc.a.toFixed(3), th:+grid.arc.th.toFixed(3), r:Math.round(grid.arc.r) } }) },   // for the checks: the way out as the page tells it (settled inside, the hint up, the surface button up, left by your own hand, a pull has got you out, seconds inside), where a pull lets go and may begin, and the arc
