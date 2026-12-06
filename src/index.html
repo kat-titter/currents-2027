@@ -381,10 +381,12 @@ void main(){
     float j = floor(k) + 1., sp = exp2(j - k); vec2 s = t*kt, id = floor(s/(P*exp2(j)) + 0.5), ds = s - id*P*exp2(j), th = t*inversesqrt(tt);   // sp: how far apart this level's dots lie on the screen, in pitches: 1 to 2
     float dr = dot(ds, th); vec2 dp = th*(dr/kr) + (ds - dr*th)/kt;   // from the dot's place behind the lens back to the screen: a round dot, however the lens squeezes
     float w = ain;   // in soft light (2026-12-05) the far field is no longer dots: the light they stood for, as a film, the one the bodies' lace lies on, so the fall keeps one style; its dots made a grey moire of their own
-    ${SOFT_ON ? 'float sa = 0.9*k; th = mat2(cos(sa), sin(sa), -sin(sa), cos(sa))*th;   /* in soft light the film turns as it nears the point, one arm wound in for each doubling: space twisting inside out round it */' : ''}
     float v = vnoise(th*2.3 + vec2(0.9*k, 0.31*k)), lw = 0.45 + 0.55*clamp(2.2*lum(textureLod(uDye, C + vec2(0.17, 0.12), 4.).rgb + textureLod(uDye, C - vec2(0.17, 0.12), 4.).rgb), 0., 1.);   // as bright as the water is, in slow curved fronts that the fall carries through
     float r = 0.9 + 0.8*v;
-    o = vec4(${SOFT_ON ? 'BONE' : 'pearl(0.23*k + 0.6*v)'}*(0.12 + 0.88*v*v)*lw*uFar.w*w*${SOFT_ON ? '0.3' : 'smoothstep(r + 0.6, r - 0.6, length(dp))'}, 1.); return; }   // in soft light the dots' share of the screen, spread as a film (a dot 1.7 px across in a pitch of 3.6 to 7 px covers about a fifth)
+    ${SOFT_ON ? `{ float lr = log2(sqrt(tt)/(40.*P)), ph = atan(th.y, th.x) + 1.1*lr + 0.45*uTime + 0.35*sin(0.7*lr), yy = smoothstep(-.22, .22, sin(ph));   /* in soft light the film is a yin and yang wound round the point: one light lobe and one dark, a single arm of a spiral that turns 1.1 rad each time the distance doubles and tapers as it goes, so light and dark answer each other (many even bands read as fabric being twisted). It is laid by the distance on the screen and turns 0.45 rad a second: wound by the lens's own depth, which races through a fall, a spot swapped light and dark several times a second and 38% of the screen flashed */
+      float eye = exp(-pow(fract(0.5*lr + 0.25) - 0.5, 2.)/.006);   /* and in each lobe, once a turn, a small eye of the other */
+      v = mix(mix(.04, 1., yy), mix(1., .04, yy), eye*.85)*(.85 + .3*v); }` : ''}
+    o = vec4(${SOFT_ON ? 'BONE' : 'pearl(0.23*k + 0.6*v)'}*(0.12 + 0.88*v*v)*lw*uFar.w*w*${SOFT_ON ? '0.42' : 'smoothstep(r + 0.6, r - 0.6, length(dp))'}, 1.); return; }   // in soft light the dots' share of the screen, spread as a film (a dot 1.7 px across in a pitch of 3.6 to 7 px covers about a fifth)
   if (uBk.x > 0.) {   // the back of the fabric, drawn once over the inside of the corner's ring (gridDraw): the plain lattice of dots the about page opens on (about.html field(), at its first frame: the same pitch,
     // the same swells of light, the same hole bending the dots behind it), turned about the corner's mass by uTw/m, which at the ring is the wall's own turn uTw*m. uBk: how present, the pitch, pixels to a point, the hole's Einstein radius; uBk2: the hole (from the top left), its dark radius
     vec2 t = gl_FragCoord.xy - uLens2.xy; float m = uLens2.z/max(dot(t, t), 1e-3), w = smoothstep(1.0, 1.4, m)*uBk.x; if (w < 0.003) discard;
@@ -1457,14 +1459,16 @@ function gridOut(slow){                               // back up to the wall; a 
   if (grid.fall) { if (grid.fall.to === 0) return; grid.fall.v = grid.fall.s < 0.5*grid.fall.T ? -3 : 3; grid.fall.out = 1; return; }   // already on the way out; else back up the way it came, or on out, whichever is nearer
   if (!grid.zt) return;
   if (!slow) grid.found = true;                      // by your own hand (a pull, Escape, two fingers, the surface button): the wall's question is answered, and stays unasked. Floated up after half a minute alone, it is asked again
-  if (grid.climb == null && grid.zc < 0.05) { grid.fall = fallBegin(grid.home.cx, grid.home.cy, 0); gridCursor(); return; }   // out the way you came in: through the drain, and the far side is the wall. Only a pull to the rim still rises (the hand's own climb)
+  if (grid.climb == null && grid.zc < 0.05) { grid.fall = fallBegin(grid.home.cx, grid.home.cy, 0); gridCursor(); return; }   // out the way you came in: through the drain, and the far side is the wall
+  if (grid.climb != null && SOFT_ON) { const F = fallBegin(grid.home.cx, grid.home.cy, 0), want = gridLens()?.m ?? 0;   // a pull that got out falls out the same way (2026-12-05: the rise let go of the copy's edges and read as a zoom out), from where the pull's bend has got to: the fall starts at the point where its lens is as strong as the pull's
+    for (F.s = 0; F.s < 0.4*F.T && fallLens(F).m < want; F.s += F.T/400); grid.fall = F; grid.climb = null; grid.drag = null; gridCursor(); return; }
   grid.climb = null; grid.drag = null;               // a pull under way ends; its stretch eases off by itself as you rise, so the camera and the lens both stay continuous
   grid.zt = 0; grid.depth = 0; grid.slow = slow ? 1 : 0; gridCursor();
 }
 function gridCursor(x, y){ canvas.style.cursor = grid.fall || grid.melt ? 'none' : x !== undefined && cornerZone(x, y) ? 'pointer' : grid.climb != null ? 'grabbing' : !grid.zt || (x !== undefined && gridDrain(x, y)) ? 'zoom-in' : 'default'; }
-if (grid) {                                           // on the wall a tap goes in; inside, a tap on the drain falls through, a pull from the drain to the rim climbs out (Esc or two fingers too); a press held elsewhere reaches into the water every copy shares
+if (grid) {                                           // on the wall a tap goes in; inside, a tap on the drain falls through, a pull from the drain toward the rim falls back out (Esc or two fingers too); a press held elsewhere reaches into the water every copy shares
   canvas.style.cursor = 'zoom-in'; let dn = null; const downs = new Map();
-  canvas.setAttribute('aria-label', 'Forty-eight basins seen from above, one water and one dream, each beating to a heart a step further from order. Tap one to go in. Inside, tap the drain to fall through it: space folds inside out round you, down to one point, and opens again on the same basin. To climb out, pull from the drain toward the rim, press Escape, or use the Surface button. Press and hold to reach into the water they share.');
+  canvas.setAttribute('aria-label', 'Forty-eight basins seen from above, one water and one dream, each beating to a heart a step further from order. Tap one to go in. Inside, tap the drain to fall through it: space folds inside out round you, down to one point, and opens again on the same basin. To fall back out, pull from the drain toward the rim, press Escape, or use the Surface button. Press and hold to reach into the water they share.');
   const rim = (x, y) => { const c = { cx:view.w/2, cy:view.h/2 }, dx = x - c.cx, dy = y - c.cy, L = Math.hypot(dx, dy) || 1; return 0.92*Math.min(view.w/2/Math.max(1e-3, Math.abs(dx/L)), view.h/2/Math.max(1e-3, Math.abs(dy/L))); };   // how far the rim is that way
   canvas.addEventListener('pointerdown', (ev) => { grid.idle = 0; downs.set(ev.pointerId, performance.now());
     if (downs.size === 2 && [...downs.values()].every((t) => performance.now() - t < 300)) { gridOut(); dn = null; return; }   // two fingers: out
@@ -1639,7 +1643,7 @@ function gridTick(dt){                                // the camera's state, onc
   }
   grid.z = Math.max(0, Math.min(1, grid.z + Math.sign(grid.zt - grid.z)*dt/(grid.slow ? 2.6 : 0.9)));   // in and out; floated up, slowly
   if (!grid.zt && !grid.z) grid.slow = 0;
-  if (!grid.climbHold) grid.zc += (Math.pow(grid.climb ?? 0, 1.5) - grid.zc)*(1 - Math.exp(-dt/(grid.climb != null ? 0.12 : 0.35)));   // the pull lags the hand; let go, and the basin slides back in
+  if (!grid.climbHold && !grid.fall) grid.zc += (Math.pow(grid.climb ?? 0, 1.5) - grid.zc)*(1 - Math.exp(-dt/(grid.climb != null ? 0.12 : 0.35)));   // the pull lags the hand; let go, and the basin slides back in. In a fall it holds where it was (a pull that got out falls from its stretch), and the fall's middle sets it to 0
   grid.idle = grid.fall || grid.climbHold || hand.down ? 0 : grid.idle + dt;   // a hand held still is not alone
   if (grid.zt && grid.idle > 30 && !grid.fall && grid.climb == null) gridOut(true);   // left alone half a minute, the water floats you back up to the wall
   const inside = !!grid.zt && !grid.fall, A = grid.arc, pulling = grid.climb != null;   // inside: settled in a copy, no fall under way
@@ -1809,7 +1813,7 @@ function blow(){
 function render(){
   const pw = Math.round(view.w*view.dpr), ph = Math.round(view.h*view.dpr);
   if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
-  if (grid) waveStep();                                // ?r=grid: the wall's sheet of water steps first
+  if (grid && !(SOFT_ON && grid.fall)) waveStep();     // ?r=grid: the wall's sheet of water steps first; in soft light no fall draws it (the body stays, never the dotted water it showed in), so a fall skips it and the sheet begins again, still, as the fall ends
   if (lat) latStep();                                  // ?r=field: the lattice steps first, then the water is drawn over it
   blow(); const d = view.dpr, u = use(P.display); bind(u.uDye, dye.read.tex); gl.uniform4fv(u['uBub[0]'], BUB); gl.uniform1fv(u['uBs[0]'], BS);
   gl.uniform2f(u.uCenter, view.cx*d, (view.h-view.cy)*d); gl.uniform2f(u.uRes, pw, ph); gl.uniform1f(u.uS, view.S*d);
