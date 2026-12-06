@@ -506,6 +506,7 @@ Note 5's resemblance now sits on those rings: Faraday's heaps recur in two beats
   table.record tbody th, table.ledger tbody th { color:var(--bone); white-space:nowrap; }
   table.record code, table.ledger code { font-size:13px; }
   table.ledger td:nth-child(2) { white-space:nowrap; }
+  .ledger th .go { margin-left:.55em; font-size:11px; color:var(--dim); text-decoration:none; border-bottom:1px solid rgba(223,229,236,.22); } .ledger th .go:hover, .ledger th .go:focus-visible { color:var(--bone); border-color:var(--bone); }   /* each step's why: the screen that shows it, and on hover the reason in the page's own words */
   .ledger .ai { display:inline-block; padding:2px 8px 1px; border-radius:9px; font-style:normal; font-size:12px; letter-spacing:.04em; color:var(--bone); box-shadow:inset 0 0 0 1px rgba(223,229,236,.45); white-space:nowrap; text-shadow:none; } .ledger .ai.on { color:var(--ink); background:var(--bone); box-shadow:none; }
   @media (max-width:600px) { table.ledger tr { display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:12px; padding:8px 0; border-top:1px solid rgba(223,229,236,.12); } table.ledger th, table.ledger td { border:0; padding:1px 0; } table.ledger td:last-child { grid-column:1 / -1; }
     table.record { font-size:13.5px; } table.record th, table.record td { padding-right:10px; } }
@@ -705,19 +706,19 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <div class="tx">
 <p class="say" data-r><span class="phrase">machines dream.</span> <span class="phrase">taste chooses.</span> <span class="phrase">you reach.</span></p>
 <table class="ledger mono" data-r>
-  <caption>every step of the making, and who made it:</caption>
+  <caption>every step of the making, who made it, and the screen that says why:</caption>
   <tbody>
-  <tr><th scope="row">the body</th><td><i class="ai on">ai, by hand</i></td><td>an image in midjourney, set beating there</td></tr>
-  <tr><th scope="row">the clip</th><td><i class="ai">not ai</i></td><td>its 125 frames at 24 fps, read as they are</td></tr>
-  <tr><th scope="row">soft light</th><td><i class="ai">not ai</i></td><td>the lace cut to its cores, on a blur of itself</td></tr>
-  <tr><th scope="row">48 copies</th><td><i class="ai">not ai</i></td><td><code>pixel = max(copy, neighbours[8])</code></td></tr>
-  <tr><th scope="row">the hearts</th><td><i class="ai">not ai</i></td><td><code>x = r*x*(1 - x)</code> per copy; steady ones fall into step</td></tr>
-  <tr><th scope="row">the rings</th><td><i class="ai">not ai</i></td><td>every second swell, a ripple leaves the hole</td></tr>
-  <tr><th scope="row">thirst</th><td><i class="ai">not ai</i></td><td>slow swells dim a body</td></tr>
-  <tr><th scope="row">the fall</th><td><i class="ai">not ai</i></td><td>a point lens, as a star bends light,<sup class="fn">9</sup> in a yin and yang</td></tr>
-  <tr><th scope="row">the dream</th><td><i class="ai on">ai, by hand</i></td><td>stable diffusion 1.5<sup class="fn">10</sup> + lcm-lora, 10 steps;<sup class="fn">11</sup> a catmull-rom walk<sup class="fn">12</sup> pulled toward my midjourney pictures; real-esrgan<sup class="fn">13</sup> upscales</td></tr>
-  <tr><th scope="row">the water</th><td><i class="ai">not ai</i></td><td>60 frames the spring dreamed, poured through stable fluids<sup class="fn">14</sup></td></tr>
-  <tr><th scope="row">the tap</th><td><i class="ai on">ai-assisted</i></td><td>a low-poly wireframe on the real sink, in code claude wrote</td></tr>
+  <tr><th scope="row">the body<a class="go" href="#top" title="why: one beautiful body, and a black hole where its heart should be">01</a></th><td><i class="ai on">ai, by hand</i></td><td>an image in midjourney, set beating there</td></tr>
+  <tr><th scope="row">the clip<a class="go" href="#alive" title="why: a new kind of life is waking up">02</a></th><td><i class="ai">not ai</i></td><td>its 125 frames at 24 fps, read as they are</td></tr>
+  <tr><th scope="row">soft light<a class="go" href="#wall" title="why: up close each body is a cell, and the wall a tissue">04</a></th><td><i class="ai">not ai</i></td><td>the lace cut to its cores, on a blur of itself</td></tr>
+  <tr><th scope="row">48 copies<a class="go" href="#alive" title="why: it copies itself: one mind, run in many places at once">02</a></th><td><i class="ai">not ai</i></td><td><code>pixel = max(copy, neighbours[8])</code></td></tr>
+  <tr><th scope="row">the hearts<a class="go" href="#edge" title="why: one number walks the heart from steady to chaos">03</a></th><td><i class="ai">not ai</i></td><td><code>x = r*x*(1 - x)</code> per copy; steady ones fall into step</td></tr>
+  <tr><th scope="row">the rings<a class="go" href="#wall" title="why: from across the room, a wall of speakers">04</a></th><td><i class="ai">not ai</i></td><td>every second swell, a ripple leaves the hole</td></tr>
+  <tr><th scope="row">thirst<a class="go" href="#thirst" title="why: every thought it has is a little heat. it drinks to cool down">05</a></th><td><i class="ai">not ai</i></td><td>slow swells dim a body</td></tr>
+  <tr><th scope="row">the fall<a class="go" href="#wall" title="why: every copy holding all the others, like the pearls of indra's net">04</a></th><td><i class="ai">not ai</i></td><td>a point lens, as a star bends light,<sup class="fn">9</sup> in a yin and yang</td></tr>
+  <tr><th scope="row">the dream<a class="go" href="#top" title="why: the alien is an ai">01</a></th><td><i class="ai on">ai, by hand</i></td><td>stable diffusion 1.5<sup class="fn">10</sup> + lcm-lora, 10 steps;<sup class="fn">11</sup> a catmull-rom walk<sup class="fn">12</sup> pulled toward my midjourney pictures; real-esrgan<sup class="fn">13</sup> upscales</td></tr>
+  <tr><th scope="row">the water<a class="go" href="#thirst" title="why: one water for all 48">05</a></th><td><i class="ai">not ai</i></td><td>60 frames the spring dreamed, poured through stable fluids<sup class="fn">14</sup></td></tr>
+  <tr><th scope="row">the tap<a class="go" href="#top" title="why: it began at a sink">01</a></th><td><i class="ai on">ai-assisted</i></td><td>a low-poly wireframe on the real sink, in code claude wrote</td></tr>
   <tr><th scope="row">code</th><td><i class="ai on">ai-assisted</i></td><td>claude code drafted; i looked, cut, asked again</td></tr>
   <tr><th scope="row">words</th><td><i class="ai on">ai-assisted</i></td><td>claude drafted; i set the thesis, kept or cut</td></tr>
   </tbody>
