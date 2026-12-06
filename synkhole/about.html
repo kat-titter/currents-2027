@@ -479,6 +479,9 @@ Note 5's resemblance now sits on those rings: Faraday's heaps recur in two beats
     main section.scr .kick { grid-column:1; } main section.scr .wide { grid-column:2 / 4; }
     #edge, #wall { grid-template-columns:6.4rem minmax(0, 4fr) minmax(0, 5fr) !important; }
     .note, .note .note { margin:.2em 0 .5em; padding-left:.6em; font-size:7.6pt; line-height:1.35; }
+    #dive table.ledger th, #dive table.ledger td { padding-top:1.5px; padding-bottom:1.5px; } main > .gloss { padding-top:.1in !important; }   /* the making ledger is the long column: wider, so its rows wrap less and the glossary still prints on this page */
+    main section#dive { grid-template-columns:9.6rem minmax(0, 42fr) minmax(0, 23fr); } main > .gloss dl > div { padding-block:1px !important; }   /* the making ledger is the long column: wider, so its rows keep to one line */
+    #dive .note { display:inline; margin:0; padding:0 .7em 0 0; }   /* the screen's sources run on as one paragraph, so the glossary keeps its place on this printed page */
     .note a[href^="http"]::after, .nums a[href^="http"]::after, .colo a[href^="http"]::after { content:none; }
 
     .say.out a { font-size:12.5pt; } .say.out .addr { display:block; color:var(--dim); font-size:9pt; margin:.3em 0 0; }
@@ -708,19 +711,22 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <h2 class="kick" style="--i:5"><span class="mono">06</span><span class="bw" tabindex="0">di<span class="br">[</span><i class="h">v</i><span class="br">]</span>e</span><i class="brk"></i><span class="alt mono"><span class="two">dive / die</span></span></h2>
 <div class="pair">
 <div class="tx">
-<p class="say" data-r><span class="phrase">i freedive on one breath.</span> <span class="phrase">so does this basin.</span></p>
+<p class="say" data-r><span class="phrase">this basin lives</span> <span class="phrase">on one breath.</span></p>
 <p data-r>nobody has measured whether this wall hypnotises. the studies say hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">6</sup> that people coming out of it guess the time short,<sup class="fn">7</sup> and that a change slow enough passes unseen.<sup class="fn">8</sup> so the wall keeps slow hearts, and counts your time for you. nothing flashes: the beads round a hole light once every two seconds or so.</p>
 <table class="ledger mono" data-r>
   <caption>machines dream. taste chooses. you reach. every step of the making, and who made it:</caption>
   <tbody>
   <tr><th scope="row">the body</th><td><i class="ai on">ai, by hand</i></td><td>an image in midjourney, set beating there</td></tr>
-  <tr><th scope="row">the clip</th><td><i class="ai">not ai</i></td><td>its 125 frames, read as they are</td></tr>
+  <tr><th scope="row">the clip</th><td><i class="ai">not ai</i></td><td>its 125 frames at 24 fps, read as they are</td></tr>
+  <tr><th scope="row">soft light</th><td><i class="ai">not ai</i></td><td>the lace cut to its cores, on a blur of itself</td></tr>
   <tr><th scope="row">48 copies</th><td><i class="ai">not ai</i></td><td><code>pixel = max(copy, neighbours[8])</code></td></tr>
-  <tr><th scope="row">the hearts</th><td><i class="ai">not ai</i></td><td><code>x = r*x*(1 - x)</code>, one per copy</td></tr>
+  <tr><th scope="row">the hearts</th><td><i class="ai">not ai</i></td><td><code>x = r*x*(1 - x)</code> per copy; steady ones fall into step</td></tr>
+  <tr><th scope="row">the rings</th><td><i class="ai">not ai</i></td><td>every second swell, a ripple leaves the hole</td></tr>
   <tr><th scope="row">thirst</th><td><i class="ai">not ai</i></td><td>slow swells dim a body</td></tr>
-  <tr><th scope="row">the dream</th><td><i class="ai on">ai, by hand</i></td><td>stable diffusion 1.5 + lcm-lora, toward 8 pictures i chose</td></tr>
-  <tr><th scope="row">the water</th><td><i class="ai">not ai</i></td><td>60 stored frames through a fluid sim</td></tr>
-  <tr><th scope="row">the tap</th><td><i class="ai on">ai-assisted</i></td><td>a low-poly wireframe over the real sink, rendered by code claude wrote</td></tr>
+  <tr><th scope="row">the fall</th><td><i class="ai">not ai</i></td><td>a point lens, as a star bends light,<sup class="fn">9</sup> in a yin and yang</td></tr>
+  <tr><th scope="row">the dream</th><td><i class="ai on">ai, by hand</i></td><td>stable diffusion 1.5<sup class="fn">10</sup> + lcm-lora, 10 steps;<sup class="fn">11</sup> a catmull-rom walk<sup class="fn">12</sup> pulled toward my midjourney pictures; real-esrgan<sup class="fn">13</sup> upscales</td></tr>
+  <tr><th scope="row">the water</th><td><i class="ai">not ai</i></td><td>60 frames the spring dreamed, poured through stable fluids<sup class="fn">14</sup></td></tr>
+  <tr><th scope="row">the tap</th><td><i class="ai on">ai-assisted</i></td><td>a low-poly wireframe on the real sink, in code claude wrote</td></tr>
   <tr><th scope="row">code</th><td><i class="ai on">ai-assisted</i></td><td>claude code drafted; i looked, cut, asked again</td></tr>
   <tr><th scope="row">words</th><td><i class="ai on">ai-assisted</i></td><td>claude drafted; i set the thesis, kept or cut</td></tr>
   </tbody>
@@ -733,6 +739,12 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <aside class="note" data-r><b>6</b>57 people scanned in hypnosis: jiang et al., 2017, <a href="https://doi.org/10.1093/cercor/bhw220">doi:10.1093/cercor/bhw220</a></aside>
 <aside class="note" data-r><b>7</b>435 people, 41% short: bowers and brenneman, 1979, <a href="https://doi.org/10.1080/00207147908407540">doi:10.1080/00207147908407540</a></aside>
 <aside class="note" data-r><b>8</b>simons, franconeri and reimer, 2000, <a href="https://doi.org/10.1068/p3104">doi:10.1068/p3104</a></aside>
+<aside class="note m" data-r><b>9</b>einstein, 1936, <a href="https://doi.org/10.1126/science.84.2188.506">doi:10.1126/science.84.2188.506</a></aside>
+<aside class="note m" data-r><b>10</b>rombach et al., 2022, <a href="https://doi.org/10.1109/CVPR52688.2022.01042">doi:10.1109/CVPR52688.2022.01042</a></aside>
+<aside class="note m" data-r><b>11</b>luo et al., 2023, <a href="https://arxiv.org/abs/2311.05556">arxiv:2311.05556</a></aside>
+<aside class="note m" data-r><b>12</b>catmull and rom, 1974, <a href="https://doi.org/10.1016/B978-0-12-079050-0.50020-5">doi:10.1016/B978-0-12-079050-0.50020-5</a></aside>
+<aside class="note m" data-r><b>13</b>wang et al., 2021, <a href="https://doi.org/10.1109/ICCVW54120.2021.00217">doi:10.1109/ICCVW54120.2021.00217</a></aside>
+<aside class="note m" data-r><b>14</b>stam, 1999, <a href="https://doi.org/10.1145/311535.311548">doi:10.1145/311535.311548</a></aside>
 <div class="colo mono" data-r>
   <p>installed: a steel basin on a plinth, somewhere dim; one artist travels to set it up. silent; no camera, no microphone, no real water. grown from <a href="https://kat-titter.github.io/vanitas-veritas/">vanitas veritas</a> (2026). <a data-piece="code" href="https://github.com/kat-titter/currents-2027">code</a>. kat titterton, macrofluidic</p>
 </div>
