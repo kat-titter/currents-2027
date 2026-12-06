@@ -51,7 +51,7 @@ if (THIRST) {                                                       // the drift
     const a = pick(hrt, new RegExp(`\\b${k}:([\\d.]+)`)), b = pick(idx, new RegExp(`\\bHEART_${name} = ([\\d.]+)`)); need(a !== null && a === b, `the clip's ${name}: about.html HEART.${k} is ${a}, index.html HEART_${name} is ${b}`); }
   // the soft light's numbers too (index.html SOFT_*, about.html SOFT): the about page's figures draw each body in the wall's light from its copy
   const sft = (abt.match(/^const SOFT = \{.*$/m) || [''])[0];
-  for (const k of ['THIN', 'ROOM0', 'ROOM1', 'FILM', 'SOFT', 'CAP', 'RIP', 'KR', 'VOICE', 'GRAIN']) {
+  for (const k of ['RISE', 'THIN', 'ROOM0', 'ROOM1', 'FILM', 'SOFT', 'CAP', 'RIP', 'KR', 'VOICE', 'GRAIN']) {
     const a = pick(sft, new RegExp(`\\b${k}:(\\[[^\\]]*\\]|[\\d.]+)`)), b = pick(idx, new RegExp(`\\bSOFT_${k} = '?(\\[[^\\]]*\\]|[\\d.]+)'?`)); need(a !== null && a === b, `the soft light's ${k}: about.html SOFT.${k} is ${a}, index.html SOFT_${k} is ${b}`); }
   { const a = pick(hrt, /STEEL:\[([^\]]+)\]/), b = pick(idx, /HSTEEL = vec3\(([^)]+)\)/); need(a !== null && a === b, `the body's steel: about.html has ${a}, index.html ${b}`); }
   need(!OLD.length, `about.html still tells the daily thirst in ${OLD.length} places the drift has made untrue: ${OLD.map((w) => `"${w}"`).join(', ')}`);
@@ -272,7 +272,7 @@ try {
     need(mid.twice <= 16, `on the way into a copy ${mid.twice} pixels are drawn by two copies at ${mid.kin} of the way (up to 16 of ${mid.of} are let pass: through the lens the bent lattice can land on a pixel's centre, and rounding gives that pixel to both)`);
     console.log('borders ', JSON.stringify({ wall:own, goingIn:mid }));
     // the hearts: 30 minutes run ahead (__basin.beats; it moves the page's clock, so it stays last). Neighbours must fall into step and then slip out of it again, and every heart must keep beating
-    const STALL = 1200;                                              // beats in 30 minutes below which a heart has stalled: 0.67 a second, where the slowest rests at 0.87
+    const STALL = 1200;                                              // beats in 30 minutes below which a heart has stalled: 0.67 a second, where the slowest rests near 0.77
     const hs = await js(`(() => { const g = __basin.hearts.grid, n0 = g.hearts.map((h) => h.nb), s = __basin.beats(1800), nb = g.hearts.map((h, i) => h.nb - n0[i]), up = s.findIndex((v) => v > 0.55);
       let lockings = 0, on = false; for (const v of s) { if (!on && v > 0.55) { on = true; lockings++; } else if (on && v < 0.3) on = false; }
       return { lo:Math.min(...s), hi:Math.max(...s), slipsAfterLock:up >= 0 && s.slice(up).some((v) => v < 0.3), lockings, least:Math.min(...nb), most:Math.max(...nb), alive:__basin.thirst.beating,
