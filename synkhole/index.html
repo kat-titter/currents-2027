@@ -139,17 +139,19 @@ const WAVE_GLINT = 0.25;   // how much brighter the water standing on a rim make
 const HEART_ON = (new URLSearchParams(location.search).get('r') || 'grid') === 'grid' && new URLSearchParams(location.search).get('wall') !== 'water';
 /* the clip's numbers. The about page keeps a copy (its HEART), and node src/check.mjs --thirst fails when the two part.
    DIA: a ball's width in copy heights; FILL: the share of its atlas frame the ball fills; NF frames, AN to a side, PX each; LOOP seconds a turn at a beat of BL seconds;
-   DIM: the most of its light a wholly dry body would lose; PACE: how fast the wall plays the clip (half: the clip swells five times a loop, once a second, which read as blinking; at half, a swell every two seconds);
+   DIM: the most of its light a wholly dry body would lose; PACE: how fast the wall plays the clip (at 1 it swells five times a loop, once a second, which read as blinking; at half, every two seconds, still a screensaver; now about every 4.4 s);
+   FOLLOW: how strongly a heart's beat length sets its body's pace (1: in step with it; 0.5, the square root, kept the bodies near one tempo); XPACE: how far its heart's value on the map moves that pace, either way, so chaos shows in the body's tempo;
    the palpitation, one body at a time: SLIP, HURRY: how far under and over its own pace that body runs, each for PAL_S seconds, eased over SLIP_S seconds; GLOW: how much lighter it is meanwhile, SHADE: how much of their light the eight bodies round it give up, so it stands in a pool of shade and is found at a glance;
    REST: seconds the wall keeps before another body may take one; F0: the frame the about page's first body stands on as it opens (the melt to that page draws it there too) */
-const HEART_DIA = 1.38, HEART_FILL = 0.9, HEART_NF = 125, HEART_AN = 12, HEART_PX = 416, HEART_LOOP = 5.2, HEART_BL = 1.07, HEART_DIM = 0.45, HEART_PACE = 0.5, HEART_SLIP = 1.6, HEART_HURRY = 0.8, HEART_SLIP_S = 1.2, HEART_PAL_S = 3, HEART_GLOW = 0.5, HEART_SHADE = 0.25, HEART_REST = 4, HEART_F0 = 3.24, HEART_BODY = 4.2;
+const swellLight = (f) => f < SOFT_RISE ? kss(0, SOFT_RISE, f) : Math.exp(-3.2*(f - SOFT_RISE)/(1 - SOFT_RISE));   // the ring of beads through one swell, f 0 to 1: up over RISE, then fading
+const HEART_DIA = 1.38, HEART_FILL = 0.9, HEART_NF = 125, HEART_AN = 12, HEART_PX = 416, HEART_LOOP = 5.2, HEART_BL = 1.07, HEART_DIM = 0.45, HEART_PACE = 0.28, HEART_FOLLOW = 1, HEART_XPACE = 0.2, HEART_SLIP = 1.6, HEART_HURRY = 0.8, HEART_SLIP_S = 1.2, HEART_PAL_S = 3, HEART_GLOW = 0.5, HEART_SHADE = 0.25, HEART_REST = 4, HEART_F0 = 3.24, HEART_BODY = 4.2;
 /* the body in soft light (2026-12-05), the wall's look by default; ?look=clip draws the clip as it was before. Each body is the clip's lace cut to its cores over a faint film of itself out of focus, and gives up some of its light by its own edge,
    so black stands between bodies. Its hole is a speaker: on every second swell of the clip a ripple leaves the hole's edge, bends the lace it crosses and gathers a little light on its crest; the ring of beads on the edge lights on each swell.
    THIN: how much of a strand's soft flank is cut (the lace's low threshold goes from 0.05 to 0.05 + 0.37 THIN); ROOM0, ROOM1: the share of its light a body gives up by its own edge, dealt per body between the two, so the wall's edges are not all one brightness;
    FILM: the out-of-focus copy under the lace; SOFT: how far toward the water's own light; EDGE: the hole's edge, in drain radii (HOLE), so the hole drawn is the drain a tap falls into, at 1.53 times its radius: 0.21 ball radii, the picked look's hole, and never inside the clip's own dark core (0.19 ball radii, 1.4 drain radii, measured);
-   CAP: the hole's edge in ball radii where a body is drawn alone, as the about page draws its one (a string, for the shaders); RIP: ripples a swell; BEND: how far a ripple moves the lace, in ball radii; GAIN: how much light a crest gathers; KR: rings to a ball radius, times 2 pi; VOICE: a ripple's soft corners, GRAIN: how close its rings sit, both dealt per body */
+   RISE: the part of a swell the ring of beads takes to light (at once, it blinked), then it fades over the rest; CAP: the hole's edge in ball radii where a body is drawn alone, as the about page draws its one (a string, for the shaders); RIP: ripples a swell; BEND: how far a ripple moves the lace, in ball radii; GAIN: how much light a crest gathers; KR: rings to a ball radius, times 2 pi; VOICE: a ripple's soft corners, GRAIN: how close its rings sit, both dealt per body */
 const SOFT_ON = HEART_ON && new URLSearchParams(location.search).get('look') !== 'clip';
-const SOFT_THIN = 0.7, SOFT_ROOM0 = 0.62, SOFT_ROOM1 = 0.82, SOFT_FILM = 0.12, SOFT_SOFT = 0.6, SOFT_EDGE = 1.53, SOFT_RIP = 0.5, SOFT_BEND = 0.014, SOFT_GAIN = 0.4, SOFT_KR = 46, SOFT_CAP = '0.21', SOFT_VOICE = [3, 3, 4, 5, 6, 7], SOFT_GRAIN = [0.82, 1, 1, 1.22];
+const SOFT_RISE = 0.3, SOFT_THIN = 0.7, SOFT_ROOM0 = 0.62, SOFT_ROOM1 = 0.82, SOFT_FILM = 0.12, SOFT_SOFT = 0.6, SOFT_EDGE = 1.53, SOFT_RIP = 0.5, SOFT_BEND = 0.014, SOFT_GAIN = 0.4, SOFT_KR = 46, SOFT_CAP = '0.21', SOFT_VOICE = [3, 3, 4, 5, 6, 7], SOFT_GRAIN = [0.82, 1, 1, 1.22];
 /* three of the tuned numbers a visitor may move, from the about page's own sliders and in the link that page writes back here:
    ?wide=<0.86 to 1.9> a body's width in copies; ?dim=<0 to 0.9> the share of its light a wholly dry body loses; ?rm=<3 to 4> where the wall's middle heart sits on the map (2026-12-01: from 3, so a visitor can tune the whole wall into order and see the screensaver) (every heart moves with it, none below 2.5 or past 4).
    __basin.tune({ wide, dim, rm }) sets them on a running wall, eased over half a second so nothing jumps; with none given the wall is as built */
@@ -161,7 +163,7 @@ const WALL_CODE = 0.5;     // on the wall, how far the dots round a drain may tu
 const WALL_SHADE = 0.3;    // on the wall, how bright the wall's own lattice shows under the lens round a drain
 const QD = K > 0 ? kNum('qd', 0) : 0, QN = Math.max(24, Math.min(256, parseInt(params.get('qn')) || 128)), BH = K > 0 ? kNum('bh', 0) : 0;
 // ?r=<2.5 to 4>: the heart's own r, the logistic map that spaces its beats, held there (3.71 with ?r=off: past the edge of chaos). Concepts for many hearts (2026-11-20: a grid of heartbeats, each with its own parameters), each a way of choosing r:
-//   ?r=grid   (in LOOK, so the bare address; not in the stone or a document unless asked) forty-eight basins, one water: along the long side r steps from order (2.9, a steady beat) into chaos (4), along the short side the pace a hair; the dots show the beats' values, so each copy's period is drawn. Tap one to go in; inside, tap the drain to fall through it, through one point, back into the same basin; pull from the drain to the rim to climb out (Esc, two fingers, or 30 s alone)
+//   ?r=grid   (in LOOK, so the bare address; not in the stone or a document unless asked) forty-eight basins, one water: along the long side r steps from order (3, a steady beat) into chaos (4), along the short side the pace a hair; the dots show the beats' values, so each copy's period is drawn. Tap one to go in; inside, tap the drain to fall through it, through one point, back into the same basin; pull from the drain to the rim to climb out (Esc, two fingers, or 30 s alone)
 //   ?r=sync   seven hearts in one basin, each its own r and pace; a ring that reaches a heart pulls its next beat early, so they drift, lock and slip; a tap is a beat too
 //   ?r=field  every dot a heart, coupled to its four neighbours (a coupled map lattice, after Kaneko); the hand is a point on the plane of r (across) and coupling (up)
 //   ?r=held   the hold is the dial: a hand in the water steadies the heart, then, the longer it stays, walks it past the edge into chaos
@@ -1275,9 +1277,9 @@ function orderStep(hs, at, dt){ const dp = hs.map((h, i) => { const o = hOrd(h.r
   hs.forEach((h, i) => { h.hb += dp[i]; }); }   // coupled phase oscillators, after Kuramoto: each loop is pulled toward its four neighbours', as strongly as both are ordered; at(i) lists heart i's neighbours
 // </order>
 const hNew = (r, seed, o) => Object.assign({ r, seed, wv:null, eps:0, bt:0, bl:1.1, lx:0.37, dub:0.16, ect:0, pend:0, post:0, nb:0, steps:0, stepAt:0, dubDone:true, ba:1, rip:[], orb:[], ph:0, pulse:0, f0:0, sus:1, tf:1, tf0:1, tapT:0, tapV:0, r0:r }, o);
-const hHz = (h) => (h.f0 ? h.f0*(1 + 0.3*Math.min(1, drainAmt/0.6)) : 0.9 + 0.4*Math.min(1, drainAmt/0.6))*(1 + 0.045*Math.sin(6.28318*((h.nb % 32) + h.bt/h.bl)/32))*(1 + 0.3*kq.tq)*(1 - 0.18*kq.under)*h.tf;
+const hHz = (h) => (h.f0 ? h.f0*(1 + 0.3*Math.min(1, drainAmt/0.6)) : GRID_HZ + 0.4*Math.min(1, drainAmt/0.6))*(1 + 0.045*Math.sin(6.28318*((h.nb % 32) + h.bt/h.bl)/32))*(1 + 0.3*kq.tq)*(1 - 0.18*kq.under)*h.tf;
 function hBeat(h, dt, rip, x0, y0, dub){              // one heart that is not the piece's own: the same beat, its own r; true on the frame it beats
-// past r = 4 (the chaos column wanders to 4.006) x can leave 0..1 and run off to minus infinity, and the heart stops for good: so it is nudged back in, as the about page's heart is
+// past r = 4 (the chaos column wanders to 4.026) x can leave 0..1 and run off to minus infinity, and the heart stops for good: so it is nudged back in, as the about page's heart is
   h.bt += dt; let beat = false;
   if (h.bt >= h.bl) { h.bt -= h.bl; h.lx = h.r*h.lx*(1 - h.lx); if (!(h.lx > 1e-6 && h.lx < 1 - 1e-6)) h.lx = 0.2 + 0.6*kh(h.nb*0.37 + h.seed); h.bl = kLaw(h)/hHz(h);
     h.nb++; h.steps++; h.stepAt = simTime; h.dubDone = false; beat = true;
@@ -1294,12 +1296,12 @@ function hBeat(h, dt, rip, x0, y0, dub){              // one heart that is not t
   return beat;
 }
 // ?r=grid (the piece's default since 2026-11-21: the grid, denser, with less text; Warhol read as evolution; insistence, repetition until beautiful, the uncanny being a slight change in x and y):
-// one heart, repeated 48 times over one water and one dream, as a lineage. Along the long side each copy is a step further along r, through 1, 2, 4 and 8 beats, today's 3.71, the window of 3, into chaos;
-// along the short side each beats a hair faster than the one before (6% end to end), so past the edge a line of identical rhythms drifts out of step, as in phase music; on the steady side the <order> block pulls them into one beat. Every copy's r also wanders a hair on its own,
+// one heart, repeated 48 times over one water and one dream, as a lineage. Along the long side each copy is a step further along r: a steady beat, then 2, then past the edge at 3.57, the piece's own 3.71, the window of 3, into chaos (six of the eight columns past the edge);
+// along the short side each beats a hair faster than the one before (12% end to end), so past the edge a line of identical rhythms drifts out of step, as in phase music; on the steady side the <order> block pulls them into one beat. Every copy's r also wanders a hair on its own,
 // so the copies at an edge of order flicker across it. Every neighbour is almost the same, never quite. No words on the page, not even under a pointer (shown, not told: no hover reveals the parameters): the about page names the axes
-const GRID_RS = [2.9, 3.2, 3.45, 3.56, 3.71, 3.83, 3.92, 4.0];
+const GRID_RS = [3.0, 3.4, 3.6, 3.65, 3.71, 3.83, 3.92, 4.0], GRID_HZ = 0.75, GRID_RJIT = 0.02;   // the columns' r; the hearts' resting rate (the one basin's is 0.9); how far each copy's own r sits off its column's, either way
 const GRID_MARGIN = 0.3;                              // how far a copy reaches past its cell, as a share of the cell's smaller half: there its dots and its neighbour's interleave. Wider, and each copy is cropped more
-const GRID_EPS = 0.5;                                 // the most a neighbour's beat can pull a heart's next beat nearer (times f squared, f how far through its own beat it is)
+const GRID_EPS = 0.25;                                // the most a neighbour's beat can pull a heart's next beat nearer (times f squared, f how far through its own beat it is)
 const gridR = (f) => { const x = f*(GRID_RS.length - 1), i = Math.min(GRID_RS.length - 2, Math.floor(x)); return GRID_RS[i] + (GRID_RS[i + 1] - GRID_RS[i])*(x - i); };
 const grid = RCON === 'grid' ? { melt:null,   /* the melt to the about page or back from it: { p, v, hold }, p 0 on the wall and 1 on that page's field */ hearts:[...Array(GRID_N)].map((_, i) => hNew(3.71, i*0.618, { wv:[], bt:1.1*kh(i + 0.6), lx:0.2 + 0.6*kh(i*1.31 + 0.2) })),   /* every heart starts at its own place in its beat */ z:0, zt:0, zc:0, climb:null, drag:null, sel:0, depth:0, deep:0, idle:0, slow:0, fall:null, fallHold:false, climbHold:false, home:null, P:null, Z:1, hover:-1,   /* z: how far into copy sel (0 wall, 1 in), zt: where it is heading, slow: floating up; zc: the pull's stretch, eased; climb: the pull as the hand has it; drag: where it began; depth: falls through this drain; idle: seconds alone; fall: {s, v, x, y}; home: sel's own tile; P: the wall's period on screen; Z: its scale */ tiles:[], cr:0, label:null, ox:0, oy:0, vx:0, vy:0, hx:null, hy:null, gh:0,
   inT:0, hintAt:null, found:false, learned:false, arc:{ a:0, th:0, r:1, won:0 } } : null;   /* the way out, told quietly: inT, seconds settled in this copy (falls not counted); hintAt, the inT at which the hint came up (null: not yet); found: you have left a copy by your own hand; learned: a pull has got you out; arc: the pull's arc (a its light, th and r where it stands, won 0 to 1 once the pull is out) */
@@ -1349,7 +1351,7 @@ function navTick(dt){
 function gridAssign(c, rows){                         // which copy steps which setting depends on the page's shape: r runs along its longer side
   const long = c >= rows, na = long ? c : rows, nb = long ? rows : c;
   grid.hearts.forEach((h, i) => { const a = long ? i % c : Math.floor(i/c), b = long ? Math.floor(i/c) : i % c;
-    h.r0 = gridR(na > 1 ? a/(na - 1) : 0.5); h.tf = h.tf0 = (1 + 0.06*(nb > 1 ? b/(nb - 1) - 0.5 : 0))*(1 + 0.05*(kh(i*0.77 + 0.4) - 0.5)); });   // and each its own pace, a hair off its row's
+    h.r0 = gridR(na > 1 ? a/(na - 1) : 0.5); h.tf = h.tf0 = (1 + 0.12*(nb > 1 ? b/(nb - 1) - 0.5 : 0))*(1 + 0.1*(kh(i*0.77 + 0.4) - 0.5)); });   // and each its own pace, a hair off its row's
   grid.cr = c; grid.hearts.forEach((h, i) => { h.ink = h.inkT = dryAt(i); });   // laid out anew, each copy starts as dry as the drift has it now, with no easing from the old layout
 }
 function gridLayout(){                                // the grid whose cells are nearest square: the body is one square clip, so square cells tile it with no black gutter between columns or rows (on a desk this is 8 x 6, the documented wall)
@@ -1561,7 +1563,7 @@ function bodyVals(n, k, P, L, R, E){                  /* one body's numbers for 
   const p = n.hb || 0; P[k] = p - Math.floor(p); L[k] = (n.lt ?? 1)*(1 - TUNE.dim*(n.ink || 0));
   if (SOFT_ON) { const i = n.vi ?? (n.vi = grid.hearts.indexOf(n)), sw = 5*p, x = n.lxs ?? 0.5;   /* the clip swells five times a turn: the swell is the beat a body shows, and a ripple leaves on every second one */
     R.set([(sw % 1024)*SOFT_RIP, 0.55 + 1.1*x, SOFT_VOICE[Math.floor(kh(i*3.1 + 0.7)*SOFT_VOICE.length)], 100*kh(i*5.3 + 0.2)], 4*k);   /* a ring as high as its heart's value on the map, eased: a steady heart sends one height, chaos no two alike */
-    E.set([Math.exp(-3.2*(sw - Math.floor(sw)))*(0.4 + 0.6*x), SOFT_GRAIN[Math.floor(kh(i*2.3 + 0.1)*SOFT_GRAIN.length)], SOFT_ROOM0 + (SOFT_ROOM1 - SOFT_ROOM0)*kh(i*7.7 + 0.9), 0], 4*k); }
+    E.set([swellLight(sw - Math.floor(sw))*(0.4 + 0.6*x), SOFT_GRAIN[Math.floor(kh(i*2.3 + 0.1)*SOFT_GRAIN.length)], SOFT_ROOM0 + (SOFT_ROOM1 - SOFT_ROOM0)*kh(i*7.7 + 0.9), 0], 4*k); }
 }
 const heartShow = (t) => [heart.a, TUNE.wide/HEART_FILL, 1, Math.max(0, Math.min(3, Math.log2(HEART_PX/(TUNE.wide/HEART_FILL*2*t.hh*view.dpr))))];   /* uHB: how much of the body shows (none until the clip is in, then it fades in), its square in cell heights, its light, the clip's mip level */
 const heartEdge = (t) => { const Rb = TUNE.wide*t.hh/t.S; return [Math.max(0.11, SOFT_EDGE*HOLE*(BH || 1)/Rb), 1.5/(TUNE.wide*t.hh*view.dpr), Rb]; };   /* uHK's x, z, w: the hole's edge (at EDGE drain radii, never inside the clip's own black core) and a pixel, in ball radii, and a ball's radius in basin units */
@@ -1753,7 +1755,7 @@ function gridHearts(dt){
   const c = grid.cr, rows = c ? GRID_N/c : 0;
   for (const k in TUNE) TUNE[k] = Math.abs(TUNE_TO[k] - TUNE[k]) < 1e-4 ? TUNE_TO[k] : TUNE[k] + (TUNE_TO[k] - TUNE[k])*(1 - Math.exp(-dt/0.5));
   grid.hearts.forEach((h, i) => { const x = c ? i % c : 0, y = c ? Math.floor(i/c) : 0;
-    h.r = (TUNE.rm === 3.71 ? h.r0 : Math.max(2.5, Math.min(4, h.r0 + TUNE.rm - 3.71))) + 0.006*(2*kNoise(simTime/23 + h.seed*7.1) - 1); h.tf = orderTf(h.tf0, h.r);   // a grid copy's r wanders a hair round its place, and its pace spread narrows as far as it is ordered
+    h.r = (TUNE.rm === 3.71 ? h.r0 : Math.max(2.5, Math.min(4, h.r0 + TUNE.rm - 3.71))) + 0.006*(2*kNoise(simTime/23 + h.seed*7.1) - 1) + GRID_RJIT*(2*kh(i*3.7 + 0.2) - 1); h.tf = orderTf(h.tf0, h.r);   // a grid copy's r wanders a hair round its place, and its pace spread narrows as far as it is ordered
     h.eps = GRID_EPS*kss(0.42, 0.62, 0.5*kNoise(0.37*x + 0.21*y + simTime/29) + 0.5*kNoise(0.41*y - 0.17*x + simTime/37 + 5.3));
     if (hBeat(h, dt, h.rip, 0, 0, true)) { h.inkT = dryAt(i); if (grid.melt && grid.melt.keep && grid.melt.v > 0) h.left = true;   /* leaving for the about page: this body goes out on this beat */   // a copy drinks on its beat
       if (c) for (const [dx, dy] of NB4) { const n = grid.hearts[((y + dy + rows) % rows)*c + (x + dx + c) % c], f = n.bt/n.bl; if (f > 0.2 && f < 1) n.bt = Math.min(1, f + n.eps*f*f)*n.bl; } }
@@ -1762,8 +1764,8 @@ function gridHearts(dt){
   /* the palpitation, one body at a time (2026-11-30: with five at once, each over in a third of a second, none could be found): a beat that comes early (kLaw's stranger) starts one if the wall has had its rest.
      That body slips slowly back through its loop, then hurries to make up the time, and is a little lighter the while. Only hearts past the edge of chaos ever beat early (x over 0.92 needs r over 3.68) */
   grid.palT = (grid.palT ?? 0) + dt;
-  grid.hearts.forEach((h, i) => { if (h.hb === undefined) { h.hb = kh(i*1.7 + 0.37); h.hr = HEART_PACE/HEART_LOOP; h.hs = 1; h.hl = 0; h.pal = -1; h.was = h.ect; }
-    h.hr += (HEART_PACE*Math.sqrt(HEART_BL/Math.max(0.3, h.bl))/HEART_LOOP - h.hr)*(1 - Math.exp(-dt/2));
+  grid.hearts.forEach((h, i) => { if (h.hb === undefined) { h.hb = kh(i*1.7 + 0.37)*Math.max(0, 1 - 2*hOrd(h.r));   /* ordered bodies start near one place in the loop: from anywhere, a column of six round the torus can lock into a wave a sixth of a loop apart and never beat as one */ h.hr = HEART_PACE/HEART_LOOP; h.hs = 1; h.hl = 0; h.pal = -1; h.was = h.ect; }
+    h.hr += (HEART_PACE*Math.pow(HEART_BL/Math.max(0.3, h.bl), HEART_FOLLOW)*(1 + HEART_XPACE*(2*(h.lxs ?? 0.5) - 1))/HEART_LOOP - h.hr)*(1 - Math.exp(-dt/2));
     if (h.ect && !h.was && grid.pal == null && grid.palT > HEART_REST) { grid.pal = i; h.pal = 0; } h.was = h.ect;
     if (h.pal >= 0) { h.pal += dt; if (h.pal > 2*HEART_PAL_S) { h.pal = -1; grid.pal = null; grid.palT = 0; } }
     const pace = h.pal < 0 ? 1 : h.pal < HEART_PAL_S ? 1 - HEART_SLIP : 1 + HEART_HURRY;   /* in step with its heart, slipping back, or hurrying */
