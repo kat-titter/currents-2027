@@ -40,25 +40,19 @@
   body.doc #code { display:none; }                               /* the document shows the prompt beside the mirror */
   #about { position:fixed; right:28px; bottom:22px; font-size:11.5px; color:rgba(138,141,147,.2); text-decoration:none; padding:8px 0 8px 13px; text-shadow:0 0 6px var(--ink), 0 0 2px var(--ink); transition:color .5s; }   /* the one way out of the water, barely there: the page about the piece */
   #about:hover, #about:focus-visible { color:var(--bone); transition-duration:.2s; }   /* found by a hand or a key, it reads; a tap goes straight through */
-  body.wall #about { right:12px; bottom:8px; padding:12px 16px 12px 22px; color:rgba(223,229,236,.5); letter-spacing:.14em; background:radial-gradient(closest-side, rgba(3,3,4,.7) 30%, rgba(3,3,4,0)); transition:color .5s, opacity .9s; }   /* quiet: found by a looking eye, lit by a hand */   /* on the wall the way out is seen (2026-12-01: the way to the about page was too hard to find): the word, half lit, in the corner that also takes a tap or a drag (meltGo) */
+  body.wall #about { right:12px; bottom:8px; padding:12px 16px 12px 22px; color:var(--bone); letter-spacing:.14em; background:radial-gradient(closest-side, rgba(3,3,4,.7) 30%, rgba(3,3,4,0)); opacity:0; pointer-events:none; transition:opacity .5s; }   /* on the wall the door to the about page is the lit corner copy (wayTick); the word is for a key or a screen reader, seen only when a key has it, and a tap in the corner goes to the canvas (meltGo) */
   body.wall #about::before { content:""; display:inline-block; width:7px; height:7px; margin-right:.75em; border-radius:50%; vertical-align:.5px; box-shadow:inset 0 0 0 1px currentColor; animation:aboutbeat 2.14s ease-in-out infinite; }   /* a drain in miniature, swelling on the wall's own beat (HEART_BL*2, the clip at half pace) */
-  body.wall #about:hover, body.wall #about:focus-visible { color:var(--bone); }
+  body.wall:not(.deep) #about:focus-visible { opacity:1; transition-duration:.2s; }
   body.wall.deep #about { opacity:0; pointer-events:none; }   /* inside a copy, or melting to the about page: only the water */
   @keyframes aboutbeat { 0%, 100% { transform:scale(1); } 12% { transform:scale(1.35); } 30% { transform:scale(1); } }
   @media (prefers-reduced-motion:reduce) { body.wall #about::before { animation:none; } }
   body.sink #about, body.doc #about, body.framed #about { display:none; }   /* in the stone, in a document, or framed by another page: only the water */
   @media (max-width:600px) { h1 { left:16px; top:16px; font-size:16px; } #about { right:16px; bottom:13px; } body.wall #about { right:0; bottom:0; padding:14px 16px 14px 24px; } }
-  /* the way out of a copy, told quietly (2026-12-05: it was too hard to find). Two lines share one place, under the drain and on the about link's baseline: the wall's question (#ask), which goes as you enter a copy and comes back
-     only if you were floated out, not once you have found the way yourself (body.found); and inside, the hint (#hint), after a first pull let go short or six seconds in. The door keeps the about link's corner: about on the wall,
-     surface inside, a real button that a key finds from the moment you arrive and the eye a little after the hint (body.door), so the pull is offered first. All three wear the about link's half light; the classes are set in gridTick */
-  .say, #surface { position:fixed; margin:0; font:inherit; font-size:11.5px; letter-spacing:.14em; color:rgba(223,229,236,.5); text-shadow:0 0 6px var(--ink), 0 0 2px var(--ink); background:radial-gradient(closest-side, rgba(3,3,4,.7) 30%, rgba(3,3,4,0));
-    opacity:0; visibility:hidden; transition:opacity 1.2s, color .5s, visibility 0s 1.2s; }
-  .say { left:50%; bottom:18px; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 56px); padding:2px 12px; border-radius:14px; text-align:center; text-wrap:balance; pointer-events:none;
-    background:rgba(3,3,4,.8); box-shadow:0 0 16px 14px rgba(3,3,4,.8); text-shadow:0 0 2px var(--ink), 0 0 5px var(--ink), 0 0 9px var(--ink); }   /* a sentence is longer than the about link's round pool: a soft pill of its own length, feathered, so every letter has the same dark under it on the bright wall */
-  body.wall:not(.deep):not(.found) #ask { opacity:1; visibility:visible; transition:opacity .9s, visibility 0s; animation:sayin 2s 1s backwards; }   /* it comes up after the wall has */
-  body.in.hint #hint { opacity:1; visibility:visible; transition:opacity 1.6s, visibility 0s; }
-  @keyframes sayin { from { opacity:0; } }
-  #surface { right:12px; bottom:8px; padding:12px 16px 12px 22px; border:0; border-radius:22px; cursor:pointer; pointer-events:none; -webkit-appearance:none; appearance:none; }
+  /* the ways out are shown by the piece, not told (gridTick, wayTick): the corner copy's bead ring stays lit, the door to the about page; a glint walks the wall until you first go in; the copy under the hand lights; inside, the pull's arc
+     lights at the let-go line on each swell. Text gives way to light, so two elements are left: the surface button inside, in the corner, a real button that a key finds from the moment you arrive and the eye a little after the
+     arc (body.door), and the about link on the wall, for a key or a screen reader, seen only when a key has it */
+  #surface { position:fixed; margin:0; font:inherit; font-size:11.5px; letter-spacing:.14em; color:rgba(223,229,236,.5); text-shadow:0 0 6px var(--ink), 0 0 2px var(--ink); background:radial-gradient(closest-side, rgba(3,3,4,.7) 30%, rgba(3,3,4,0));
+    right:12px; bottom:8px; padding:12px 16px 12px 22px; border:0; border-radius:22px; cursor:pointer; pointer-events:none; -webkit-appearance:none; appearance:none; opacity:0; visibility:hidden; transition:opacity 1.2s, color .5s, visibility 0s 1.2s; }
   #surface::before { content:""; display:inline-block; width:7px; height:7px; margin-right:.75em; border-radius:50%; vertical-align:.5px; box-shadow:inset 0 0 0 1px currentColor; animation:aboutbeat 2.14s ease-in-out infinite; }   /* the about link's mark: one door in one corner, the same small drain beating on the wall's beat, on the wall and inside */
   @media (prefers-reduced-motion:reduce) { #surface::before { animation:none; } }
   body.in #surface { visibility:visible; transition:opacity 1.2s, color .5s, visibility 0s; }   /* in the Tab order from arrival; hidden on the wall and through a fall */
@@ -66,8 +60,8 @@
   body.in #surface:focus-visible { opacity:1; color:var(--bone); outline:1px solid var(--bone); outline-offset:-5px; transition-duration:.2s; }
   body.in.door #surface:hover { color:var(--bone); transition-duration:.2s; }
   body.wall.in #about { visibility:hidden; }   /* inside, a key's next stop is the surface button, not the unseen about link */
-  body.sink :is(.say, #surface), body.doc :is(.say, #surface), body.framed :is(.say, #surface) { display:none; }   /* in the stone, in a document, or framed by another page: only the water */
-  @media (max-width:600px) { .say { bottom:54px; } #surface { right:0; bottom:0; padding:14px 16px 14px 24px; } }   /* a phone: the line stands one line above the corner, so the two never meet */
+  body.sink #surface, body.doc #surface, body.framed #surface { display:none; }   /* in the stone, in a document, or framed by another page: only the water */
+  @media (max-width:600px) { #surface { right:0; bottom:0; padding:14px 16px 14px 24px; } }
 </style>
 </head>
 <body>
@@ -76,8 +70,6 @@
 <div id="dry"></div>
 <pre id="code" class="dry"><span id="water">water = None</span><span id="grip"></span></pre>
 <a id="about" href="about.html">about</a>
-<p id="ask" class="say">Can you find your way out of the Synkhole?</p>
-<p id="hint" class="say">Pull from the drain toward the rim.</p>
 <button id="surface" type="button" aria-label="Surface: return to the wall">surface</button>
 <script>
 (() => {
@@ -1303,7 +1295,7 @@ const GRID_RS = [3.0, 3.4, 3.6, 3.65, 3.71, 3.83, 3.92, 4.0], GRID_HZ = 0.75, GR
 const GRID_MARGIN = 0.3;                              // how far a copy reaches past its cell, as a share of the cell's smaller half: there its dots and its neighbour's interleave. Wider, and each copy is cropped more
 const GRID_EPS = 0.25;                                // the most a neighbour's beat can pull a heart's next beat nearer (times f squared, f how far through its own beat it is)
 const gridR = (f) => { const x = f*(GRID_RS.length - 1), i = Math.min(GRID_RS.length - 2, Math.floor(x)); return GRID_RS[i] + (GRID_RS[i + 1] - GRID_RS[i])*(x - i); };
-const grid = RCON === 'grid' ? { melt:null,   /* the melt to the about page or back from it: { p, v, hold }, p 0 on the wall and 1 on that page's field */ hearts:[...Array(GRID_N)].map((_, i) => hNew(3.71, i*0.618, { wv:[], bt:1.1*kh(i + 0.6), lx:0.2 + 0.6*kh(i*1.31 + 0.2) })),   /* every heart starts at its own place in its beat */ z:0, zt:0, zc:0, climb:null, drag:null, sel:0, depth:0, deep:0, idle:0, slow:0, fall:null, fallHold:false, climbHold:false, home:null, P:null, Z:1, hover:-1,   /* z: how far into copy sel (0 wall, 1 in), zt: where it is heading, slow: floating up; zc: the pull's stretch, eased; climb: the pull as the hand has it; drag: where it began; depth: falls through this drain; idle: seconds alone; fall: {s, v, x, y}; home: sel's own tile; P: the wall's period on screen; Z: its scale */ tiles:[], cr:0, label:null, ox:0, oy:0, vx:0, vy:0, hx:null, hy:null, gh:0,
+const grid = RCON === 'grid' ? { melt:null,   /* the melt to the about page or back from it: { p, v, hold }, p 0 on the wall and 1 on that page's field */ hearts:[...Array(GRID_N)].map((_, i) => hNew(3.71, i*0.618, { wv:[], bt:1.1*kh(i + 0.6), lx:0.2 + 0.6*kh(i*1.31 + 0.2) })),   /* every heart starts at its own place in its beat */ z:0, zt:0, zc:0, climb:null, drag:null, sel:0, depth:0, deep:0, idle:0, slow:0, fall:null, fallHold:false, climbHold:false, home:null, P:null, Z:1, hover:-1, glint:{ i:-1, s:null }, entered:false, ptr:null, way:null,   /* glint: the body it lights and the swell it came on; entered: gone in once by a tap; ptr: the hand over the canvas; way: the bodies lit now (wayTick); z: how far into copy sel (0 wall, 1 in), zt: where it is heading, slow: floating up; zc: the pull's stretch, eased; climb: the pull as the hand has it; drag: where it began; depth: falls through this drain; idle: seconds alone; fall: {s, v, x, y}; home: sel's own tile; P: the wall's period on screen; Z: its scale */ tiles:[], cr:0, label:null, ox:0, oy:0, vx:0, vy:0, hx:null, hy:null, gh:0,
   inT:0, hintAt:null, found:false, learned:false, arc:{ a:0, th:0, r:1, won:0 } } : null;   /* the way out, told quietly: inT, seconds settled in this copy (falls not counted); hintAt, the inT at which the hint came up (null: not yet); found: you have left a copy by your own hand; learned: a pull has got you out; arc: the pull's arc (a its light, th and r where it stands, won 0 to 1 once the pull is out) */
 // ?nav=lost (with the grid: a bumpy multiverse, hard to navigate, where one gets lost): the copies sit on a loop that wraps past every edge. The hand's motion pushes the field, friction slows it,
 // and every cell's edge is a small bump it sticks on; a stranger beat of the drain's heart kicks it a cell aside; alone, it drifts. With no words, you cannot tell which universe you are in
@@ -1487,7 +1479,7 @@ const HINT_AFTER = 6, DOOR_AFTER = 6;                 // seconds inside a copy b
 const gridDrain = (x, y) => grid.zt && grid.z > 0.99 && !grid.fall && grid.zc < 0.02 && Math.hypot(x - grid.home.cx, y - grid.home.cy)/grid.home.S < 0.16;   // inside a copy: is this on its drain?
 const pullZone = (x, y) => grid.zt && grid.z > 0.99 && !grid.fall && Math.hypot(x - grid.home.cx, y - grid.home.cy)/grid.home.S < PULL_REACH;   // inside a copy: may a pull begin here?
 const bodyHas = {}, bodyIs = (name, on) => { if (bodyHas[name] !== on) { bodyHas[name] = on; document.body.classList.toggle(name, on); } };   // a class on the body, written only when it changes
-const ARC_SPAN = 0.45, ARC_LINE = 2.6, ARC_SHADE = 7, ARC_LIGHT = 0.9, ARC_PITCH = 7, ARC_LOBES = 9, ARC_WOBBLE = 0.014;   // the arc: radians either side of the pull; its beads' width and the width of the dark laid under each, in page pixels (on bright lace a thin pale bead alone is lost); its light at the let-go line; page pixels from bead to bead; and its soft corners, as the body's own rings have: how many round the circle, how far out of round
+const ARC_SPAN = 0.45, ARC_LINE = 3.4, ARC_SHADE = 9, ARC_LIGHT = 0.9, ARC_PITCH = 8, ARC_LOBES = 9, ARC_WOBBLE = 0.014;   // the arc: radians either side of the pull; its beads' width and the width of the dark laid under each, in page pixels (on bright lace a thin pale bead alone is lost); its light at the let-go line; page pixels from bead to bead; and its soft corners, as the body's own rings have: how many round the circle, how far out of round
 let arcEl = null;
 function arcDraw(){                                   // once a frame: the arc ahead of a pull, a piece of the circle the hand must reach, drawn as one of the body's own rings: a row of beads with soft corners that drift round, its ends fading out; it fades with the slide back, and opens as you rise
   const A = grid.arc; if (A.a < 0.004) { if (arcEl && arcEl.on) { arcEl.svg.style.opacity = '0'; arcEl.on = false; } return; }
@@ -1508,7 +1500,7 @@ function gridTap(x, y){                               // on the wall a tap goes 
   if (grid.fall || grid.melt) return;
   if (cornerZone(x, y)) { meltGo(); return; }
   grid.idle = 0;
-  if (!grid.zt) { const t = grid.tiles[gridAt(x, y)]; grid.sel = t.hi; grid.hearts[t.hi].tapT = 1; grid.depth = 0; grid.slow = 0; grid.fall = fallBegin(t.cx, t.cy, 1); }   // you fall into that copy's drain, there on the wall, and come out inside it (to: where the fall lets you out, 1 in the copy, 0 on the wall)
+  if (!grid.zt) { const t = grid.tiles[gridAt(x, y)]; grid.sel = t.hi; grid.entered = true; grid.hearts[t.hi].tapT = 1; grid.depth = 0; grid.slow = 0; grid.fall = fallBegin(t.cx, t.cy, 1); }   // you fall into that copy's drain, there on the wall, and come out inside it (to: where the fall lets you out, 1 in the copy, 0 on the wall)
   else if (gridDrain(x, y)) grid.fall = fallBegin(grid.home.cx, grid.home.cy);
   gridCursor(x, y);
 }
@@ -1531,7 +1523,8 @@ if (grid) {                                           // on the wall a tap goes 
   canvas.addEventListener('pointerdown', (ev) => { grid.idle = 0; downs.set(ev.pointerId, performance.now());
     if (downs.size === 2 && [...downs.values()].every((t) => performance.now() - t < 300)) { gridOut(); dn = null; return; }   // two fingers: out
     dn = { x:ev.clientX, y:ev.clientY, t:performance.now() }; grid.drag = pullZone(ev.clientX, ev.clientY) ? { x:ev.clientX, y:ev.clientY, d0:Math.hypot(ev.clientX - view.w/2, ev.clientY - view.h/2) } : null; });   // the pull is measured from the screen's centre, which does not move as the copy lets go of the edges
-  canvas.addEventListener('pointermove', (ev) => { grid.idle = 0;
+  canvas.addEventListener('pointerleave', () => { grid.ptr = null; });
+  canvas.addEventListener('pointermove', (ev) => { grid.idle = 0; grid.ptr = { x:ev.clientX, y:ev.clientY };
     const D = grid.drag; if (D && grid.zt && !grid.fall) { const dx = ev.clientX - view.w/2, dy = ev.clientY - view.h/2, d = Math.hypot(dx, dy), reach = Math.max(20, PULL_OUT*(rim(ev.clientX, ev.clientY) - D.d0));   // reach: how far this pull must go, that way
       if (grid.climb != null || Math.hypot(ev.clientX - D.x, ev.clientY - D.y) > 10) { if (grid.climb == null) grid.arc.won = 0;
         grid.climb = Math.max(0, Math.min(1, (d - D.d0)/reach)); grid.arc.th = Math.atan2(dy, dx); grid.arc.r = D.d0 + reach;   // 1 at the let-go line, so the basin is stretched there as far as it was at the rim, and the arc stands on that line
@@ -1560,10 +1553,10 @@ const NORIP = [];
 const HEARTP = new Float32Array(9), HEARTL = new Float32Array(9);
 const HEARTR = new Float32Array(36), HEARTE = new Float32Array(36);   /* in soft light: each one's ripple clock, ripple height, soft corners, seed; its edge's glow, how close its rings sit, its room */   /* each one's place in the loop, and its light (the palpitating body's is a little more) */
 function bodyVals(n, k, P, L, R, E){                  /* one body's numbers for the clip, written at slot k: where in the loop it is, its light, and in soft light its ripple and its edge (heartUp, oneDraw) */
-  const p = n.hb || 0; P[k] = p - Math.floor(p); L[k] = (n.lt ?? 1)*(1 - TUNE.dim*(n.ink || 0));
+  const p = n.hb || 0, w = n.wayL || 0; P[k] = p - Math.floor(p); L[k] = (n.lt ?? 1)*(1 - TUNE.dim*(n.ink || 0))*(1 + WAY_LACE*w);   /* w: a way shown in this body's light (wayTick) */
   if (SOFT_ON) { const i = n.vi ?? (n.vi = grid.hearts.indexOf(n)), sw = 5*p, x = n.lxs ?? 0.5;   /* the clip swells five times a turn: the swell is the beat a body shows, and a ripple leaves on every second one */
     R.set([(sw % 1024)*SOFT_RIP, 0.55 + 1.1*x, SOFT_VOICE[Math.floor(kh(i*3.1 + 0.7)*SOFT_VOICE.length)], 100*kh(i*5.3 + 0.2)], 4*k);   /* a ring as high as its heart's value on the map, eased: a steady heart sends one height, chaos no two alike */
-    E.set([swellLight(sw - Math.floor(sw))*(0.4 + 0.6*x), SOFT_GRAIN[Math.floor(kh(i*2.3 + 0.1)*SOFT_GRAIN.length)], SOFT_ROOM0 + (SOFT_ROOM1 - SOFT_ROOM0)*kh(i*7.7 + 0.9), 0], 4*k); }
+    E.set([Math.max(swellLight(sw - Math.floor(sw))*(0.4 + 0.6*x), w), SOFT_GRAIN[Math.floor(kh(i*2.3 + 0.1)*SOFT_GRAIN.length)], SOFT_ROOM0 + (SOFT_ROOM1 - SOFT_ROOM0)*kh(i*7.7 + 0.9), 0], 4*k); }
 }
 const heartShow = (t) => [heart.a, TUNE.wide/HEART_FILL, 1, Math.max(0, Math.min(3, Math.log2(HEART_PX/(TUNE.wide/HEART_FILL*2*t.hh*view.dpr))))];   /* uHB: how much of the body shows (none until the clip is in, then it fades in), its square in cell heights, its light, the clip's mip level */
 const heartEdge = (t) => { const Rb = TUNE.wide*t.hh/t.S; return [Math.max(0.11, SOFT_EDGE*HOLE*(BH || 1)/Rb), 1.5/(TUNE.wide*t.hh*view.dpr), Rb]; };   /* uHK's x, z, w: the hole's edge (at EDGE drain radii, never inside the clip's own black core) and a pixel, in ball radii, and a ball's radius in basin units */
@@ -1726,6 +1719,33 @@ function latStep(){
   gl.uniform1f(u.uInit, lat.init); gl.uniform1f(u.uStepNow, kq.steps !== lat.steps ? 1 : 0); gl.uniform1f(u.uSteps, kq.steps); gl.uniform1f(u.uDt, dtL); gl.uniform1f(u.uBHr, HOLE*BH*(1 - plugAmt));
   draw(lat.write); lat.swap(); lat.init = 0; lat.steps = kq.steps;
 }
+// the ways out, shown by the piece and not told (2026-12-06: the wall's question and its about word gave way to light). One medium for all three: a body's own bead ring and collar, held lit above a swell's top (1), and the pull's own arc.
+// In: a glint walks the wall, on to a neighbour at the end of each of its body's swells, until you have once gone in by a tap; and the copy under the hand lights. About: the copy in the bottom right corner keeps its ring lit, the door a tap
+// in that corner opens (meltGo). Out: inside, from the hint's moment (HINT_AFTER until a pull has once got you out, or a pull let go short), the arc stands at the let-go line and lights on each of the body's swells, toward the hand
+// or else down, toward the nearest rim. Nothing bends and nothing dims: light is only added (src/check.mjs holds the wall at rest and a hand by the corner to that)
+const WAY_GLINT = 1.5, WAY_HAND = 1.3, WAY_DOOR = 1.3, WAY_LACE = 0.35, WAY_EASE = 0.6;   // the bead light held on the glint, under the hand and in the corner (a swell's top is 1, so each stands out of the wall's own swells); how much its lace lifts with it; seconds to light or go out
+const rimAt = (th) => 0.92*Math.min(view.w/2/Math.max(1e-3, Math.abs(Math.cos(th))), view.h/2/Math.max(1e-3, Math.abs(Math.sin(th))));   // how far the rim is that way from the screen's centre (the pointer block's rim, by angle)
+function wayBodies(){                                  // among the copies whose centre is on the screen: where the glint starts (in the 3.71 column, the piece's own r on the about page, nearest the centre) and the door (nearest the bottom right corner)
+  let start = -1, ds = 1e9, door = -1, dd = 1e9;
+  for (const t of grid.tiles) { if (!t.own || t.cx < 0 || t.cy < 0 || t.cx > view.w || t.cy > view.h) continue; const dc = Math.hypot(t.cx - view.w/2, t.cy - view.h/2), dk = Math.hypot(view.w - t.cx, view.h - t.cy);
+    if (Math.abs(grid.hearts[t.hi].r0 - 3.71) < 0.03 && dc < ds) { ds = dc; start = t.hi; } if (dk < dd) { dd = dk; door = t.hi; } }
+  return { start, door };
+}
+function wayTick(dt){                                  // once a frame: which bodies light, and each one's light eased (h.wayL, read by bodyVals)
+  if (!grid.hearts || !grid.tiles.length || !WAY_OUT) return;
+  const onWall = !grid.zt && !grid.fall && !grid.melt, P = grid.ptr, { start, door } = wayBodies(), c = grid.cr, rows = GRID_N/c, G = grid.glint;
+  const hand = onWall && P && !cornerZone(P.x, P.y) ? grid.tiles[gridAt(P.x, P.y)].hi : -1;
+  if (G.i < 0) G.i = start;
+  if (G.i >= 0 && !grid.entered) { const s = Math.floor(5*(grid.hearts[G.i].hb || 0));   // at the end of its body's swell the glint moves on to a neighbour (the wall is a torus), never onto the door
+    if (G.s === null) G.s = s; else if (s > G.s) { G.s = null; for (let k = 0; k < 4; k++) { const [dx, dy] = NB4[(Math.floor(4*kh(s*1.7 + G.i)) + k) % 4], n = ((Math.floor(G.i/c) + dy + rows) % rows)*c + (G.i % c + dx + c) % c; if (n !== door) { G.i = n; break; } } } }
+  const glint = onWall && !grid.entered ? G.i : -1; grid.way = { glint, door:onWall ? door : -1, hand };
+  grid.hearts.forEach((h, i) => { const L = Math.max(i === glint ? WAY_GLINT : 0, i === hand ? WAY_HAND : 0, onWall && i === door ? WAY_DOOR : 0); h.wayL = (h.wayL ?? 0) + (L - (h.wayL ?? 0))*(1 - Math.exp(-dt/WAY_EASE)); });
+}
+function wayArc(){                                     // inside, with no pull under way: the arc at the let-go line, { a, th, r }, lit from the hint's moment (by itself until a pull has once got you out, or after a pull let go short); else null
+  if (!WAY_OUT || !grid.zt || grid.fall) return null;
+  const h = grid.hearts[grid.sel], sw = 5*(h.hb || 0), P = grid.ptr, cx = view.w/2, cy = view.h/2, th = P && Math.hypot(P.x - cx, P.y - cy) > 12 ? Math.atan2(P.y - cy, P.x - cx) : Math.PI/2;
+  return { a:grid.hintAt == null ? 0 : 0.35 + 0.65*swellLight(sw - Math.floor(sw)), th, r:PULL_OUT*rimAt(th) };   // lit on the body's swell, never out while it shows
+}
 function gridTick(dt){                                // the camera's state, once a frame: the fall, in and out, the pull, the time alone
   const F = grid.fall; meltTick(dt);
   if (F && !grid.fallHold) {
@@ -1741,10 +1761,11 @@ function gridTick(dt){                                // the camera's state, onc
   const inside = !!grid.zt && !grid.fall, A = grid.arc, pulling = grid.climb != null;   // inside: settled in a copy, no fall under way
   grid.inT = grid.zt ? grid.inT + (grid.fall ? 0 : dt) : 0; if (!grid.zt) grid.hintAt = null;
   if (inside && grid.hintAt == null && !grid.learned && grid.inT > HINT_AFTER) grid.hintAt = grid.inT;   // the hint by itself, until a pull has once got you out: a cue that stops after first use (a pull let go short still brings it, in the pointer's up)
-  A.a += ((pulling ? kss(0, 0.3, grid.climb)*(0.5 + 0.5*kss(0.3, 1, grid.climb)) : 0) - A.a)*(1 - Math.exp(-dt/(pulling ? 0.12 : A.won ? 0.5 : 0.35)));   // the arc's light: seen early, at half on a short pull, whole at the line; then gone with the slide back
+  const ca = pulling ? null : wayArc(); if (ca) { A.th = ca.th; A.r = ca.r; } wayTick(dt);   // the ways out shown: the arc before any pull, and the bodies that light
+  A.a += ((pulling ? kss(0, 0.3, grid.climb)*(0.5 + 0.5*kss(0.3, 1, grid.climb)) : ca ? ca.a : 0) - A.a)*(1 - Math.exp(-dt/(pulling ? 0.12 : ca ? 0.3 : A.won ? 0.5 : 0.35)));   // the arc's light: seen early, at half on a short pull, whole at the line; then gone with the slide back
   if (A.won) A.won = Math.min(1, A.won + dt/0.9); arcDraw();
   grid.deep += (Math.min(2, (grid.fall ? 0 : grid.e)*(1 + 0.35*grid.depth)) - grid.deep)*(1 - Math.exp(-dt/1.1));   // how deep you are, for the body's twist and its slow rings: it follows where you are over about a second, so space winds up round you after you land and unwinds as you rise, and a pull let go short does not swing it (tied to the pull's stretch, a short pull swung the lace round and back: 19% of the screen flashed)
-  bodyIs('in', inside); bodyIs('hint', grid.hintAt != null); bodyIs('door', inside && grid.inT > (grid.hintAt ?? HINT_AFTER) + DOOR_AFTER); bodyIs('found', grid.found);   // what the page's three quiet lines go by (the CSS at .say and #surface)
+  bodyIs('in', inside); bodyIs('hint', grid.hintAt != null); bodyIs('door', inside && grid.inT > (grid.hintAt ?? HINT_AFTER) + DOOR_AFTER); bodyIs('found', grid.found);   // what the surface button goes by (the CSS at #surface); hint and found are kept for the checks
 }
 // the hearts feel each other (every hole a different heartbeat, sometimes in sync and sometimes out of tune, the edge of chaos):
 // a beat pulls each of its four neighbours' next beat nearer, more the later that neighbour is in its own beat (pulse-coupled oscillators, after Peskin, Mirollo and Strogatz, as ?r=sync).
@@ -1991,7 +2012,7 @@ if (grid) Object.defineProperties(window.__basin, { tap:{ value:(x, y) => gridTa
   oneSame:{ value:() => new Promise((done) => { grid.oneSame = done; }) },   // for the checks: is the one pass the same picture as the copies drawn one by one? (resolves on the next frame drawn in one pass)
   beats:{ value:(secs, dt = 1/60) => { const out = []; for (let s = 0, k = 0; s < secs; s += dt, k++) { simTime += dt; gridHearts(dt); if (k % 30 === 0) out.push(+gridSync().toFixed(2)); } return out; } },   // for the checks: the hearts alone, run ahead; how in step they were, twice a second. It moves the page's clock on with them, so a check calls it last
 
-  way:{ get: () => ({ in:!!bodyHas.in, hint:!!(bodyHas.in && bodyHas.hint), door:!!bodyHas.door, found:grid.found, learned:grid.learned, inT:+grid.inT.toFixed(2), out:PULL_OUT, reach:PULL_REACH, arc:{ a:+grid.arc.a.toFixed(3), th:+grid.arc.th.toFixed(3), r:Math.round(grid.arc.r) } }) },   // for the checks: the way out as the page tells it (settled inside, the hint up, the surface button up, left by your own hand, a pull has got you out, seconds inside), where a pull lets go and may begin, and the arc
+  way:{ get: () => ({ in:!!bodyHas.in, hint:!!(bodyHas.in && bodyHas.hint), door:!!bodyHas.door, found:grid.found, learned:grid.learned, glint:grid.way ? grid.way.glint : -1, corner:grid.way ? grid.way.door : -1, lit:grid.hearts.map((h) => +(h.wayL || 0).toFixed(2)), inT:+grid.inT.toFixed(2), out:PULL_OUT, reach:PULL_REACH, arc:{ a:+grid.arc.a.toFixed(3), th:+grid.arc.th.toFixed(3), r:Math.round(grid.arc.r) } }) },   // for the checks: the way out as the page tells it (settled inside, the arc's moment come, the surface button up, left by your own hand, a pull has got you out, the glint's body and the corner's, each body's light from a way shown, seconds inside), where a pull lets go and may begin, and the arc
   climbHold:{ value:(p) => { grid.climbHold = p !== undefined; if (p !== undefined) grid.zc = Math.pow(p, 1.5); } },
   fall:{ get: () => { const at = { in:grid.zt ? grid.sel : null, z:+grid.z.toFixed(2), depth:grid.depth, climb:+grid.zc.toFixed(2) }; if (!grid.fall) return { f:null, ...at }; const l = fallLens(grid.fall); return { f:+l.f.toFixed(3), v:grid.fall.v, body:+(grid.body ?? 0).toFixed(3), re2:Number.isFinite(l.m) ? Math.round(l.m) : 'inf', pt:+l.pt.toFixed(2), ...at }; } } });   // for the documents: tap, hold the fall at a point, read where it is   // ?r=<concept>: the other hearts, for the documents and the checks
 const nextFrame = params.has('snap') ? (f) => setTimeout(() => f(performance.now()), 16) : requestAnimationFrame;   // ?snap runs on timers, so stills render even off screen
