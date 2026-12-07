@@ -1074,6 +1074,7 @@ const GRID_RS = [3.0, 3.4, 3.6, 3.65, 3.71, 3.83, 3.92, 4.0];   // the wall's ei
 /* one r for the whole page (2026-12-01): the map's dial moves this page's heart, the wall's eight columns (as the piece moves them, index.html h.r0 + TUNE.rm - 3.71, within 2.5 and 4), and the piece you dive into */
 const WALLR = (a) => Math.max(2.5, Math.min(4, GRID_RS[a] + RT.r - 3.71)), EDGE_R = 3.5699, MONO = getComputedStyle(document.documentElement).getPropertyValue('--mono') || 'monospace';
 const lyapAt = (r, n = 2000) => { let x = 0.37, s = 0; for (let i = 0; i < 300; i++) x = r*x*(1 - x); for (let i = 0; i < n; i++) { x = r*x*(1 - x); s += Math.log(Math.abs(r*(1 - 2*x)) + 1e-12); } return s/n; };   // lambda: below 0 near hearts fall into step, above 0 they part
+const signed = (v, d) => { const k = 10**d, q = Math.round(v*k)/k; return (q > 0 ? '+' : q < 0 ? '−' : '') + Math.abs(q).toFixed(d); };   // a signed number rounded before its sign is read, so a value that rounds to zero reads 0.00, never −0.00
 const rhythm = (r) => { const l = lyapAt(r), p = l > 0.005 ? 0 : loopOf(r); return { l, p }; };   // chaos (lambda above 0) never repeats, whatever a near-match says
 const rhythmWords = (r, { l, p }) => Math.abs(r - EDGE_R) < 0.012 ? ['on the edge'] : p === 1 ? ['steady'] : p === 3 ? ['a window of 3'] : p ? ['repeats every ' + p] : l < 0.45 ? ['never repeats', 'alive'] : l < 0.6 ? ['restless'] : ['static'];
 const loopOf = (r) => { let x = 0.37; for (let i = 0; i < 6000; i++) x = r*x*(1 - x); const seen = [x]; for (let i = 0; i < 64; i++) { x = r*x*(1 - x); const j = seen.findIndex((v) => Math.abs(v - x) < 1e-5); if (j >= 0) return seen.length - j; seen.push(x); } return 0; };   // beats until the heart repeats; 0: never      // as in the piece (index.html GRID_RS): r along the long side; each r's beats, made once
@@ -1163,7 +1164,7 @@ const GLY = {
   // lighter by HEART.GLOW the while, the eight round it darker by HEART.SHADE. It skips once when first seen, so nobody waits on an empty figure
   pal(D, O, T, w, h, b, t, fl, x, el){ const P = PAL, c = Math.min(w, h)/(3 + HEART.DIA/HEART.FILL - 1), s = HEART.DIA/HEART.FILL*c, x0 = w/2 - 1.5*c, y0 = h/2 - 1.5*c;
     if (!P.b) { P.b = []; for (let i = 0; i < 9; i++) P.b.push({ hb:kh(i*1.7 + 0.37), hr:HEART.PACE/HEART.LOOP*(1 + 0.03*(i - 4)/4) }); P.hs = 1; P.hl = 0; P.pal = -1; P.rest = 0; P.t = 0; P.nb = HB.nb;
-      const cap = el.parentElement.querySelector('.ph'), f = (v) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+      const cap = el.parentElement.querySelector('.ph'), f = (v) => signed(v, 1).replace('+', '');
       if (cap) cap.innerHTML = `<span data-ph="slip">slip   ${f(1 - HEART.SLIP)} pace, ${HEART.PAL_S} s</span><span data-ph="hurry">hurry  ${f(1 + HEART.HURRY)} pace, ${HEART.PAL_S} s</span><span data-ph="rest">rest   ${f(1)} pace, ${HEART.REST} s or more</span>`; }
     if (!HEART.ok) { heartImg(() => drawGlyph(el, still(el) ? null : performance.now())); return; }
     const now = performance.now()/1000, dt = STILL || !P.t ? 0 : Math.min(0.1, now - P.t); P.t = now;
@@ -1296,7 +1297,7 @@ function multiDraw(){ document.querySelectorAll('.multi > div').forEach((el) => 
   const X = (i) => 5 + i*(W - 10)/(N - 1), Y = (v) => 7 + (1 - v)*(H - 14);
   x.lineWidth = 1.2; x.strokeStyle = 'rgba(159,176,194,.7)'; x.setLineDash([3, 3]); x.beginPath(); B.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v))); x.stroke(); x.setLineDash([]);
   x.strokeStyle = 'rgba(223,229,236,.9)'; x.beginPath(); A.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v))); x.stroke(); x.fillStyle = '#f1f5f9'; A.forEach((v, i) => { x.beginPath(); x.arc(X(i), Y(v), 2.2, 0, 6.2832); x.fill(); });
-  const { p, l } = rhythm(r); el.querySelector('.v').innerHTML = `<b>r ${r.toFixed(r === 3.5699 ? 3 : 2)}</b>  ${p === 1 ? 'steady' : p ? 'every ' + p : 'never repeats'}, λ ${l >= 0 ? '+' : '−'}${Math.abs(l).toFixed(2)}<span class="w">${el.dataset.w}</span>`; }); }
+  const { p, l } = rhythm(r); el.querySelector('.v').innerHTML = `<b>r ${r.toFixed(r === 3.5699 ? 3 : 2)}</b>  ${p === 1 ? 'steady' : p ? 'every ' + p : 'never repeats'}, λ ${signed(l, 2)}<span class="w">${el.dataset.w}</span>`; }); }
 function rViews(){ lyapDraw(); twinDraw(); colsShow(); drawBif(); for (const g of GL) if (g.dataset.g === 'wall' && !still(g)) drawGlyph(g, performance.now()); else if (g.dataset.g === 'wall') drawGlyph(g, null); }   // every view that reads RT.r, in one place
 function colsShow(){ const el = document.querySelector('.wallmap .cols'); if (!el) return;   // under the wall: each column's r, and how often its heart repeats
   el.innerHTML = GRID_RS.map((_, a) => { const r = WALLR(a), { p } = rhythm(r); return `<span class="${p ? '' : 'ch'}${a === 4 ? ' me' : ''}"><b>${r.toFixed(2)}</b>${p === 1 ? 'steady' : p ? 'every ' + p : 'never'}</span>`; }).join(''); }
@@ -1305,7 +1306,7 @@ function colsShow(){ const el = document.querySelector('.wallmap .cols'); if (!e
     const resets = [...document.querySelectorAll('.axis .asis')];
     const beat = fig.querySelector('.beat');
     const show = (r) => { dials.forEach((d) => { d.querySelector('.mark').style.left = ((r - 3)*100).toFixed(1) + '%'; d.querySelector('.val').textContent = r.toFixed(2); }); if (beat) { const d = rhythmWords(r, rhythm(r)); beat.innerHTML = d[0] + (d[1] ? '<span class="q">' + d[1] + '</span>' : ''); }
-      const lv = fig.querySelector('.lv'); if (lv) { const l = lyapAt(r); lv.textContent = (l >= 0 ? '+' : '−') + Math.abs(l).toFixed(2); }
+      const lv = fig.querySelector('.lv'); if (lv) { const l = lyapAt(r); lv.textContent = signed(l, 2); }
       document.querySelectorAll('.rv-r').forEach((e) => { e.textContent = r.toFixed(2); }); };
     const tuneLive = (r) => { document.querySelectorAll('.live iframe').forEach((f) => { try { const b = f.contentWindow && f.contentWindow.__basin; if (b && b.tune) b.tune({ rm:r }); } catch (e) {} }); };   // the dial re-tunes the running live piece itself, same origin, eased half a second
     const carry = () => { const on = Math.abs(RT.r - 3.71) > 0.001; resets.forEach((b) => { b.disabled = !on; });
