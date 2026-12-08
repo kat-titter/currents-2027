@@ -448,11 +448,10 @@ Note 5's resemblance now sits on those rings: Faraday's heaps recur in two beats
     figure, .row, .anim { break-inside:avoid; margin:.8em 0; }
     .fall span { margin-left:0 !important; font-size:12pt !important; opacity:1 !important; display:inline; }
     a { color:var(--bone); text-decoration:underline; }
-    #home, .frame, .homecue { display:none !important; }
+    #home, .frame { display:none !important; }
   }
   /* the four screens (2026-12-01: 3 to 4 horizontal pages, each connecting to and building on the one before): each a window tall on a desk and one landscape page in print */
   .side1 .label { margin:0 0 1.6em; line-height:1.7; } .side1 .label b { font-weight:400; color:var(--bone); }
-  .homecue { margin:1.4em 0 0; color:#8a8d93; }
   .toc a { grid-template-columns:2.2em 5.6em minmax(0, 1fr); }
   @media (min-width:961px) {
     section.scr { min-height:100vh; margin-top:0; padding-top:clamp(64px, 9vh, 96px); padding-bottom:max(6vh, 88px); align-content:center; }   /* the foot keeps clear of the heartbeat trace */
@@ -487,7 +486,7 @@ Note 5's resemblance now sits on those rings: Faraday's heaps recur in two beats
     body { font-size:9.6pt; line-height:1.42; } .say { font-size:12.5pt; line-height:1.3; } .verse { font-size:15pt; } .thesis p { font-size:13pt; }
 .hero { padding:.42in .5in 0; } .hero h1 { font-size:30pt; }   /* two lines in print too; at 40pt the second line pushed page 1 onto a fifth page */
     section.thesis.scr1 { display:grid !important; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:32px; margin:1em 0 0; padding:0 .5in; break-after:page; }
-    .thesis.scr1 .verse { grid-column:1; } .thesis.scr1 .side1 { grid-column:2; } .homecue { display:none; }
+    .thesis.scr1 .verse { grid-column:1; } .thesis.scr1 .side1 { grid-column:2; }
     main section.scr { display:grid !important; grid-template-columns:6.4rem minmax(0, 1fr) minmax(0, 1fr); column-gap:22px; margin:0; padding:.42in .5in 0; min-height:0; break-after:page; break-inside:avoid; }
     main section.scr:last-of-type { break-after:auto; }
     main section.scr .pair { display:grid !important; grid-template-columns:subgrid; grid-column:2 / 4; margin:0; }
@@ -628,7 +627,6 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
     <li><a href="#making"><span class="n">06</span><span class="w">[c]ode</span><code>code || ode</code></a></li>
     <li><a href="#dive"><span class="n">07</span><span class="w">di[v]e</span><code>tune(r); dive()</code></a></li>
   </ol>
-  <p class="homecue mono" data-r>the heart up top is the way back into the 48</p>
   </div>
 </section>
 
