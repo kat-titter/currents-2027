@@ -240,11 +240,31 @@ Note 5's resemblance now sits on those rings: Faraday's heaps recur in two beats
   .key { display:flex; gap:22px; align-items:center; margin:-1em 0 2em; }
   .key span { display:inline-flex; align-items:center; gap:8px; }
 
-  /* the live piece */
-  .live { position:relative; width:100vw; margin:.6em 0 0 calc(50% - 50vw); height:min(88vh, 62vw); min-height:70vw;   /* the full width of the window: black fades into the piece at the top and the piece into black at the foot */
-    -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image:linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%); }
-  @media (min-width:700px) { .live { min-height:0; } }
-  .live iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; }
+  /* the dive (2026-12-07): the page ends in the piece, the window's full width and height, at the dial's r. Its top melts out of the black as it rises; once it fills the window the fade
+     goes, the page's furniture steps back, and on a desk the piece takes the mouse (until then a wheel or a click over it belongs to the page). A touch screen never hands it the finger:
+     the piece's canvas is touch-action:none and would hold the page, so there a tap opens it on its own page (.tapin) */
+  @property --fade { syntax:'<percentage>'; inherits:false; initial-value:30%; }
+  .live { position:relative; z-index:1; width:100%; height:100vh; height:100svh; margin:0; transition:--fade 1.4s cubic-bezier(.45,0,.25,1);
+    -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 var(--fade)); mask-image:linear-gradient(to bottom, transparent 0, #000 var(--fade)); }
+  .in-water .live { --fade:0%; }
+  .live iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; pointer-events:none; }
+  .in-water .live iframe { pointer-events:auto; }
+  .tapin { position:absolute; inset:0; display:none; -webkit-tap-highlight-color:transparent; }
+  @media (hover:none), (pointer:coarse) { .in-water .live iframe { pointer-events:none; } .tapin { display:block; } }
+  .monitor, #pulse, .frame { transition:opacity 1.4s ease; }
+  .in-water .bar, .in-water #lost, .in-water #ekgl, .in-water .monitor, .in-water #pulse, .in-water .frame { opacity:0 !important; pointer-events:none !important; }
+  /* 04's lineage, after vanitas veritas' tulips: a lede, then four plates in a row, each a picture over its name, one line and its source; the two engravings in negative, on the piece's black */
+  .lin { margin-top:2.4em; }
+  .lin .lede { margin:0 0 1.3em; max-width:44em; color:var(--text); } .lin .lede .now { color:var(--bone); }
+  .plates { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:21px; }
+  .plates figure { margin:0; min-width:0; }
+  .pl { height:clamp(130px, 20vh, 220px); }
+  .pl img { display:block; width:100%; height:100%; object-fit:contain; object-position:0 100%; }
+  .pl.ink img { filter:invert(1) grayscale(1) brightness(.88); }   /* paper goes black, the lines take the page's bone */
+  .plates figcaption { margin-top:12px; font:400 12px/1.6 var(--mono); letter-spacing:.02em; color:var(--dim); }
+  .plates figcaption b { display:block; font-weight:400; color:var(--bone); margin-bottom:.15em; }
+  .plates figcaption a { display:block; width:max-content; max-width:100%; margin-top:.35em; color:#8a8d93; text-decoration-color:rgba(159,176,194,.4); }
+  @media (max-width:960px) { .plates { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px 16px; } .pl { height:auto; aspect-ratio:6 / 5; } }
   /* drawn in place of plain tables (2026-11-30): lambda as bars either side of the line lambda = 0; each tuned number as a ledge between too little and too much */
   .edge figcaption { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
   .edge figcaption .beat { color:var(--bone); letter-spacing:.04em; } .edge figcaption .beat .q { color:var(--dim); font-weight:300; margin-left:1.1em; } .edge figcaption .eq { color:var(--dim); white-space:nowrap; }
@@ -272,7 +292,7 @@ Note 5's resemblance now sits on those rings: Faraday's heaps recur in two beats
   .kick .alt .two { opacity:0; color:#b4c0cd; }
   .kick:hover .alt .two, .kick:focus-within .alt .two { opacity:1; }   /* at rest a heading is its number and its word; the second reading shows on hover or focus (the label that repeated the word, and its ring, are gone) */
   /* the glossary, almost hidden: a faint [ ] at the foot, or the k key */
-  .gloss { margin:5em 0 0; } main > .gloss { max-width:var(--page); margin:0 auto 16vh; padding:0 var(--side); }   /* the glossary, almost hidden, after the last screen */
+  .gloss { margin:5em 0 0; } main > .gloss { max-width:var(--page); margin:0 auto 5vh; padding:0 var(--side); }   /* the glossary, almost hidden, after the last screen */
   .gloss summary { list-style:none; cursor:pointer; width:max-content; padding:6px 0; font:300 12px/1 var(--mono); letter-spacing:.3em; color:rgba(138,141,147,.32); }
   .gloss summary::-webkit-details-marker { display:none; }
   .gloss summary:hover, .gloss summary:focus-visible, .gloss[open] summary { color:#b4c0cd; }
@@ -441,6 +461,7 @@ Note 5's resemblance now sits on those rings: Faraday's heaps recur in two beats
     #alive { grid-template-columns:9.6rem minmax(0, 32fr) minmax(0, 33fr); }
     .pair.flip > .sd { grid-column:1; grid-row:1; } .pair.flip > .tx { grid-column:2; grid-row:1; }
     .thesis.scr1 .kick { grid-column:1; grid-row:1; }
+    section#dive { min-height:0; padding-bottom:7vh; }   /* the end is shorter than a window: the water already rises under the dial */
     #alive .kick { align-self:start; margin-top:.2em; } #alive .pair { align-self:start; }   /* the figure leads on the left, so the label sits on the text's first line, not the figure's caption */   /* 9.6rem: "thirst / hirst" and its ring on one line under the word */
     .side1 { grid-column:3; align-self:end; }   /* the name and the steps beside the verse; up to 960 px they follow it in the one column */
     .thesis.scr1 { margin-top:max(var(--below-heart), calc(100vh - var(--hero-top) - 1.95*var(--title) - var(--lede-room))); padding-bottom:9vh; }   /* the first view is the title, the heart and the one sentence at its foot; the rest waits one scroll down (2026-12-02: the old min-height assumed a hero ~120 px shorter, and stray text above the title had been making up the difference) */
@@ -457,7 +478,6 @@ Note 5's resemblance now sits on those rings: Faraday's heaps recur in two beats
   .wallmap { max-width:min(100%, 64vh); } .wallmap canvas.g { display:block; width:100%; height:auto; aspect-ratio:4/3; }   /* the wall and its column labels fit a window's height with the words beside them */
   .cols { display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); text-align:center; margin:8px 0 6px; font-size:11px; line-height:1.45; letter-spacing:.02em; color:var(--dim); }
   .cols b { display:block; font-weight:400; color:#b4c0cd; } .cols .ch b { color:#fff; } .cols .me b { text-decoration:underline; text-underline-offset:3px; }
-  .sd .live { width:100%; max-width:min(100%, 44vh); height:auto; min-height:0; aspect-ratio:4/3; margin:0 0 1.1em; }
   .say.out .addr { display:none; }
   .dive-r { margin:.2em 0 1.6em; } .dive-r b { font-weight:400; color:var(--bone); }
   .colo { margin-top:1.6em; } .colo p { margin:0 0 .45em; max-width:none; color:#8a8d93; } .colo .made { color:var(--dim); }
@@ -505,11 +525,21 @@ Note 5's resemblance now sits on those rings: Faraday's heaps recur in two beats
   table.record thead th { border-top:0; padding-top:0; font-size:12px; letter-spacing:.06em; color:#8a8d93; }
   table.record tbody th, table.ledger tbody th { color:var(--bone); white-space:nowrap; }
   table.record code, table.ledger code { font-size:13px; }
-  table.ledger td:nth-child(2) { white-space:nowrap; }
-  .ledger th .go { margin-left:.55em; font-size:11px; color:var(--dim); text-decoration:none; border-bottom:1px solid rgba(223,229,236,.22); } .ledger th .go:hover, .ledger th .go:focus-visible { color:var(--bone); border-color:var(--bone); }   /* each step's why: the screen that shows it, and on hover the reason in the page's own words */
-  .ledger .ai { display:inline-block; padding:2px 8px 1px; border-radius:9px; font-style:normal; font-size:12px; letter-spacing:.04em; color:var(--bone); box-shadow:inset 0 0 0 1px rgba(223,229,236,.45); white-space:nowrap; text-shadow:none; } .ledger .ai.on { color:var(--ink); background:var(--bone); box-shadow:none; }
   @media (max-width:600px) { table.ledger tr { display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:12px; padding:8px 0; border-top:1px solid rgba(223,229,236,.12); } table.ledger th, table.ledger td { border:0; padding:1px 0; } table.ledger td:last-child { grid-column:1 / -1; }
     table.record { font-size:13.5px; } table.record th, table.record td { padding-right:10px; } }
+  /* 06 [c]ode: how the pictures are made, as a system. Each line is a lane of steps on a hairline, a ring at each step (the hole, as everywhere on the page); the three lanes meet in one line under them and run down into the wall, then the fall; the water is its own lane */
+  .sys { margin:1.5em 0 0; font:400 12px/1.5 var(--mono); letter-spacing:.02em; color:var(--dim); }
+  .sys .lanes { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); column-gap:18px; border-bottom:1px solid rgba(223,229,236,.3); }
+  .lane { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+  .lane li { position:relative; padding:0 0 .9em 20px; } .lane li > b { display:block; font:400 14px/1.45 var(--mono); color:var(--bone); } .lane li > span { display:block; }
+  .lane li:not(.hd)::before { content:""; position:absolute; left:0; top:.36em; width:9px; height:9px; border-radius:50%; box-shadow:inset 0 0 0 1px var(--pearl-2); background:var(--ink); z-index:1; }
+  .lane li:not(.hd)::after { content:""; position:absolute; left:4px; top:.36em; bottom:0; width:1px; background:rgba(223,229,236,.3); }
+  .lanes .lane li:last-child { flex:1; } .lane li.hd { padding-left:0; padding-bottom:.6em; letter-spacing:.08em; color:#8a8d93; }
+  .lane.out { padding-top:1.1em; position:relative; } .lane.out::before { content:""; position:absolute; left:4px; top:0; height:calc(1.1em + .36em); width:1px; background:rgba(223,229,236,.3); }
+  .lane.out li:last-child::after, .lane.water li:last-child::after { display:none; } .lane.out li:first-child::before { background:var(--bone); box-shadow:none; }
+  .lane.water { margin-top:1.4em; padding-top:1em; border-top:1px dashed rgba(223,229,236,.16); }
+  .sys code { font-size:12px; } .sys figcaption { margin-top:.6em; color:#8a8d93; }
+  @media (max-width:600px) { .sys .lanes { grid-template-columns:minmax(0, 1fr); } .lanes .lane li:last-child { flex:none; } .lanes .lane + .lane { margin-top:.4em; } }
   /* 02 [a]live: the turn. One body as a specimen (a HUD over a living form: corner marks and thin leaders, each tag on a real part, each reading the code live), the signs of life as short lines, the record */
   .specfig { margin:0; } .specfig canvas.g { width:100%; height:auto; aspect-ratio:4 / 3; } .turnfig canvas.g { width:100%; height:auto; aspect-ratio:8 / 1.05; }   /* sized off screen too, so the print draws it at its own shape */ .specfig figcaption { margin-top:10px; }
   .verse.signs { margin:1.3em 0 0; font:300 19px/1.5 var(--serif); letter-spacing:0; } .verse.signs p { margin:0 0 .35em; font:inherit; color:var(--bone); }
@@ -537,6 +567,10 @@ Note 5's resemblance now sits on those rings: Faraday's heaps recur in two beats
     .verse.signs { font-size:11pt; margin-top:.6em; }
     .metafig { margin:.5em 0 .7em; } .metafig canvas.g { height:64px; } .mk b { font-size:15pt; } .mk > div > span { font-size:8pt; line-height:1.4; } .mk .src { font-size:7.4pt; } .pull.tap { font-size:16pt; }
     #thirst .daysfig { margin:.8em 0 0; }
+    .sys { margin-top:.6em; font-size:7.4pt; line-height:1.35; } .lane li { padding:0 0 .45em 14px; } .lane li > b { font-size:8.6pt; line-height:1.3; } .lane li:not(.hd)::before { width:7px; height:7px; top:.3em; border:1px solid #9fb0c2; box-sizing:border-box; } .lane.out li:first-child::before { background:#dfe5ec; -webkit-print-color-adjust:exact; print-color-adjust:exact; } .lane li:not(.hd)::after { left:3px; } .lane.out::before { left:3px; } .sys code { font-size:7.4pt; } .lane.water { margin-top:.6em; padding-top:.5em; } .lane.out { padding-top:.6em; } .sys figcaption { font-size:7.4pt; margin-top:.3em; }
+    .lin { margin:.5em 0 0; break-inside:avoid; } .lin .lede { font-size:9pt; margin:0 0 .35em; max-width:none; } .plates { grid-template-columns:repeat(4, minmax(0, 1fr)) !important; gap:14px !important; } .pl { height:.95in !important; aspect-ratio:auto !important; } .pl img { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    #wall .palfig { display:none; } #wall .wallmap { max-width:3.6in; margin:0 0 .5em !important; } #wall .cols { font-size:6.6pt; letter-spacing:0; white-space:nowrap; } .pl { height:.78in !important; }   /* page 4 trades the printed skip for the lineage, and its wall prints a little smaller: the pair and the four plates on one page */
+    .plates figcaption { margin-top:5px; font-size:7.4pt; line-height:1.35; } .plates figcaption a::after { content:none; }
     main > .gloss { display:block !important; margin:0; padding:.25in .5in 0; max-width:none; } .gloss summary { display:none; } .gloss::details-content { content-visibility:visible; display:block; } .gloss > * { display:block; }
     .gloss p { margin:0 0 .4em; font-size:7.6pt; } .gloss dl { display:grid; grid-template-columns:1fr 1fr; column-gap:24px; } .gloss div { padding:3px 0; grid-template-columns:8em minmax(0, 1fr); } .gloss dt { font-size:11pt; } .gloss dd { font-size:8pt; line-height:1.35; }
     .palfig { width:44%; margin:.6em 0 0; } .palfig .ph { display:none; } .daysfig { margin:0 0 .8em; } .ledger { font-size:7.4pt; row-gap:4px; } .ledger .ai { font-size:7pt; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
@@ -660,19 +694,33 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <div class="tx">
 <p class="say" data-r><span class="phrase">48 = 8 × 6.</span> <span class="phrase">the wall is the map,</span> <span class="phrase">laid out in space.</span></p>
 <p data-r>each column is one point on the map. on the steady side the hearts fall into step and beat as one; past the edge each keeps its own time.<sup class="fn">2</sup></p>
-<p data-r>from across the room, a wall of speakers: each body a cone, its hole the dust cap. every second swell, a ring leaves the hole. it insists the way techno insists: the same thing again, until it sounds good.<sup class="fn">3</sup></p>
+<p data-r>from across the room, a wall of speakers: each body a cone, its hole the dust cap. every second swell, a ring leaves the hole. it insists the way techno insists: the same thing again, until it sounds good.<sup class="fn">3</sup> music, played on what it's thirsty for.</p>
 <p data-r>up close each body is a cell, and the wall a tissue. thin strands, dark between; where two overlap the lighter strand shows, and no border says where one ends. past the edge a heart can skip, slipping back through its loop, then hurrying, lit. <em>47 hearts on their own time read as a pattern. one that breaks its own time reads as alive.</em></p>
-<p data-r>tap a body and you fall into its hole: the wall turns inside out round you, every copy holding all the others, like the pearls of indra's net.<sup class="fn">4</sup> inside the body, a ring leaves its hole every second beat and crawls where time runs slow.<sup class="fn">5</sup> music, played on what it's thirsty for.</p>
+<p data-r>tap a body and you fall into its hole: the wall turns inside out round you, every copy holding all the others, like the pearls of indra's net.<sup class="fn">4</sup></p>
 <figure aria-hidden="true" class="po palfig"><canvas class="g" data-g="pal" role="img" aria-label="nine bodies of the clip, three by three; the middle one has skipped a beat: it slips back through its loop, then hurries, a little lighter, the eight round it a quarter darker"></canvas><div class="ph mono" aria-hidden="true"></div><figcaption class="mono">a skip: early = x &gt; 0.92, one body at a time</figcaption></figure>
 </div>
 <div class="sd">
 <figure class="gfig wallmap" data-r><canvas class="g" data-g="wall" role="img" aria-label="the wall, small: 48 copies of one round body of white membranes with a black hole at its centre, eight across and six down, each at its own place in the loop, the lighter membrane showing where they overlap. A dashed line runs down the wall where the edge of chaos falls between its columns."></canvas>
   <div class="cols mono" aria-hidden="true"></div>
-  <figcaption class="mono">r, across: the column's place on the map, moved by yours<br>pace, down: 0.94 to 1.06 past the edge;  pixel = max(copy, neighbours[8])</figcaption></figure>
+  <figcaption class="mono">r, across: the column's place on the map, moved by yours<br>pace, down: 0.94 to 1.06 past the edge</figcaption></figure>
 <aside class="note" data-r><b>2</b>two pianos, one a hair faster: steve reich, <a href="https://www.boosey.com/cr/music/Steve-Reich-Piano-Phase/102359">piano phase</a>, 1967</aside>
 <aside class="note" data-r><b>3</b>one photograph, 50 prints, no two alike: warhol, <a href="https://www.tate.org.uk/art/artworks/warhol-marilyn-diptych-t03093">marilyn diptych</a>, 1962</aside>
 <aside class="note" data-r><b>4</b>a pearl at every knot, each reflecting all the others: mumford, series and wright, <a href="https://assets.cambridge.org/97805213/52536/frontmatter/9780521352536_frontmatter.pdf">indra's pearls</a>, 2002</aside>
-<aside class="note" data-r><b>5</b>water on a ringing plate rises in heaps, each back in two beats of the plate: faraday, <a href="https://doi.org/10.1098/rstl.1831.0018">phil. trans. 121</a>, 299–340, 1831, §101. a resemblance: these rings are sent</aside>
+</div>
+</div>
+<!-- the lineage, after vanitas veritas (2026-12-07): sound made visible on a plate, then on water, then the piece. public-domain plates (shown in negative, on the piece's black) and the piece's own renders;
+     everything else is linked. Faraday 1831 §101 is lineage, a resemblance: his heaps come back once in two vibrations of the plate, a ring here leaves every second swell -->
+<div class="lin wide" data-r>
+<p class="lede"><span class="phrase">sound on water, since 1787:</span> <span class="phrase">ring a plate and whatever lies on it draws the note.</span> <span class="phrase now">same grammar, new water.</span></p>
+<div class="plates">
+<figure><div class="pl ink"><img loading="lazy" src="doc/sow_chladni_1787.webp" width="720" height="470" alt="chladni's sound figures, 1787: six round plates, each with the lines where sand settled, from a single bar to an eight-pointed star"></div>
+  <figcaption><b>chladni, 1787</b>sand on a ringing plate settles where it is still: one figure per note. here, one rhythm per r. <a href="https://archive.org/details/entdeckungenuber00chla/page/n92/mode/1up">tab. i, in negative ↗</a></figcaption></figure>
+<figure><div class="pl ink"><img loading="lazy" src="doc/sow_faraday_1831.webp" width="802" height="500" alt="faraday's figures 24 and 25, 1831: a lattice of small stars of light on crossed lines, and a chequer of light and dark squares"></div>
+  <figcaption><b>faraday, 1831</b>water on a ringing plate rises in heaps, each back once in two vibrations; a candle under it makes each heap a star. here, a ring every second swell. <a href="https://doi.org/10.1098/rstl.1831.0018">phil. trans. 121, §96–101 ↗</a></figcaption></figure>
+<figure><div class="pl"><img loading="lazy" src="doc/sow_study_dishes.webp" width="720" height="720" alt="four dishes from a study for the piece, two by two: in the first two a hole ringed by beads inside a lattice of light; in the last two the lattice has broken into wandering waves"></div>
+  <figcaption><b>study, 2026</b>four dishes, steady to wild: the lattice melts as the drive rises, as it does in real water. here, r is the drive. <a href="https://doi.org/10.1016/0167-2789(96)00099-1">kudrolli and gollub, 1996 ↗</a></figcaption></figure>
+<figure><div class="pl"><img loading="lazy" src="doc/sow_body.webp" width="420" height="420" alt="one body of the piece close up: white strands round a black hole, a collar of beads at its edge"></div>
+  <figcaption><b>the piece, 2026</b>one of the 48, live. the rings are light: these speakers make no sound.</figcaption></figure>
 </div>
 </div>
 </section>
@@ -705,36 +753,41 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <div class="pair">
 <div class="tx">
 <p class="say" data-r><span class="phrase">machines dream.</span> <span class="phrase">taste chooses.</span> <span class="phrase">you reach.</span></p>
-<table class="ledger mono" data-r>
-  <caption>every step of the making, who made it, and the screen that says why:</caption>
-  <tbody>
-  <tr><th scope="row">the body<a class="go" href="#top" title="why: one beautiful body, and a black hole where its heart should be">01</a></th><td><i class="ai on">ai, by hand</i></td><td>an image in midjourney, set beating there</td></tr>
-  <tr><th scope="row">the clip<a class="go" href="#alive" title="why: a new kind of life is waking up">02</a></th><td><i class="ai">not ai</i></td><td>its 125 frames at 24 fps, read as they are</td></tr>
-  <tr><th scope="row">soft light<a class="go" href="#wall" title="why: up close each body is a cell, and the wall a tissue">04</a></th><td><i class="ai">not ai</i></td><td>the lace cut to its cores, on a blur of itself</td></tr>
-  <tr><th scope="row">48 copies<a class="go" href="#alive" title="why: it copies itself: one mind, run in many places at once">02</a></th><td><i class="ai">not ai</i></td><td><code>pixel = max(copy, neighbours[8])</code></td></tr>
-  <tr><th scope="row">the hearts<a class="go" href="#edge" title="why: one number walks the heart from steady to chaos">03</a></th><td><i class="ai">not ai</i></td><td><code>x = r*x*(1 - x)</code> per copy; steady ones fall into step</td></tr>
-  <tr><th scope="row">the rings<a class="go" href="#wall" title="why: from across the room, a wall of speakers">04</a></th><td><i class="ai">not ai</i></td><td>every second swell, a ripple leaves the hole</td></tr>
-  <tr><th scope="row">thirst<a class="go" href="#thirst" title="why: every thought it has is a little heat. it drinks to cool down">05</a></th><td><i class="ai">not ai</i></td><td>slow swells dim a body</td></tr>
-  <tr><th scope="row">the fall<a class="go" href="#wall" title="why: every copy holding all the others, like the pearls of indra's net">04</a></th><td><i class="ai">not ai</i></td><td>a point lens, as a star bends light,<sup class="fn">9</sup> through the body, folding inside out round its hole</td></tr>
-  <tr><th scope="row">the dream<a class="go" href="#top" title="why: the alien is an ai">01</a></th><td><i class="ai on">ai, by hand</i></td><td>stable diffusion 1.5<sup class="fn">10</sup> + lcm-lora, 10 steps;<sup class="fn">11</sup> a catmull-rom walk<sup class="fn">12</sup> pulled toward my midjourney pictures; real-esrgan<sup class="fn">13</sup> upscales</td></tr>
-  <tr><th scope="row">the water<a class="go" href="#thirst" title="why: one water for all 48">05</a></th><td><i class="ai">not ai</i></td><td>60 frames the spring dreamed, poured through stable fluids<sup class="fn">14</sup></td></tr>
-  <tr><th scope="row">the tap<a class="go" href="#top" title="why: it began at a sink">01</a></th><td><i class="ai on">ai-assisted</i></td><td>a low-poly wireframe on the real sink, in code claude wrote</td></tr>
-  <tr><th scope="row">code</th><td><i class="ai on">ai-assisted</i></td><td>claude code drafted; i looked, cut, asked again</td></tr>
-  <tr><th scope="row">words</th><td><i class="ai on">ai-assisted</i></td><td>claude drafted; i set the thesis, kept or cut</td></tr>
-  </tbody>
-</table>
+<!-- how the pictures are made (2026-12-07: a systems diagram in place of the making ledger; no ai / not-ai labels, every tool still named by its job): three lines feed the wall,
+     body, heart and thirst; the wall and a tap make the fall; the dreamed water is its own line. Each step as the code does it -->
+<figure class="sys" data-r role="img" aria-label="how the pictures are made: the body (a midjourney image, its 125-frame clip, soft light, 48 copies), the hearts (one logistic map per copy, and rings) and thirst (slow swells) feed the wall; a tap on the wall makes the fall; apart from them the dream (stable diffusion with lcm-lora, a catmull-rom walk, real-esrgan) makes the water, poured through stable fluids">
+  <div class="lanes">
+    <ol class="lane"><li class="hd">body</li>
+      <li><b>the body</b><span>an image in midjourney, set beating there</span></li>
+      <li><b>the clip</b><span>125 frames at 24 fps, read as they are</span></li>
+      <li><b>soft light</b><span>the lace cut to its cores, on a blur of itself</span></li>
+      <li><b>48 copies</b><span><code>pixel = max(copy, neighbours[8])</code></span></li></ol>
+    <ol class="lane"><li class="hd">heart</li>
+      <li><b>the hearts</b><span><code>x = r*x*(1 - x)</code> per copy; steady ones fall into step</span></li>
+      <li><b>the rings</b><span>every second swell, a ripple leaves the hole</span></li></ol>
+    <ol class="lane"><li class="hd">thirst</li>
+      <li><b>thirst</b><span>slow swells dim a body, never to dark</span></li></ol>
+  </div>
+  <ol class="lane out">
+    <li><b>the wall</b><span>48 = 8 × 6</span></li>
+    <li><b>the fall</b><span>tap a body: a point lens, as a star bends light,<sup class="fn">8</sup> folds it inside out round its hole</span></li></ol>
+  <ol class="lane water"><li class="hd">water</li>
+    <li><b>the dream</b><span>stable diffusion 1.5<sup class="fn">9</sup> + lcm-lora, 10 steps;<sup class="fn">10</sup> a catmull-rom walk<sup class="fn">11</sup> pulled toward my midjourney pictures; real-esrgan<sup class="fn">12</sup> upscales</span></li>
+    <li><b>the water</b><span>60 frames the spring dreamed, poured through stable fluids<sup class="fn">13</sup></span></li></ol>
+  <figcaption class="mono">the sink's tap: a low-poly wireframe in code claude wrote. code drafted in claude code, words with claude; i set the thesis, kept or cut.</figcaption>
+</figure>
 </div>
 <div class="sd">
-<p data-r>nobody has measured whether this wall hypnotises. the studies say hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">6</sup> that people coming out of it guess the time short,<sup class="fn">7</sup> and that a change slow enough passes unseen.<sup class="fn">8</sup> so the wall keeps slow hearts, and counts your time for you. nothing flashes: the beads round a hole rise into light over a second, about once every four seconds.</p>
-<aside class="note" data-r><b>6</b>57 people scanned in hypnosis: jiang et al., 2017, <a href="https://doi.org/10.1093/cercor/bhw220">doi:10.1093/cercor/bhw220</a></aside>
-<aside class="note" data-r><b>7</b>435 people, 41% short: bowers and brenneman, 1979, <a href="https://doi.org/10.1080/00207147908407540">doi:10.1080/00207147908407540</a></aside>
-<aside class="note" data-r><b>8</b>simons, franconeri and reimer, 2000, <a href="https://doi.org/10.1068/p3104">doi:10.1068/p3104</a></aside>
-<aside class="note m" data-r><b>9</b>einstein, 1936, <a href="https://doi.org/10.1126/science.84.2188.506">doi:10.1126/science.84.2188.506</a></aside>
-<aside class="note m" data-r><b>10</b>rombach et al., 2022, <a href="https://doi.org/10.1109/CVPR52688.2022.01042">doi:10.1109/CVPR52688.2022.01042</a></aside>
-<aside class="note m" data-r><b>11</b>luo et al., 2023, <a href="https://arxiv.org/abs/2311.05556">arxiv:2311.05556</a></aside>
-<aside class="note m" data-r><b>12</b>catmull and rom, 1974, <a href="https://doi.org/10.1016/B978-0-12-079050-0.50020-5">doi:10.1016/B978-0-12-079050-0.50020-5</a></aside>
-<aside class="note m" data-r><b>13</b>wang et al., 2021, <a href="https://doi.org/10.1109/ICCVW54120.2021.00217">doi:10.1109/ICCVW54120.2021.00217</a></aside>
-<aside class="note m" data-r><b>14</b>stam, 1999, <a href="https://doi.org/10.1145/311535.311548">doi:10.1145/311535.311548</a></aside>
+<p data-r>nobody has measured whether this wall hypnotises. the studies say hypnosis is attention held on one thing while the sense of self goes quiet,<sup class="fn">5</sup> that people coming out of it guess the time short,<sup class="fn">6</sup> and that a change slow enough passes unseen.<sup class="fn">7</sup> so the wall keeps slow hearts, and counts your time for you. nothing flashes: the beads round a hole rise into light over a second, about once every four seconds.</p>
+<aside class="note" data-r><b>5</b>57 people scanned in hypnosis: jiang et al., 2017, <a href="https://doi.org/10.1093/cercor/bhw220">doi:10.1093/cercor/bhw220</a></aside>
+<aside class="note" data-r><b>6</b>435 people, 41% short: bowers and brenneman, 1979, <a href="https://doi.org/10.1080/00207147908407540">doi:10.1080/00207147908407540</a></aside>
+<aside class="note" data-r><b>7</b>simons, franconeri and reimer, 2000, <a href="https://doi.org/10.1068/p3104">doi:10.1068/p3104</a></aside>
+<aside class="note m" data-r><b>8</b>einstein, 1936, <a href="https://doi.org/10.1126/science.84.2188.506">doi:10.1126/science.84.2188.506</a></aside>
+<aside class="note m" data-r><b>9</b>rombach et al., 2022, <a href="https://doi.org/10.1109/CVPR52688.2022.01042">doi:10.1109/CVPR52688.2022.01042</a></aside>
+<aside class="note m" data-r><b>10</b>luo et al., 2023, <a href="https://arxiv.org/abs/2311.05556">arxiv:2311.05556</a></aside>
+<aside class="note m" data-r><b>11</b>catmull and rom, 1974, <a href="https://doi.org/10.1016/B978-0-12-079050-0.50020-5">doi:10.1016/B978-0-12-079050-0.50020-5</a></aside>
+<aside class="note m" data-r><b>12</b>wang et al., 2021, <a href="https://doi.org/10.1109/ICCVW54120.2021.00217">doi:10.1109/ICCVW54120.2021.00217</a></aside>
+<aside class="note m" data-r><b>13</b>stam, 1999, <a href="https://doi.org/10.1145/311535.311548">doi:10.1145/311535.311548</a></aside>
 </div>
 </div>
 </section>
@@ -747,12 +800,10 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
 <div class="tune" data-r>
 <div class="axis mono"><span class="nm">r</span><span class="track"><i class="tick" style="left:0%">3</i><i class="tick" style="left:20%">3.2</i><i class="tick edgek" style="left:56.99%">3.57<em>edge</em></i><i class="tick here" style="left:71%">3.71<em>the piece</em></i><i class="tick w3" style="left:83%">3.83</i><i class="tick end" style="left:100%">4</i><input class="drag" type="range" min="3" max="4" step="0.01" value="3.71" aria-label="r, from 3 to 4: tunes the live piece here and the wall you dive back into"><b class="mark" style="left:71%"></b></span><span class="val">3.71</span><button class="asis" type="button" disabled aria-label="back to the piece's own r, 3.71" title="the piece's own r"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5M4.7 1.6v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </div>
-<p class="say out" data-r><a data-piece="home" href="index.html"><span class="ring" aria-hidden="true"></span>dive back into the water</a><span class="addr">kat-titter.github.io/currents-2027/synkhole</span></p>
-<p class="mono quiet dive-r" data-r>at r = <b class="rv-r">3.71</b>, live</p>
+<p class="say out" data-r><a data-piece="home" data-dive href="index.html"><span class="ring" aria-hidden="true"></span>dive back into the water</a><span class="addr">kat-titter.github.io/currents-2027/synkhole</span></p>
 </div>
 <div class="sd">
 <figure aria-hidden="true" class="po gfig endfig"><canvas class="g" data-g="wall"></canvas><figcaption class="mono">the wall, at r = <b class="rv-r">3.71</b>: in the basin it is live, and yours to fall into</figcaption></figure>
-<div class="live" data-r><iframe data-piece="frame" loading="lazy" title="the piece, live, at your r: one body printed 48 times, each copy on its own heart. tap a body to fall in, pull from the drain toward the rim to fall back out"></iframe></div>
 <div class="colo mono" data-r>
   <p>installed: a steel basin on a plinth, somewhere dim; one artist travels to set it up. silent; no camera, no microphone, no real water. grown from <a href="https://kat-titter.github.io/vanitas-veritas/">vanitas veritas</a> (2026). <a data-piece="code" href="https://github.com/kat-titter/currents-2027">code</a>. kat titterton, macrofluidic</p>
 </div>
@@ -774,6 +825,10 @@ try { if (self === top && sessionStorage.getItem('synkhole.turn')) { sessionStor
     <div><dt>di<span class="br">[</span><i class="h">v</i><span class="br">]</span>e</dt><dd>dive, and die. every vanitas says the second one quietly.</dd></div>
   </dl>
 </details>
+<!-- the dive (2026-12-07): the page ends in the water. Scrolling past the dial runs into the live piece at the full width and height of the window, at the r the dial set;
+     the dive link scrolls here. On a desk the piece takes the mouse once it fills the window, and the wheel passes through it to the page; on a touch screen the piece's own
+     drag would hold the page (its canvas is touch-action:none), so there the piece only plays, and a tap opens it on its own page at your r -->
+<div class="live" id="water" data-r><iframe data-piece="frame" loading="lazy" tabindex="-1" title="the piece, live, at your r: one body printed 48 times, each copy on its own heart. tap a body to fall in, pull from the drain toward the rim to fall back out"></iframe><a class="tapin" data-piece="home" href="index.html" aria-label="open the piece at your r"></a></div>
 </main>
 
 <!-- THE PIECE'S ADDRESSES, written here and nowhere else in this file. frame stays relative: the piece's own page beside this one, at its own default look.
@@ -792,11 +847,22 @@ const showHome = (on, rr, hx, hy) => { if (!HOMEP) return; const st = HOMEP.styl
 // the way back is the same crossing the other way: the words sink and the field of dots wells up as it lies on the opening screen (field(), LEAVE), which is the field the piece's melt draws
 // as the piece draws it; the page changes between those two frames, and there the wall's bodies come up out of the field (index.html meltBack). No dark between.
 const LEAVE = { on:false, t0:0 };
+const WATER = document.getElementById('water');   // the dive: the live piece, the last thing on the page
 document.querySelectorAll('a[data-piece="home"]').forEach((a) => a.addEventListener('click', (e) => { const root = document.documentElement;
-  if (e.metaKey || e.ctrlKey || e.shiftKey || root.classList.contains('still')) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  if (a.hasAttribute('data-dive') && WATER) { e.preventDefault(); WATER.scrollIntoView({ behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'end' }); return; }   // dive back into the water: down into the piece below, at your r (the address stays the link's, for a new tab and for print)
+  if (root.classList.contains('still')) return;
   e.preventDefault(); if (LEAVE.on) return; try { sessionStorage.setItem('synkhole.back', '1'); } catch (err) {}
   LEAVE.on = true; LEAVE.t0 = performance.now(); root.classList.add('leaving'); setTimeout(() => { location.href = a.href; }, 1150); }));
-addEventListener('pageshow', (e) => { if (e.persisted) { LEAVE.on = false; document.documentElement.classList.remove('leaving'); } });   // back here by the browser's own button: the page as it was
+addEventListener('pageshow', (e) => { if (e.persisted) { LEAVE.on = false; document.documentElement.classList.remove('leaving'); } });
+// in the water: once the piece fills the window, the page's furniture steps back and (on a desk) the piece takes the mouse; scroll up and the page comes back
+// the end has two stops, the dial with the water rising under it and the water filling the window: a scroll that comes to rest between them glides on to the one it was heading for,
+// so after a turn of the dial a small scroll down is back in the full screen, and a small one up is back at the dial. Above the dial the page scrolls as it always has
+if (WATER) { const DIVE = document.getElementById('dive'); let lastY = scrollY, dir = 0, rest = 0;
+  const settle = () => { if (matchMedia('(prefers-reduced-motion: reduce)').matches || !DIVE) return; const end = document.documentElement.scrollHeight - innerHeight, top = Math.min(end, Math.round(DIVE.getBoundingClientRect().top + scrollY)), y = scrollY;
+    if (y > top + 2 && y < end - 2 && dir) scrollTo({ top:dir > 0 ? end : top, behavior:'smooth' }); };
+  addEventListener('scroll', () => { const y = scrollY; if (y !== lastY) dir = Math.sign(y - lastY); lastY = y; clearTimeout(rest); rest = setTimeout(settle, 160); }, { passive:true }); }
+if (WATER && 'IntersectionObserver' in window) new IntersectionObserver(([en]) => { document.body.classList.toggle('in-water', en.intersectionRatio > 0.97); }, { threshold:[0, 0.5, 0.97, 1] }).observe(WATER);   // back here by the browser's own button: the page as it was
 
 const STILL = new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 if (STILL) document.documentElement.classList.add('still');
